@@ -3,19 +3,20 @@
 ## Umfang und Ablage
 
 `js/storage.js` speichert unter dem LocalStorage-Schlüssel `sturzstein.save` ein
-UTF-8-JSON-Dokument mit `formatVersion: 1` oder seit S11 mit `formatVersion: 2`. Es enthält ausschließlich lokale Spieldaten;
+UTF-8-JSON-Dokument mit `formatVersion: 3`. Format 1 (S08) und Format 2 (S11) werden verlustfrei eingelesen
+und beim nächsten Schreibvorgang migriert. Es enthält ausschließlich lokale Spieldaten;
 es gibt keinen Serverabgleich und keinen Upload. Browser, Browserprofil und Adresse bestimmen
 den Speicherbereich. GitHub Pages, ein lokaler HTTP-Server und `file://` teilen ihn nicht automatisch.
 Das Verhalten von LocalStorage bei `file://` ist browserabhängig; Einschränkungen werden angezeigt.
 
 | Feld | Inhalt |
 |---|---|
-| `formatVersion` | Speicherformat 1 oder 2 |
-| `settings` | `{ "showHints": true }`; boolesche Anzeige der Bedienhinweise |
+| `formatVersion` | Speicherformat 3; ältere Formate 1 und 2 werden migriert |
+| `settings` | `{ "showHints": true, "volume": 0.35, "muted": false }`; Lautstärke 0–1 und Stummschaltung |
 | `progress` | Einträge mit `packId`, `levelId`, `unlocked`, `solved` |
 | `bests` | Einträge mit `packId`, `levelId`, `levelRevision`, `ruleVersion`, `seed`, `usedRewind`, `score`, `ticks` |
 | `session` | `null` oder `{ state, replay }` für die zuletzt gespeicherte Partie |
-| `importedPacks` | Ausschließlich in Format 2, Liste normalisierter Zusatzpacks |
+| `importedPacks` | Liste normalisierter Zusatzpacks; bei alten Profilen ohne Feld wird eine leere Liste ergänzt |
 
 Alle Felder sind verpflichtend, unbekannte Felder werden abgewiesen.
 IDs folgen dem Levelpack-Format. Die Listen dürfen keine doppelten Identitäten enthalten.
@@ -88,6 +89,14 @@ die Uhr neu ab dem gespeicherten Tick; Offlinezeit wird nicht abgezogen.
 Der temporäre Rückspulverlauf wird nicht gespeichert und beginnt beim geladenen Zustand neu.
 `usedRewind` bleibt trotzdem erhalten. Ein bereits verlorener Versuch kann wieder angezeigt
 und als Replay exportiert werden; ohne alten Rückspulverlauf muss er neu gestartet werden.
+
+### Format 3 (S14)
+
+Die gemeinsame Einstellung ergänzt `volume` (endliche Zahl von 0 bis 1) und `muted` (boolesch).
+Bedienhinweise, Fortschritt, Bestwerte, Session und importierte Packs bleiben bei der Migration erhalten.
+Alte Formate werden erst beim nächsten regulären Speichervorgang auf den Datenträger migriert.
+Unbekannte Felder oder ungültige Werte sperren wie zuvor das Schreiben und bewahren den ursprünglichen Text,
+bis der Nutzer ausdrücklich „Speicherdaten ersetzen“ wählt.
 
 ## Schreibzeitpunkte und Fehlerbehandlung
 

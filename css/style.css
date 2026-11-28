@@ -28,6 +28,8 @@ canvas:focus-visible { outline: 2px solid #7ad8bf; outline-offset: -3px; }
 .panel p { color: #c0d0cc; font-size: 14px; line-height: 1.65; }
 .buttons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
 button { font: inherit; border: 1px solid #68888b; border-radius: 3px; padding: 10px 16px; cursor: pointer; color: #e4eee8; background: #2b4654; }
+label[for="volume"] { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; padding: 8px; color: #c0d0cc; font-size: 14px; }
+input[type="range"] { accent-color: #8ef5ce; width: min(220px, 55vw); }
 button:hover { background: #3a5b67; }
 button:focus { outline: 3px solid #f1c778; outline-offset: 3px; }
 button.primary { background: #e6b968; border-color: #f6d79d; color: #172635; font-weight: bold; }

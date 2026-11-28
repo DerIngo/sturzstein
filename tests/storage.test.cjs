@@ -52,6 +52,27 @@ test("Partie wird vollständig geladen; Schubzustand, Seed 0 und Replay laufen i
   assert.deepEqual(Replay.play(source, loaded.restored.recorder.replay, { requireWin: false }).state, state);
 });
 
+test("alte Profilversionen übernehmen Fortschritt, Bestwerte, Partie und Packs in Format 3", () => {
+  const old = {
+    formatVersion: 1, settings: { showHints: false },
+    progress: [{ packId: pack.id, levelId: solution.levelId, unlocked: true, solved: true }],
+    bests: [{ packId: pack.id, levelId: solution.levelId, levelRevision: 1, ruleVersion: 1, seed: solution.seed, usedRewind: false, score: 20, ticks: 30 }],
+    session: null,
+  };
+  const disk = memory(JSON.stringify(old));
+  const loaded = store(disk).save;
+  assert.equal(loaded.blocked, false);
+  assert.equal(loaded.data.formatVersion, 3);
+  assert.equal(loaded.data.settings.showHints, false);
+  assert.equal(loaded.data.settings.volume, 0.35);
+  assert.equal(loaded.data.settings.muted, false);
+  assert.deepEqual(loaded.data.progress.find((entry) => entry.levelId === solution.levelId), old.progress[0]);
+  assert.deepEqual(loaded.data.bests, old.bests);
+  assert.deepEqual(loaded.data.importedPacks, []);
+  assert.equal(loaded.persist(), true);
+  assert.equal(JSON.parse(disk.text).formatVersion, 3);
+});
+
 test("Rückspulkennzeichnung überlebt Laden und weiteres Rückspulen", () => {
   const { state, recorder } = run();
   const history = new RewindHistory(state);

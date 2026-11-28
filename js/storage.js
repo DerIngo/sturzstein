@@ -5,7 +5,7 @@
   const Packs = root.Sturzstein?.Packs ?? require("./packs.js");
   const KEY = "sturzstein.save";
   const limits = Object.freeze({ bytes: 8 * 1024 * 1024, entries: 10000 });
-  const fresh = () => ({ formatVersion: 1, settings: { showHints: true }, progress: [], bests: [], session: null });
+  const fresh = () => ({ formatVersion: 3, settings: { showHints: true, volume: 0.35, muted: false }, progress: [], bests: [], session: null, importedPacks: [] });
   const identity = (entry) => `${entry.packId}/${entry.levelId}`;
   const bestIdentity = (entry) => `${identity(entry)}/${entry.levelRevision}/${entry.ruleVersion}/${entry.seed}/${entry.usedRewind}`;
   function fail(path, message) { throw new Error(`Speicherdaten: ${path}: ${message}`); }
@@ -22,10 +22,14 @@
     if (typeof value !== "string" || value.length > 64 || !/^[a-z0-9][a-z0-9-]*$/.test(value)) fail(path, "Ungültige ID.");
   }
   function validateData(value) {
-    object(value, "Profil", ["formatVersion", "settings", "progress", "bests", "session", ...(value?.formatVersion === 2 ? ["importedPacks"] : [])]);
-    if (![1, 2].includes(value.formatVersion)) fail("formatVersion", "Nicht unterstützte Version.");
-    object(value.settings, "settings", ["showHints"]);
+    object(value, "Profil", ["formatVersion", "settings", "progress", "bests", "session", ...(value?.formatVersion >= 2 ? ["importedPacks"] : [])]);
+    if (![1, 2, 3].includes(value.formatVersion)) fail("formatVersion", "Nicht unterstützte Version.");
+    object(value.settings, "settings", value.formatVersion >= 3 ? ["showHints", "volume", "muted"] : ["showHints"]);
     boolean(value.settings.showHints, "settings.showHints");
+    if (value.formatVersion >= 3) {
+      if (typeof value.settings.volume !== "number" || !Number.isFinite(value.settings.volume) || value.settings.volume < 0 || value.settings.volume > 1) fail("settings.volume", "Lautstärke zwischen 0 und 1 erwartet.");
+      boolean(value.settings.muted, "settings.muted");
+    }
     for (const name of ["progress", "bests"]) {
       if (!Array.isArray(value[name]) || value[name].length > limits.entries) fail(name, `Höchstens ${limits.entries} Einträge erwartet.`);
       const seen = new Set();
@@ -52,7 +56,12 @@
         seen.add(key);
       }
     }
-    return structuredClone(value);
+    const migrated = structuredClone(value);
+    migrated.formatVersion = 3;
+    migrated.settings = { ...migrated.settings, volume: value.formatVersion >= 3 ? value.settings.volume : 0.35,
+      muted: value.formatVersion >= 3 ? value.settings.muted : false };
+    if (!Object.hasOwn(migrated, "importedPacks")) migrated.importedPacks = [];
+    return migrated;
   }
   function restoreSession(value, packs) {
     object(value, "Partie", ["state", "replay"]);
@@ -252,7 +261,7 @@
         this.data.bests = this.data.bests.filter((entry) => entry.packId !== pack.id || unchanged(entry.levelId));
         if (this.data.session?.state.packId === pack.id && !unchanged(this.data.session.state.levelId)) this.data.session = null;
       }
-      this.data.formatVersion = 2;
+      this.data.formatVersion = 3;
       this.data.importedPacks = imported;
       this.packs = [...this.builtins, ...imported];
       syncProgress(this.data, pack, false);
@@ -260,7 +269,7 @@
     }
     removePack(id) {
       if (this.builtins.some((entry) => entry.id === id)) throw new Error("Integrierte Packs sind geschützt.");
-      this.data.formatVersion = 2;
+      this.data.formatVersion = 3;
       this.data.importedPacks = (this.data.importedPacks ?? []).filter((entry) => entry.id !== id);
       this.packs = this.packs.filter((entry) => entry.id !== id);
       this.data.progress = this.data.progress.filter((entry) => entry.packId !== id);
@@ -271,7 +280,7 @@
     reset() {
       const previous = structuredClone(this.data);
       this.data.session = null;
-      if (this.data.formatVersion === 2) {
+      if (this.data.formatVersion >= 2) {
         this.data.importedPacks = this.packs.filter((pack) => !this.builtins.some((entry) => entry.id === pack.id));
       }
       if (this.persist(true)) {

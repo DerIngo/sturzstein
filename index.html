@@ -11,7 +11,7 @@
   <main>
     <header>
       <div class="brand"><span class="brand-mark" aria-hidden="true"></span><div><p class="eyebrow">Ein Funkeln in der Tiefe</p><h1>STURZSTEIN</h1></div></div>
-      <span class="tag">TIEFEN · S13</span>
+      <span class="tag">TIEFEN · VERSION 1</span>
     </header>
     <section class="hud" aria-label="Spielstand">
       <span class="level" id="level-name"></span>
@@ -32,6 +32,8 @@
             <button type="button" id="secondary" hidden>Zurück</button>
             <button type="button" id="replay-export" hidden>Replay herunterladen</button>
             <button type="button" id="toggle-hints" hidden>Bedienhinweise: an</button>
+            <label id="volume-control" hidden for="volume">Lautstärke <input id="volume" type="range" min="0" max="1" step="0.05" value="0.35"></label>
+            <button type="button" id="toggle-audio" hidden>Ton: an</button>
             <button type="button" id="next-level" hidden>Nächste Höhle …</button>
             <button type="button" id="manage-packs" hidden>Levelauswahl …</button>
             <button type="button" id="help" hidden>Hilfe …</button>
@@ -90,6 +92,7 @@
   <script src="js/clock.js"></script>
   <script src="js/gamepad.js"></script>
   <script src="js/input.js"></script>
+  <script src="js/audio.js"></script>
   <script src="js/renderer.js"></script>
   <script src="js/main.js"></script>
 </body>

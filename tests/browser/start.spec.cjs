@@ -615,7 +615,7 @@ for (const protocol of ["file", "http"]) {
     await expect(page.locator("#rewind-status")).toContainText("Mit Rückspulen");
     await press([]);
     await page.keyboard.press("KeyM");
-    await expect(page.locator("#feature-notice")).toContainText("S14");
+    expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).settings.muted, storageKey)).toBe(true);
     await expect(page.locator("#input-hints")).toContainText("Tastatur");
     await page.locator("#pause").click();
     await expect(page.locator("#input-hints")).toContainText("Maus");
@@ -1095,4 +1095,36 @@ test("Verspäteter Import verändert eine inzwischen neu geöffnete Levelauswahl
   await page.evaluate(() => window.finishImport());
   await expect(page.locator("#dialog-title")).toHaveText("Levelauswahl");
   await expect(page.locator("#pack-list")).not.toContainText("Meine Höhlen");
+});
+
+for (const protocol of ["file", "http"]) test(`Audioeinstellungen über ${protocol}: erste Interaktion, Lautstärke und Stummschaltung bleiben lokal`, async ({ page }) => {
+  await page.addInitScript(() => {
+    window.audioContexts = 0;
+    window.AudioContext = class {
+      constructor() { window.audioContexts++; this.state = "suspended"; this.currentTime = 0; this.destination = {}; }
+      resume() { this.state = "running"; return Promise.resolve(); }
+      suspend() { this.state = "suspended"; return Promise.resolve(); }
+      createOscillator() { return { frequency: { setValueAtTime() {} }, connect() {}, disconnect() {}, start() {}, stop() {} }; }
+      createGain() { return { gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {}, disconnect() {} }; }
+    };
+  });
+  await page.goto(protocol === "file" ? pathToFileURL(path.join(root, "index.html")).href : origin);
+  await expect(page.locator("#primary")).toBeEnabled();
+  expect(await page.evaluate(() => window.audioContexts)).toBe(0);
+  await page.locator("#primary").click();
+  expect(await page.evaluate(() => window.audioContexts)).toBe(1);
+  await page.locator("#pause").click();
+  await page.locator("#settings").click();
+  await page.locator("#volume").evaluate((input) => { input.value = "0.6"; input.dispatchEvent(new Event("input", { bubbles: true })); });
+  await page.locator("#toggle-audio").click();
+  const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), storageKey);
+  expect(saved.formatVersion).toBe(3);
+  expect(saved.settings).toMatchObject({ volume: 0.6, muted: true });
+  await page.reload();
+  await expect(page.locator("#primary")).toHaveText("Gespeicherte Partie fortsetzen");
+  await page.locator("#primary").click();
+  await page.locator("#pause").click();
+  await page.locator("#settings").click();
+  await expect(page.locator("#volume")).toHaveValue("0.6");
+  await expect(page.locator("#toggle-audio")).toHaveText("Ton: aus");
 });

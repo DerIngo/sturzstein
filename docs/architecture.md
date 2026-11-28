@@ -65,8 +65,11 @@ zusätzlich dieselbe API per CommonJS für Node-Tests. Kein Bundler, keine trans
 | `levels/*.json`, `js/level-bundle.js` | Maßgebliche Textdaten und generiertes, mitgeliefertes Bundle |
 | `tools/`, `tests/` | Bundle-/Asset-Erzeugung und automatisierte Prüfungen |
 
-Audio folgt in S14. Die dauerhafte Packverwaltung ist seit S11 integriert.
-Spielerische Pause gehört zur Anwendung,
+`js/audio.js` erzeugt kurze Töne mit Web Audio nach der ersten Nutzerinteraktion.
+Ereignisse werden nach einem Simulationsschritt aus Vorher-/Nachherzustand abgeleitet;
+der Audiozweig kann Simulation und Replay nicht verändern. Pause, Rückspulen, Fokusverlust,
+Neustart und Menüwechsel verwerfen aktive Stimmen. Es gibt keine Audioassets oder Downloads.
+Die dauerhafte Packverwaltung ist seit S11 integriert. Spielerische Pause gehört zur Anwendung,
 nicht als Echtzeitquelle in die Simulation. Render-/Soundereignisse sind aus Zustandsänderungen ableitbar.
 
 ## Vollständiger Simulationszustand
@@ -178,8 +181,8 @@ eine anschließende Gamepad-Navigation nicht zuverlässig als Wechsel zur Tastat
 ## Einheitliche Eingabe (S05)
 
 Tastatur und Gamepad liefern dieselben diskreten Richtungen und Aktionsflags; Menübefehle sind
-von Simulationseingaben getrennt. Rückspulen ist seit S07 angeschlossen; Ton bleibt bis S14 eine
-vorbereitete Aktion mit sichtbarem Hinweis auf die noch fehlende Spielfunktion.
+von Simulationseingaben getrennt. Rückspulen und Ton laufen ausschließlich über Anwendung und
+Darstellung; weder wird als Simulationseingabe aufgezeichnet.
 
 Die Gamepad-API wird pro Renderframe gelesen, auch im Menü. Standard-Mapping hat Vorrang.
 Zusätzlich wird der Competition Pro (USB-ID 040b:6533) bei leerem Mapping akzeptiert:

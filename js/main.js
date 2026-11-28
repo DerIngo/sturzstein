@@ -25,6 +25,7 @@
   let recorder;
   let history;
   let saveStore;
+  let audio;
   let started = false;
   let confirmation = "restart";
   let pendingLevel = null;
@@ -39,7 +40,7 @@
   const DEATH_ANIMATION_MS = 850;
 
   function menuButtons() {
-    return [...overlay.querySelectorAll("button")].filter((button) => !button.hidden && !button.disabled && !button.closest("[hidden]"));
+    return [...overlay.querySelectorAll("button, input[type=range]")].filter((control) => !control.hidden && !control.disabled && !control.closest("[hidden]"));
   }
   function nextPlayableLevel() {
     const current = pack.levels.findIndex((entry) => entry.id === level.id);
@@ -57,6 +58,8 @@
     nextLevel.textContent = next ? `Nächste Höhle: ${next.name} …` : "Keine weitere Höhle freigeschaltet";
     get("input-hints").hidden = !saveStore.data.settings.showHints;
     toggleHints.textContent = `Bedienhinweise: ${saveStore.data.settings.showHints ? "an" : "aus"}`;
+    get("volume").value = String(saveStore.data.settings.volume);
+    get("toggle-audio").textContent = `Ton: ${saveStore.data.settings.muted ? "aus" : "an"}`;
     storageReset.hidden = !saveStore.blocked || !["start", "resume", "paused", "lost", "won"].includes(screen);
     const progress = saveStore.data.progress.filter((entry) => entry.packId === pack.id && pack.levels.some((level) => level.id === entry.levelId));
     get("progress-status").textContent = `Fortschritt: ${progress.filter((entry) => entry.solved).length} / ${pack.levels.length} gelöst · ${progress.filter((entry) => entry.unlocked).length} freigeschaltet.`;
@@ -100,12 +103,14 @@
     secondary.hidden = !["confirm", "resume", "packs", "help", "settings"].includes(next);
     secondary.textContent = next === "resume" ? "Neues Spiel …" : "Zurück";
     toggleHints.hidden = next !== "settings";
+    get("volume-control").hidden = next !== "settings";
+    get("toggle-audio").hidden = next !== "settings";
     replayExport.hidden = !["paused", "won", "lost", "gameover"].includes(next);
     replayExport.disabled = !recorder?.ticks;
     const dialogs = {
       start: ["Sturzstein", "Sammle Edelsteine und finde den Ausgang. Neues Spiel beginnt in der ersten Kampagnenhöhle. Über die Levelauswahl erreichst du freigeschaltete und eigene Höhlen.", "Neues Spiel"],
       help: ["Hilfe", "Mit oben/unten oder dem Mausrad scrollen. Zurück oder Esc schließt die Hilfe.", ""],
-      settings: ["Einstellungen", "Bedienhinweise lassen sich unter dem Spielfeld ein- oder ausblenden. Die Auswahl wird in diesem Browser gespeichert.", ""],
+      settings: ["Einstellungen", "Hinweise, Lautstärke und Stummschaltung werden in diesem Browser gespeichert. Ton beginnt erst nach deiner ersten Eingabe.", ""],
       resume: ["Partie fortsetzen?", state?.status === "lost"
         ? "Der gespeicherte Versuch war bereits beendet. Ohne gespeicherten Rückspulverlauf kannst du ihn nur neu starten oder als Replay exportieren."
         : "Dein letzter Zustand ist geladen. Zeit vergeht erst nach deiner Bestätigung. Der Rückspulverlauf beginnt hier neu.",
@@ -154,6 +159,7 @@
     }
     if (state) updateHud();
     updateProfile();
+    if (["paused", "lost", "gameover", "confirm", "rewinding", "help", "settings", "packs", "start"].includes(next)) audio?.silence();
     if (["playing", "paused", "death", "lost", "won", "gameover", "confirm"].includes(next)) saveCurrent();
   }
   function updateHud() {
@@ -172,6 +178,7 @@
       : `Noch ${state.quota - state.collected} Edelsteine bis zum offenen Ausgang.`;
   }
   function restart() {
+    audio?.silence();
     state = app.Simulation.createState(pack, level.id);
     recorder = new app.Replay.Recorder(pack, level.id);
     history = new app.Rewind.RewindHistory(state);
@@ -254,6 +261,7 @@
   }
   function command(action, direction) {
     if (["loading", "error"].includes(screen)) return;
+    if (action !== "navigate") audio?.unlock();
     if (action === "navigate" && screen === "help" && ["up", "down"].includes(direction)) {
       overlay.querySelector(".panel").scrollBy({ top: direction === "down" ? 100 : -100 });
       return;
@@ -266,7 +274,7 @@
       return;
     }
     if (action === "confirm") {
-      if (!overlay.hidden && menuButtons().includes(document.activeElement)) document.activeElement.click();
+      if (!overlay.hidden && menuButtons().includes(document.activeElement) && document.activeElement.matches("button")) document.activeElement.click();
       else if (!["packs", "help", "settings"].includes(screen)) confirm();
       return;
     }
@@ -278,7 +286,9 @@
       return;
     }
     if (action === "mute") {
-      get("feature-notice").textContent = "Tonsteuerung ist vorbereitet und folgt mit den Soundeffekten in S14.";
+      saveStore.data.settings.muted = audio.toggleMuted();
+      saveStore.persist();
+      updateProfile();
       return;
     }
     if (action === "restart" && ["playing", "paused"].includes(screen)) {
@@ -321,6 +331,7 @@
     requestAnimationFrame(frame);
   }
   function pauseForInterruption() {
+    audio?.suspend();
     if (screen === "playing" || screen === "rewinding") {
       show(state.status === "playing" ? "paused" : state.status === "lost" ? "gameover" : state.status,
         "Das Spiel wurde wegen einer Unterbrechung pausiert. Setze bewusst fort.");
@@ -332,6 +343,7 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden) pauseForInterruption(); });
   window.addEventListener("pagehide", saveCurrent);
   primary.addEventListener("click", confirm);
+  document.addEventListener("pointerdown", () => audio?.unlock(), { passive: true });
   secondary.addEventListener("click", () => {
     if (screen === "resume") newGame();
     else if (["help", "settings"].includes(screen)) returnFromView();
@@ -340,6 +352,16 @@
   });
   toggleHints.addEventListener("click", () => {
     saveStore.data.settings.showHints = !saveStore.data.settings.showHints;
+    saveStore.persist();
+    updateProfile();
+  });
+  get("volume").addEventListener("input", (event) => {
+    saveStore.data.settings.volume = Number(event.target.value);
+    audio.setVolume(saveStore.data.settings.volume);
+    saveStore.persist();
+  });
+  get("toggle-audio").addEventListener("click", () => {
+    saveStore.data.settings.muted = audio.toggleMuted();
     saveStore.persist();
     updateProfile();
   });
@@ -487,6 +509,14 @@
       image.src = "assets/tiles.png";
     });
     renderer = new app.Renderer(canvas, image);
+    audio = new app.Audio.AudioController(() => {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      return Context ? new Context() : null;
+    }, {
+      volume: saveStore.data.settings.volume,
+      muted: saveStore.data.settings.muted,
+      onStatus(message) { if (message) get("feature-notice").textContent = message; },
+    });
     input = new app.InputManager(window, navigator, {
       onCommand: command,
       onDevice(device, profile) {
@@ -521,7 +551,24 @@
       if (screen !== "playing") return;
       previous = structuredClone(state);
       const command = recorder.record(input.sample());
+      const before = previous;
       app.Simulation.step(state, command);
+      const audioEvents = [];
+      if (state.collected > before.collected) audioEvents.push("gem");
+      if (state.board.some((cell, index) => before.board[index].type === "earth" && cell.type === "empty")) audioEvents.push("dig");
+      if (state.board.some((cell) => cell.type === "explosion" && !before.board.some((old) => old.id === cell.id))) audioEvents.push("explosion");
+      if (state.board.filter((cell) => cell.type === "amoeba").length !== before.board.filter((cell) => cell.type === "amoeba").length) audioEvents.push("amoeba");
+      const movedFallingObject = before.board.flatMap((cell, index) => ["rock", "gem"].includes(cell.type) ? [{ id: cell.id, index }] : [])
+        .find(({ id, index }) => {
+          const destination = state.board.findIndex((cell) => cell.id === id);
+          return destination >= 0 && destination !== index;
+        });
+      if (movedFallingObject) audioEvents.push(state.board.findIndex((cell) => cell.id === movedFallingObject.id) > movedFallingObject.index ? "fall" : "push");
+      if (state.wallActivatedAt !== before.wallActivatedAt) audioEvents.push("wall");
+      else if (state.board.some((cell, index) => cell.type === "magicWall" && cell.blockedAt !== before.board[index].blockedAt && cell.blockedAt !== null)) audioEvents.push("blocked");
+      if (state.status === "won") audioEvents.push("win");
+      else if (state.status === "lost") audioEvents.push("loss");
+      for (const event of audioEvents) audio.play(event);
       history.push(state, command);
       updateHud();
       if (state.status === "lost") show("death");
