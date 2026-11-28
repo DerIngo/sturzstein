@@ -288,6 +288,7 @@
     if (action === "mute") {
       saveStore.data.settings.muted = audio.toggleMuted();
       saveStore.persist();
+      get("feature-notice").textContent = saveStore.data.settings.muted ? "Ton stummgeschaltet." : "Ton eingeschaltet.";
       updateProfile();
       return;
     }
@@ -363,6 +364,7 @@
   get("toggle-audio").addEventListener("click", () => {
     saveStore.data.settings.muted = audio.toggleMuted();
     saveStore.persist();
+    get("feature-notice").textContent = saveStore.data.settings.muted ? "Ton stummgeschaltet." : "Ton eingeschaltet.";
     updateProfile();
   });
   nextLevel.addEventListener("click", () => {

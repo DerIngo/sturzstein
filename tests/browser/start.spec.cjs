@@ -399,7 +399,7 @@ for (const protocol of ["file", "http"]) {
       expect(replay).toEqual({ ...solution, usedRewind: true });
       expect(Replay.play(pack, replay).state).toEqual(await page.evaluate(() => window.testState));
     }
-    await expect(page.locator("#progress-status")).toContainText("5 freigeschaltet");
+    await expect(page.locator("#progress-status")).toContainText("6 freigeschaltet");
     expect(errors).toEqual([]);
   });
 
@@ -616,6 +616,7 @@ for (const protocol of ["file", "http"]) {
     await press([]);
     await page.keyboard.press("KeyM");
     expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).settings.muted, storageKey)).toBe(true);
+    await expect(page.locator("#feature-notice")).toContainText("Ton");
     await expect(page.locator("#input-hints")).toContainText("Tastatur");
     await page.locator("#pause").click();
     await expect(page.locator("#input-hints")).toContainText("Maus");
@@ -658,7 +659,7 @@ for (const mode of ["blocked", "quota", "corrupt", "incompatible"]) {
     const text = mode === "corrupt" ? "{" : JSON.stringify({
       formatVersion: 1, settings: { showHints: true }, progress: [], bests: [],
       session: { state: Sim.createState(pack, solution.levelId),
-        replay: { ...new Replay.Recorder(pack, solution.levelId).replay, levelRevision: 2 } },
+        replay: { ...new Replay.Recorder(pack, solution.levelId).replay, levelRevision: 3 } },
     });
     await page.clock.install({ time: new Date("2030-01-01T00:00:00Z") });
     await page.clock.pauseAt(new Date("2030-01-01T00:00:01Z"));
@@ -996,7 +997,7 @@ for (const protocol of ["file", "http"]) {
     })), { imports, key: storageKey });
     await page.goto(protocol === "file" ? pathToFileURL(path.join(root, "index.html")).href : origin);
     await page.locator("#manage-packs").click();
-    await expect(page.locator("#pack-list button")).toHaveCount(207);
+    await expect(page.locator("#pack-list button")).toHaveCount(222);
     const locked = page.locator("#pack-list button").filter({ hasText: "Die grüne Kammer" });
     await expect(locked).toBeDisabled();
     await expect(locked).toContainText("gesperrt");
