@@ -382,20 +382,20 @@ gezielter Versuch mit einem zusätzlichen eigenen Pack ohne Quellcodeänderung.
 
 **Abnahmekriterien**
 
-- [ ] Alle automatisierten Mechanik-, Replay-, Rückspul-, Speicher- und Importprüfungen bestehen.
+- [x] Alle automatisierten Mechanik-, Replay-, Rückspul-, Speicher- und Importprüfungen bestehen.
   Quelldateien und mitgelieferte Datenbundles stimmen überein.
 - [ ] Eine Browsermatrix deckt aktuelle Chrome/Chromium-, Edge- und Firefox-Versionen unter `file://` und HTTP ab.
   Offlinebetrieb, Tastatur, Gamepad, Fokuswechsel, Skalierung und Import werden geprüft.
-- [ ] Tatsächlich getestete Browser/Controller/Umgebungen und Ergebnisse sind angegeben.
+- [x] Tatsächlich getestete Browser/Controller/Umgebungen und Ergebnisse sind angegeben.
   Nicht verfügbare manuelle Prüfungen bleiben offen; eine vollständige Abnahme wird dann nicht behauptet.
-- [ ] Repräsentative große/ereignisreiche Höhlen werden auf flüssige Darstellung, begrenzten Rückspulspeicher
+- [x] Repräsentative große/ereignisreiche Höhlen werden auf flüssige Darstellung, begrenzten Rückspulspeicher
   und stabile Simulation geprüft; Messumgebung und Abweichungen vom 60-FPS-Ziel sind dokumentiert.
-- [ ] Die deutsche README enthält Startanleitung, Steuerung, Regeln, Architektur, Struktur, Prüfaufrufe und
+- [x] Die deutsche README enthält Startanleitung, Steuerung, Regeln, Architektur, Struktur, Prüfaufrufe und
   eine Anleitung zum Erstellen, Importieren und dauerhaften Mitliefern von Levelpacks.
-- [ ] Formatbeispiel, Parameter, Versionsregeln, Speicherfehlerverhalten und Gamepad-Webserveralternative sind erklärt.
-- [ ] Quellen, eigene Asset-Erzeugung, etwaige Fremdlizenzen und bewusste Regelabweichungen sind dokumentiert.
+- [x] Formatbeispiel, Parameter, Versionsregeln, Speicherfehlerverhalten und Gamepad-Webserveralternative sind erklärt.
+- [x] Quellen, eigene Asset-Erzeugung, etwaige Fremdlizenzen und bewusste Regelabweichungen sind dokumentiert.
   Keine ungeklärten Originalinhalte und keine TODO-Platzhalter für Pflichtfunktionen.
-- [ ] Alle Prompt-Anforderungen sind gegen das Ergebnis geprüft; verbleibende Abweichungen werden als
+- [x] Alle Prompt-Anforderungen sind gegen das Ergebnis geprüft; verbleibende Abweichungen werden als
   offene Arbeit behandelt oder vom Nutzer ausdrücklich als Umfangsänderung bestätigt.
 
 **Prüfung:** Zusammenhängender Ablauf vom frischen Start über Kampagne, Rückspulen und Fortsetzen

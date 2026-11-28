@@ -842,8 +842,8 @@ for (const protocol of ["file", "http"]) test(`Game Over nach sichtbarer Gegnere
   await page.clock.install({ time: new Date("2030-01-01T00:00:00Z") });
   await page.clock.pauseAt(new Date("2030-01-01T00:00:01Z"));
   await page.goto(protocol === "file" ? pathToFileURL(path.join(root, "index.html")).href : origin);
-  await page.locator("#primary").click();
   await observeSimulation(page);
+  await page.locator("#primary").click();
   await advanceTicks(page, 1, 0);
   await page.evaluate(() => {
     const simulation = window.Sturzstein.Simulation;
@@ -1128,4 +1128,37 @@ for (const protocol of ["file", "http"]) test(`Audioeinstellungen über ${protoc
   await page.locator("#settings").click();
   await expect(page.locator("#volume")).toHaveValue("0.6");
   await expect(page.locator("#toggle-audio")).toHaveText("Ton: aus");
+});
+
+for (const protocol of ["file", "http"]) test(`Gesamtablauf über ${protocol}: Neustart, Rückspulen, Fortsetzen und Packimport`, async ({ page }) => {
+  await page.clock.install({ time: new Date("2030-01-01T00:00:00Z") });
+  await page.clock.pauseAt(new Date("2030-01-01T00:00:01Z"));
+  await page.goto(protocol === "file" ? pathToFileURL(path.join(root, "index.html")).href : origin);
+  await observeSimulation(page);
+  await page.locator("#primary").click();
+  await page.keyboard.down("ArrowRight");
+  await advanceTicks(page, 3);
+  await page.keyboard.up("ArrowRight");
+  await page.keyboard.down("KeyZ");
+  await rewindTicks(page, 2);
+  await page.keyboard.up("KeyZ");
+  await page.clock.runFor(16);
+  expect(await page.evaluate(() => window.testState.tick)).toBe(1);
+  await page.keyboard.press("KeyP");
+  await expect(page.locator("#dialog-title")).toHaveText("Pause");
+  const paused = await page.evaluate(() => window.testState);
+  await page.reload();
+  await expect(page.locator("#dialog-title")).toHaveText("Partie fortsetzen?");
+  expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).session.state, storageKey)).toEqual(paused);
+  await observeSimulation(page);
+  await page.locator("#primary").click();
+  await advanceTicks(page, 1, paused.tick);
+  expect(await page.evaluate(() => window.testState.tick)).toBe(2);
+  await page.keyboard.press("KeyP");
+  await page.locator("#manage-packs").click();
+  await page.locator("#pack-file").setInputFiles(path.join(root, "examples/meine-hoehlen.json"));
+  await expect(page.locator("#dialog-title")).toHaveText("Levelpack übernehmen?");
+  await page.locator("#primary").click();
+  await expect(page.locator("#dialog-title")).toHaveText("Levelauswahl");
+  await expect(page.locator("#pack-list")).toContainText("Meine Höhlen");
 });
