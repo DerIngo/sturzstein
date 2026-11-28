@@ -10,6 +10,8 @@ Pack: `formatVersion: 1`, `id`, `title`, `author`, `revision`, `source`, `licens
 
 Level: `id`, `revision`, `ruleVersion: 1`, `name`, `description`, `difficulty` (1–5),
 `width`, `height`, `timeLimit` (Sekunden), `quota`, `seed`, `map` und optional `parameters`.
+In der Kampagne beginnt die Beschreibung mit einem Lernziel und begründet das Zeitbudget.
+Eigene Level liegen vollständig in Packdaten; zum Hinzufügen und Bündeln ist keine Änderung am Spielcode nötig.
 `map` enthält genau `height` gleich lange Zeichenketten mit je `width` Zeichen.
 Genau ein Start und genau ein Ausgang sind erforderlich; der gesamte äußere Rand besteht aus Stahl.
 

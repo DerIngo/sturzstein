@@ -5,12 +5,12 @@ Eigene Level, Grafiken und Regeln; keine Originalassets oder kopierten Originall
 
 ## Aktueller Umfang
 
-Der spielbare Stand enthält fünf eigene Höhlen mit Graben, Sammeln, Schieben,
+Der spielbare Stand enthält 20 eigene Höhlen mit Graben, Sammeln, Schieben,
 Fall-/Abrollphysik, Zeitlimit, Sieg/Niederlage, Pause und Neustart.
 Seit S05 sind Standard-Gamepads und der Competition Pro (040b:6533) sowie geräteabhängige Bedienhinweise integriert.
 Seit S06 werden Partien als tickgenaue Replays aufgezeichnet und können heruntergeladen und geprüft werden.
 Seit S07 lässt sich der vollständige Spielzustand mindestens zehn Sekunden zurückspulen, auch nach einer Niederlage.
-Seit S08 bleiben Partie, Fortschritt, getrennte Bestwerte und die Einstellung für Bedienhinweise lokal gespeichert.
+Seit S08 bleiben Partie, Fortschritt, getrennte Bestwerte und Einstellungen lokal gespeichert.
 Seit S09 sind Glutkäfer, Kristallfalter und verkettete 3×3-Explosionen integriert.
 Seit S10 wachsen Amöben seedgesteuert, und Umwandlungswände tauschen fallende Felsen und Edelsteine.
 S13 vervollständigt die Höhlengrafiken mit eigener Titelmarke, Spielerposen, funkelnden Edelsteinen,
@@ -18,7 +18,11 @@ animierten Gegnern/Explosionen und pulsierendem Ausgang sowie einer weich folgen
 Die vollständigen Produktanforderungen stehen in `PROMPT.md`.
 Arbeitspakete und Abhängigkeiten: `ISSUE_PLAN.md`, aktueller Stand: GitHub-Issues.
 Seit S11 lassen sich native JSON-Levelpacks importieren, auswählen, ersetzen und entfernen.
-Die vollständige Kampagne folgt in einem späteren Arbeitspaket.
+Seit S14 begleiten eigene synthetisierte Töne wichtige Ereignisse. Lautstärke und Stummschaltung
+lassen sich einstellen und werden gespeichert. Audio beginnt erst nach einer Eingabe.
+Die 20 Höhlen führen von Graben und Sammeln über Gegner, Amöben und Umwandlungswände
+zu längeren Wegplanungsaufgaben. Zu jedem Level gehören ein Lernziel, ein begründetes Zeitbudget
+und ein geprüftes Lösungsreplay; der Spieltest zum Spielgefühl wird nach der technischen Fertigstellung ergänzt.
 
 ## Start
 
@@ -112,8 +116,7 @@ Menüauswahl funktioniert auch per Pfeiltasten/WASD; gehaltene Richtungen wieder
 
 Bei fehlender/blockierter Gamepad-API erscheinen Hinweise unter dem Spielfeld. Insbesondere bei
 Einschränkungen unter `file://` den lokalen Webserver oder die HTTPS-Seite verwenden.
-Die Tastatur bleibt nutzbar. Die Tonaktion (M) ist vorbereitet und meldet ausdrücklich,
-dass Soundeffekte und Tonsteuerung erst in S14 hinzukommen.
+Die Tastatur bleibt nutzbar. M schaltet den Ton um; die Lautstärke steht in den Einstellungen.
 
 ## Gegnerhöhlen ausprobieren
 
@@ -191,8 +194,9 @@ Ein Neustart statt Fortsetzen braucht eine Bestätigung.
 Der Rückspulverlauf beginnt nach dem Laden neu, die Kennzeichnung „Mit Rückspulen“ bleibt jedoch erhalten.
 Ein gespeicherter verlorener Versuch kann angezeigt/exportiert werden; ohne alten Verlauf muss er neu beginnen.
 Fortschritt und Bestwerte mit/ohne Rückspulen werden getrennt angezeigt.
-Unter **Einstellungen …** schaltet „Bedienhinweise: an/aus“ die Hinweise unter dem Spielfeld dauerhaft um.
-Die Hilfe bleibt über das Menü erreichbar. Tonsteuerung folgt in S14.
+Unter **Einstellungen …** schalten „Bedienhinweise: an/aus“, die Lautstärke und „Ton: an/aus“
+die gespeicherten Optionen um. M schaltet den Ton jederzeit um. Bei blockierter oder fehlender
+Web-Audio-Unterstützung bleibt das Spiel spielbar und zeigt einen Hinweis.
 
 Die Speicherung gilt nur für den jeweiligen Browser und Speicherbereich – keine Synchronisation
 zwischen GitHub Pages, lokalem Server und `file://`. Browserdaten löschen entfernt auch die Spieldaten.
@@ -281,6 +285,9 @@ und verlangt ebenfalls Bestätigung. Speicherfehler kennzeichnen Änderungen als
 [Architektur](docs/architecture.md), [Regeln](docs/rules.md) und
 [Entscheidungen](docs/decisions/) dokumentieren die technischen Verträge.
 Historische Referenzen und deren Lizenzgrenzen stehen im Rechercheabschnitt von `PROMPT.md`.
+Der technische Prüfstand, Browserumfang und ausstehende Nutzerprüfungen stehen in
+[docs/verification.md](docs/verification.md); die Reihenfolge der 20 Höhlen steht in
+[docs/campaign.md](docs/campaign.md).
 
 ## Projektstruktur
 
@@ -296,5 +303,6 @@ Historische Referenzen und deren Lizenzgrenzen stehen im Rechercheabschnitt von 
 | `js/clock.js` | Tick-Akkumulator |
 | `js/input.js`, `js/gamepad.js` | Einheitliche Aktionen, Tastatur-/Gamepadzustand und Gerätewechsel |
 | `js/renderer.js`, `assets/` | Pixelgenaue Canvas-Darstellung und eigene PNG-Sprites |
+| `js/audio.js` | Nach Nutzerinteraktion erzeugte, nicht simulierende Web-Audio-Effekte |
 | `js/main.js` | Browseranbindung und Spielablauf |
 | `tools/`, `tests/` | Erzeugungswerkzeuge, Logik- und Browsertests |

@@ -18,7 +18,7 @@ test("Import, Fortsetzen, kompatibles Ersetzen und Entfernen bleiben gemeinsam g
   let store = env.load();
   const pack = custom();
   assert.equal(store.importPack(pack), true);
-  assert.equal(store.data.progress.filter((p) => p.packId === pack.id && p.unlocked).length, 5);
+  assert.equal(store.data.progress.filter((p) => p.packId === pack.id && p.unlocked).length, 20);
   const state = Sim.createState(pack, pack.levels[0].id);
   const recorder = new Replay.Recorder(pack, state.levelId);
   Sim.step(state, recorder.record({ direction: "right", grab: false }));

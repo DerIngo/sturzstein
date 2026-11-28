@@ -341,12 +341,12 @@ Randpositionen und Kamerawechsel; Verhalten bei Rückspulen und Pause.
 
 **Abnahmekriterien**
 
-- [ ] Eigene synthetisierte oder selbst erzeugte Sounds begleiten relevante Aktionen und Spielereignisse.
+- [x] Eigene synthetisierte oder selbst erzeugte Sounds begleiten relevante Aktionen und Spielereignisse.
   Es gibt keine Übernahme originaler Samples oder Musik.
-- [ ] Audio startet erst nach Nutzerinteraktion; Lautstärke, Stummschaltung und Taste M funktionieren
+- [x] Audio startet erst nach Nutzerinteraktion; Lautstärke, Stummschaltung und Taste M funktionieren
   und werden über die gemeinsame Einstellungsverwaltung gespeichert.
-- [ ] Pause, Rückspulen, Neustart und Fokusverlust erzeugen weder Soundstau noch verspätetes Nachspielen alter Ereignisse.
-- [ ] Audioausgabe beeinflusst weder Simulation noch Replay-Ergebnisse; Einschränkungen werden verständlich behandelt.
+- [x] Pause, Rückspulen, Neustart und Fokusverlust erzeugen weder Soundstau noch verspätetes Nachspielen alter Ereignisse.
+- [x] Audioausgabe beeinflusst weder Simulation noch Replay-Ergebnisse; Einschränkungen werden verständlich behandelt.
 
 **Prüfung:** Erster Start ohne Interaktion, Aktivierung, Stummschaltung/Lautstärke, Neuladen
 und ereignisreiche Szenen einschließlich Pause/Rückspulen.
@@ -358,17 +358,17 @@ und ereignisreiche Szenen einschließlich Pause/Rückspulen.
 
 **Abnahmekriterien**
 
-- [ ] Mindestens 20 eigene handgestaltete Level mit stabilen IDs, Metadaten und festen Seeds sind enthalten.
+- [x] Mindestens 20 eigene handgestaltete Level mit stabilen IDs, Metadaten und festen Seeds sind enthalten.
   Kleine Beispielhöhlen zählen nur mit, wenn sie die Qualitätsanforderungen der Kampagne erfüllen.
-- [ ] Eine dokumentierte Schwierigkeitsfolge führt alle Mechaniken schrittweise ein und kombiniert sie später.
+- [x] Eine dokumentierte Schwierigkeitsfolge führt alle Mechaniken schrittweise ein und kombiniert sie später.
   Jedes Level besitzt Lernziel, Schwierigkeit, Edelsteinquote und ein begründet bemessenes Zeitlimit.
-- [ ] Die Kampagne enthält Planungs- und Geschicklichkeitsaufgaben, keine unvermeidbaren Starttreffer,
+- [x] Die Kampagne enthält Planungs- und Geschicklichkeitsaufgaben, keine unvermeidbaren Starttreffer,
   blinden Fallen oder ausschließlich glücksabhängigen Lösungen.
-- [ ] Für jedes mitgelieferte spielbare Level existiert ein versionspassender erfolgreicher Lösungsreplay.
+- [x] Für jedes mitgelieferte spielbare Level existiert ein versionspassender erfolgreicher Lösungsreplay.
   Die gesamte Sammlung besteht die automatisierte Prüfung mit angemessener Zeitreserve.
 - [ ] Ein menschlicher Spieltest bewertet Verständlichkeit, Schwierigkeit und Fairness;
   erfolgreiche Replays allein gelten nicht als Nachweis eines guten Spielgefühls.
-- [ ] Level hinzufügen und neu bündeln erfordert keine Änderung von Engine, Renderer oder Menücode.
+- [x] Level hinzufügen und neu bündeln erfordert keine Änderung von Engine, Renderer oder Menücode.
 
 **Prüfung:** Gesamter Replay-Lauf, Metadaten-/Bundle-Prüfung und protokollierte Spieltests;
 gezielter Versuch mit einem zusätzlichen eigenen Pack ohne Quellcodeänderung.

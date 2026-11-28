@@ -1,0 +1,36 @@
+{
+  "formatVersion": 2,
+  "packId": "sturzstein-einstieg",
+  "levelId": "hohlweg",
+  "levelRevision": 1,
+  "ruleVersion": 1,
+  "seed": 1083,
+  "usedRewind": false,
+  "inputs": [
+    {
+      "ticks": 5,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 6,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 4,
+      "direction": "up",
+      "grab": false
+    },
+    {
+      "ticks": 6,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 5,
+      "direction": "down",
+      "grab": false
+    }
+  ]
+}

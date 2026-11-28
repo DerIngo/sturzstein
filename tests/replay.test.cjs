@@ -20,6 +20,25 @@ test("Beispielreplay erreicht den Sieg mit berichteten Ticks und Restzeit", () =
   assert.equal(state.collected, 3);
 });
 
+test("Kampagne hat 20 gestaffelte Level mit festen Seeds, Lernzielen und geprüfter Zeitreserve", () => {
+  assert.equal(pack.levels.length, 20);
+  const seeds = new Set();
+  let previousDifficulty = 0;
+  for (const level of pack.levels) {
+    assert.ok(level.difficulty >= previousDifficulty, `${level.id}: Schwierigkeitsfolge steigt nicht monoton`);
+    previousDifficulty = level.difficulty;
+    assert.ok(!seeds.has(level.seed), `${level.id}: Seed ist nicht eindeutig`);
+    seeds.add(level.seed);
+    assert.match(level.description, /^Lernziel:/, `${level.id}: Lernziel fehlt`);
+    assert.match(level.description, /Zeit(?:budget)?:/, `${level.id}: Zeitbegründung fehlt`);
+    const filename = path.join(root, "replays", pack.id, `${level.id}.json`);
+    const replay = Replay.parseReplay(fs.readFileSync(filename, "utf8"), filename);
+    const result = Replay.play(pack, replay);
+    assert.equal(result.state.status, "won", level.id);
+    assert.ok(result.remainingSeconds >= Math.max(10, level.timeLimit * 0.3), `${level.id}: zu wenig Zeitreserve`);
+  }
+});
+
 test("Aufzeichnung, JSON-Rundlauf und wiederholte Wiedergabe stimmen an jeder Tickgrenze vollständig überein", () => {
   const source = structuredClone(pack);
   const recorder = new Replay.Recorder(pack, solution.levelId);
@@ -53,7 +72,7 @@ test("Pack-/Levelidentität, Revision, Regelversion und Anfangsseed werden nicht
   for (const [field, value, message] of [
     ["packId", "anderes-pack", /Pack-ID/],
     ["levelId", "fehlt", /Unbekanntes Level/],
-    ["levelRevision", 2, /levelRevision.*inkompatibel/],
+    ["levelRevision", 3, /levelRevision.*inkompatibel/],
     ["ruleVersion", 2, /ruleVersion.*Version/],
     ["formatVersion", 3, /formatVersion.*Version/],
     ["seed", 0, /seed.*inkompatibel/],
