@@ -92,7 +92,7 @@ for (const [index, name] of names.entries()) {
       pixel(8, 1, "ffffff");
     }
   }
-  if (name === "exit" || name === "openExit") {
+  if (["exit", "openExit", "openExitGlow"].includes(name)) {
     floor();
     rect(2, 2, 12, 14, "536479");
     rect(3, 1, 10, 2, "a8b7b2");
@@ -105,17 +105,11 @@ for (const [index, name] of names.entries()) {
       rect(7, 6, 2, 5, "d1ffdf");
       rect(5, 8, 6, 1, "d1ffdf");
       rect(5, 14, 6, 2, "76e8c2");
+      if (name === "openExitGlow") {
+        pixel(3, 4, "c2fff0");
+        pixel(12, 12, "c2fff0");
+      }
     }
-  }
-  if (name === "openExitGlow") {
-    floor();
-    rect(2, 2, 12, 14, "c2fff0");
-    rect(3, 1, 10, 2, "fff4bd");
-    rect(4, 3, 8, 13, "72ecd0");
-    rect(5, 4, 6, 12, "265d64");
-    rect(6, 6, 4, 1, "f0fff2");
-    rect(7, 8, 2, 3, "173544");
-    rect(11, 13, 2, 1, "fff4bd");
   }
   if (name.startsWith("player")) {
     const walking = name === "playerWalk";

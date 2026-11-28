@@ -331,6 +331,10 @@ demselben Eingabeprofil. Die Hilfe zeigt außerdem die Beschreibung der aktuelle
 Oben/unten scrollt ihren Inhalt,
 sodass längere Texte auch per Gamepad erreichbar sind.
 Der HUD-Status nennt bei Sieg oder Niederlage das Ergebnis beziehungsweise die Todesursache.
+Bei Niederlage hält die Simulation sofort an. Der Bildschirmzustand `death` lässt die Höhle
+850 ms sichtbar, bevor `gameover` die Ursache und die Rückkehr ins Hauptmenü anbietet.
+Neustart und Rückspulen bleiben in beiden Zuständen verfügbar; Replayexport ist bei Game Over möglich.
+Eine geladene verlorene Partie öffnet Game Over direkt, ohne die Todesanimation zu wiederholen.
 
 ## Darstellung, Animation und Kamera (S13)
 
@@ -341,6 +345,11 @@ Zeichnen. Edelsteine erhalten kurze Lichtreflexe, und der offene Ausgang pulsier
 dezent und tickgebunden. Die Simulation kennt keine Animationsphase und wird dadurch nicht verändert.
 
 Die Figur zeigt nach einem Schritt kurz eine Geh- oder Grabpose und fällt danach in die Ruhepose.
+Die Pose bleibt bis zu 320 ms sichtbar; Gegner, Höhlenmasse und Umwandlungswand wechseln
+langsamer zwischen ihren Bildern. Der offene Ausgang verändert nur einzelne Lichtpunkte im
+Zwei-Sekunden-Takt. Explosionsbilder wechseln nach jeweils 220 ms Renderzeit, sodass auch
+bei angehaltener Simulation nach dem Tod die Explosion ausklingen kann. Während laufender
+Simulation bestimmt weiterhin die Lebensdauer des Explosionsfelds, wie lange es sichtbar bleibt.
 Rücksetzen des Renderers bei Start, Neustart und Wiederherstellung setzt Animation und Kamera zurück.
 Die Kamera folgt dem Spieler mit zeitbasierter, begrenzter Glättung und wird an Kartenrändern
 geclamped. Bewegte Rasterobjekte werden nur interpoliert, wenn ihr Pixelpfad keine Gefahren oder

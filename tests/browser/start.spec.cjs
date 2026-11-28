@@ -151,9 +151,18 @@ for (const protocol of ["file", "http"]) {
     await ticks("ArrowRight", 1);
     await ticks("ArrowDown", 1);
     await ticks(null, 1);
-    await expect(page.locator("#dialog-text")).toContainText("fallender Fels");
     expect(await page.evaluate(() => window.testState.status)).toBe("lost");
-    await page.keyboard.press("Enter");
+    await expect(page.locator("#overlay")).toBeHidden();
+    await page.clock.runFor(900);
+    await expect(page.locator("#dialog-title")).toHaveText("Game Over");
+    await expect(page.locator("#dialog-text")).toContainText("fallender Fels");
+    await expect(page.locator("#primary")).toHaveText("Weiter zum Menü");
+    await expect(page.locator("#main-menu")).toBeHidden();
+    await page.locator("#primary").click();
+    await expect(page.locator("#dialog-title")).toHaveText("Sturzstein");
+    await page.locator("#primary").click();
+    await expect(page.locator("#dialog-title")).toHaveText("Neu beginnen?");
+    await page.locator("#primary").click();
 
     await ticks("ArrowRight", 1);
     await page.keyboard.press("Escape");
@@ -232,7 +241,7 @@ for (const protocol of ["file", "http"]) {
     for (const [direction, count] of [["right", 1], ["down", 4], ["right", 1], ["down", 1]]) await move(direction, count);
     const beforeDeath = await page.evaluate(() => window.testState);
     await advanceTicks(page, 1);
-    await expect(page.locator("#dialog-title")).toHaveText("Verschüttet?");
+    await expect(page.locator("#overlay")).toBeHidden();
     await page.keyboard.down("KeyZ");
     await rewindTicks(page, 1);
     expect(await page.evaluate(() => window.testState)).toEqual(beforeDeath);
@@ -620,7 +629,7 @@ for (const protocol of ["file", "http"]) {
     }
     await setButtons([]);
     await advanceTicks(page, 1);
-    await expect(page.locator("#dialog-title")).toHaveText("Verschüttet?");
+    await expect(page.locator("#overlay")).toBeHidden();
     await press([]);
     await press([1]);
     await rewindTicks(page, 1);
@@ -799,16 +808,67 @@ test("Spieleranimation wechselt zwischen Gehen, Graben und neutralem Zustand nac
     renderer.draw(state, state, 1, 16);
     const idle = sourceFrames.includes(8 * 16);
     sourceFrames.length = 0;
+    const blast = structuredClone(state);
+    const blastIndex = blast.board.findIndex(cell => cell.type !== "player");
+    blast.board[blastIndex] = { type: "explosion", id: 1002, remainingTicks: 3, result: "empty" };
+    blast.tick = 1;
+    renderer.reset(blast);
+    renderer.draw(blast, blast, 1, 16);
+    const blastStart = sourceFrames.includes(15 * 16);
+    sourceFrames.length = 0;
+    renderer.draw(blast, blast, 1, 100);
+    renderer.draw(blast, blast, 1, 100);
+    const blastHolds = sourceFrames.every(frame => frame !== 16 * 16);
+    sourceFrames.length = 0;
+    renderer.draw(blast, blast, 1, 100);
+    const blastAdvances = sourceFrames.includes(16 * 16);
+    sourceFrames.length = 0;
     const animated = structuredClone(state);
     const gemIndex = animated.board.findIndex(cell => cell.type !== "player");
-    animated.board[gemIndex] = { type: "gem", id: 1001 };
-    animated.tick = 1;
+    animated.board[gemIndex] = { type: "gem", id: 1020 };
+    animated.tick = 20;
     animated.collected = animated.quota;
     renderer.reset(animated);
     renderer.draw(animated, animated, 1, 16);
-    return { walk, dig, idle, gem: sourceFrames.includes(28 * 16), openExit: sourceFrames.includes(29 * 16) };
+    return { walk, dig, idle, blastStart, blastHolds, blastAdvances,
+      gem: sourceFrames.includes(28 * 16), openExit: sourceFrames.includes(29 * 16) };
   });
-  expect(frames).toEqual({ walk: true, dig: true, idle: true, gem: true, openExit: true });
+  expect(frames).toEqual({ walk: true, dig: true, idle: true, blastStart: true,
+    blastHolds: true, blastAdvances: true, gem: true, openExit: true });
+});
+
+for (const protocol of ["file", "http"]) test(`Game Over nach sichtbarer Gegnerexplosion über ${protocol}: Explosion, ein Klick zum Menü`, async ({ page }) => {
+  await page.clock.install({ time: new Date("2030-01-01T00:00:00Z") });
+  await page.clock.pauseAt(new Date("2030-01-01T00:00:01Z"));
+  await page.goto(protocol === "file" ? pathToFileURL(path.join(root, "index.html")).href : origin);
+  await page.locator("#primary").click();
+  await observeSimulation(page);
+  await advanceTicks(page, 1, 0);
+  await page.evaluate(() => {
+    const simulation = window.Sturzstein.Simulation;
+    const step = simulation.step;
+    simulation.step = (state, input) => {
+      step(state, input);
+      const index = state.playerIndex;
+      state.board[index] = { type: "explosion", id: state.nextId++, remainingTicks: 3, result: "empty" };
+      state.status = "lost";
+      state.reason = "Eine Gegnerexplosion hat dich getroffen.";
+      window.testState = structuredClone(state);
+      return state;
+    };
+  });
+  await advanceTicks(page, 1);
+  await expect(page.locator("#overlay")).toBeHidden();
+  await expect.poll(() => page.evaluate(() => window.testState.board[window.testState.playerIndex].type)).toBe("explosion");
+  await page.clock.runFor(500);
+  await expect(page.locator("#overlay")).toBeHidden();
+  expect(await page.evaluate(() => window.testState.tick)).toBe(2);
+  await page.clock.runFor(400);
+  await expect(page.locator("#dialog-title")).toHaveText("Game Over");
+  await expect(page.locator("#dialog-text")).toContainText("Gegnerexplosion");
+  await expect(page.locator("#primary")).toHaveText("Weiter zum Menü");
+  await page.locator("#primary").click();
+  await expect(page.locator("#dialog-title")).toHaveText("Sturzstein");
 });
 
 for (const protocol of ["file", "http"]) {

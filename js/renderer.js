@@ -18,6 +18,8 @@
       this.lastMoveTick = 0;
       this.hasRendered = false;
       this.animationTime = 0;
+      this.renderTime = 0;
+      this.explosionStarted = new Map();
       this.playerSprite = "playerIdle";
       this.previousPlayerIndex = null;
     }
@@ -27,6 +29,8 @@
       this.target = null;
       this.hasRendered = false;
       this.animationTime = 0;
+      this.renderTime = 0;
+      this.explosionStarted.clear();
       this.playerSprite = "playerIdle";
       this.lastMoveTick = state?.tick ?? 0;
       this.previousPlayerIndex = state?.playerIndex ?? null;
@@ -61,6 +65,7 @@
       }
       const elapsed = this.hasRendered ? Math.min(100, Math.max(0, delta)) : 0;
       this.hasRendered = true;
+      this.renderTime += elapsed;
       const playerAlive = state.board[state.playerIndex]?.type === "player";
       if (state.tick < this.lastMoveTick || previous.tick > state.tick) {
         this.lastMoveTick = state.tick;
@@ -77,11 +82,11 @@
         this.lastMoveTick = state.tick;
         this.previousPlayerIndex = state.playerIndex;
       }
-      if (this.playerSprite !== "playerIdle" && this.lastRenderTime !== null) {
+      if (this.playerSprite !== "playerIdle") {
         this.animationTime += elapsed;
-        if (this.animationTime >= 140) this.playerSprite = "playerIdle";
+        if (this.animationTime >= 320) this.playerSprite = "playerIdle";
       }
-      const easing = 1 - Math.exp(-elapsed / 90);
+      const easing = 1 - Math.exp(-elapsed / 240);
       this.camera.x = clamp(this.camera.x + (target.x - this.camera.x) * easing, 0, Math.max(0, worldWidth - width));
       this.camera.y = clamp(this.camera.y + (target.y - this.camera.y) * easing, 0, Math.max(0, worldHeight - height));
       const ox = Math.round(Math.max(0, (width - worldWidth) / 2) - this.camera.x);
@@ -107,6 +112,7 @@
       const top = Math.max(0, Math.floor(-oy / tile) - 1);
       const right = Math.min(state.width, Math.ceil((width - ox) / tile) + 1);
       const bottom = Math.min(state.height, Math.ceil((height - oy) / tile) + 1);
+      const visibleExplosions = new Set();
       for (let y = top; y < bottom; y++) for (let x = left; x < right; x++) sprite("empty", x, y);
 
       for (let y = top; y < bottom; y++) for (let x = left; x < right; x++) {
@@ -134,24 +140,30 @@
           }
         }
         let type = cell.type;
-        if (type === "explosion") type = `explosion${cell.remainingTicks}`;
-        else if (enemy && state.tick % 2) type += "Step";
+        if (type === "explosion") {
+          visibleExplosions.add(cell.id);
+          if (!this.explosionStarted.has(cell.id)) this.explosionStarted.set(cell.id, this.renderTime);
+          const age = this.renderTime - this.explosionStarted.get(cell.id);
+          type = `explosion${Math.max(0, 3 - Math.floor(age / 220))}`;
+        }
+        else if (enemy && Math.floor(state.tick / 5) % 2) type += "Step";
         else if (type === "player") type = this.playerSprite;
-        else if (type === "gem" && Math.floor((state.tick + cell.id) / 2) % 3 === 0) type = "gemSpark";
-        else if (type === "amoeba" && Math.floor((state.tick + cell.id) / 3) % 2) type = "amoebaPulse";
+        else if (type === "gem" && Math.floor((state.tick + cell.id) / 20) % 4 === 0) type = "gemSpark";
+        else if (type === "amoeba" && Math.floor((state.tick + cell.id) / 10) % 2) type = "amoebaPulse";
         else if (type === "magicWall") {
           const phase = root.Sturzstein.Simulation.magicWallPhase(state);
           if (phase === "spent") type = "magicWallSpent";
-          if (phase === "active") type = state.tick % 2 ? "magicWallActive" : "magicWallFlow";
+          if (phase === "active") type = Math.floor(state.tick / 5) % 2 ? "magicWallActive" : "magicWallFlow";
         }
         sprite(type, px, py, enemy ? cell.direction : null);
         if (cell.type === "magicWall" && cell.blockedAt !== null) {
           const age = state.tick - cell.blockedAt;
-          if (age < 5 && age !== 2) sprite("blockedOutlet", px, py);
+          if (age < 10) sprite("blockedOutlet", px, py);
         }
       }
+      for (const id of this.explosionStarted.keys()) if (!visibleExplosions.has(id)) this.explosionStarted.delete(id);
       const exitType = state.collected >= state.quota
-        ? state.tick % 2 ? "openExitGlow" : "openExit" : "exit";
+        ? Math.floor(state.tick / 20) % 2 ? "openExitGlow" : "openExit" : "exit";
       sprite(exitType,
         state.exitIndex % state.width, Math.floor(state.exitIndex / state.width));
     }

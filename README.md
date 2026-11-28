@@ -39,7 +39,10 @@ Ein geladenes Spiel wartet zuerst im Fortsetzen-Dialog. Über **Hauptmenü** err
 ebenfalls alle Menüpunkte. Neues Spiel beginnt in der ersten Kampagnenhöhle und bestätigt
 das Ersetzen einer laufenden Partie. Fortschritt und Bestwerte bleiben erhalten.
 
-Pause, Sieg und Niederlage führen zur Levelauswahl und ins Hauptmenü.
+Pause und Sieg führen zur Levelauswahl und ins Hauptmenü. Nach einer Niederlage bleibt die
+Höhle für eine kurze Todesanimation sichtbar; anschließend erscheint **Game Over**.
+**Weiter zum Menü** öffnet das Hauptmenü. R startet dieselbe Höhle sofort neu;
+Rückspulen funktioniert während der Todesanimation und im Game-Over-Bildschirm.
 Die Hilfe erklärt Steuerung, Mechaniken, Rückspulen und die aktuelle Höhle.
 Die Levelauswahl kennzeichnet gelöste und gesperrte Kampagnenhöhlen. Lange Listen sind scrollbar,
 auch wenn du mit Tastatur oder Gamepad navigierst. Vor dem Betreten erscheinen Lernziel,

@@ -35,6 +35,8 @@
   let viewFocus = null;
   let viewGeneration = 0;
   let confirmationFocus = null;
+  let deathDeadline = null;
+  const DEATH_ANIMATION_MS = 850;
 
   function menuButtons() {
     return [...overlay.querySelectorAll("button")].filter((button) => !button.hidden && !button.disabled && !button.closest("[hidden]"));
@@ -73,14 +75,15 @@
   function show(next, message = "") {
     if (next === "confirm") confirmationFocus = document.activeElement;
     screen = next;
+    deathDeadline = next === "death" ? performance.now() + DEATH_ANIMATION_MS : null;
     viewGeneration++;
     overlay.querySelector(".panel").scrollTop = 0;
-    input?.setContext(["playing", "rewinding"].includes(next) ? "play" : next === "lost" ? "lost" : "menu",
+    input?.setContext(["playing", "rewinding"].includes(next) ? "play" : ["death", "lost", "gameover"].includes(next) ? "lost" : "menu",
       { preserveHeld: next === "rewinding" });
-    overlay.hidden = ["playing", "rewinding"].includes(next);
+    overlay.hidden = ["playing", "rewinding", "death"].includes(next);
     get("pause").disabled = !["playing", "rewinding", "paused"].includes(next);
     get("pause").textContent = next === "paused" ? "Fortsetzen" : "Pause";
-    get("restart").disabled = !["playing", "paused", "lost", "won"].includes(next);
+    get("restart").disabled = !["playing", "paused", "death", "lost", "gameover", "won"].includes(next);
     primary.disabled = next === "error" || next === "loading";
     primary.hidden = ["packs", "help", "settings"].includes(next);
     get("continue").hidden = next !== "start";
@@ -97,7 +100,7 @@
     secondary.hidden = !["confirm", "resume", "packs", "help", "settings"].includes(next);
     secondary.textContent = next === "resume" ? "Neues Spiel …" : "Zurück";
     toggleHints.hidden = next !== "settings";
-    replayExport.hidden = !["paused", "won", "lost"].includes(next);
+    replayExport.hidden = !["paused", "won", "lost", "gameover"].includes(next);
     replayExport.disabled = !recorder?.ticks;
     const dialogs = {
       start: ["Sturzstein", "Sammle Edelsteine und finde den Ausgang. Neues Spiel beginnt in der ersten Kampagnenhöhle. Über die Levelauswahl erreichst du freigeschaltete und eigene Höhlen.", "Neues Spiel"],
@@ -126,6 +129,9 @@
       lost: ["Verschüttet?", `${state?.reason || "Diese Runde ist vorbei."} ${history?.availableTicks
         ? "Z/U oder die Controller-Rückspultaste halten, um zurückzugehen."
         : "Kein Rückspulverlauf verfügbar; starte die Höhle neu."}`, "Erneut versuchen"],
+      gameover: ["Game Over", `${state?.reason || "Diese Runde ist vorbei."} Weiter führt ins Hauptmenü. R startet diese Höhle neu. ${history?.availableTicks
+        ? "Z/U oder die Controller-Rückspultaste halten, um zurückzugehen."
+        : "Kein Rückspulverlauf verfügbar."}`, "Weiter zum Menü"],
       error: ["Start nicht möglich", message, "Nicht verfügbar"],
     };
     if (dialogs[next]) {
@@ -143,12 +149,12 @@
       secondary.focus();
     } else if (next === "packs") {
       get("import-pack").focus();
-    } else if (!primary.disabled) {
+    } else if (!overlay.hidden && !primary.disabled) {
       primary.focus();
     }
     if (state) updateHud();
     updateProfile();
-    if (["playing", "paused", "lost", "won", "confirm"].includes(next)) saveCurrent();
+    if (["playing", "paused", "death", "lost", "won", "gameover", "confirm"].includes(next)) saveCurrent();
   }
   function updateHud() {
     get("gems").textContent = `${state.collected} / ${state.quota}`;
@@ -198,6 +204,7 @@
       && !confirmationFocus.closest("[hidden]") && !confirmationFocus.disabled) confirmationFocus.focus();
   }
   function confirm() {
+    if (screen === "gameover") { show("start"); return; }
     if (screen === "start") { newGame(); return; }
     if (screen === "confirm" && confirmation === "collection") {
       try {
@@ -230,7 +237,7 @@
     }
     if (screen === "resume") {
       started = true;
-      show(state.status === "playing" ? "playing" : state.status);
+      show(state.status === "playing" ? "playing" : state.status === "lost" ? "gameover" : state.status);
       return;
     }
     if (screen === "confirm" && confirmation === "storage") {
@@ -264,7 +271,7 @@
       return;
     }
     if (action === "rewind") {
-      if (["playing", "lost"].includes(screen)) {
+      if (["playing", "death", "lost", "gameover"].includes(screen)) {
         get("feature-notice").textContent = "";
         show("rewinding");
       }
@@ -278,7 +285,7 @@
       beforeConfirm = screen;
       confirmation = "restart";
       show("confirm");
-    } else if (action === "restart" && ["won", "lost"].includes(screen)) {
+    } else if (action === "restart" && ["won", "death", "lost", "gameover"].includes(screen)) {
       restart();
     } else if (action === "escape" && ["help", "settings"].includes(screen)) {
       returnFromView();
@@ -286,7 +293,7 @@
       show(collectionReturn);
     } else if (action === "escape" && screen === "confirm") {
       cancelConfirmation();
-    } else if (action === "escape" && ["won", "lost"].includes(screen)) {
+    } else if (action === "escape" && ["won", "lost", "gameover"].includes(screen)) {
       show("start");
     } else if (["escape", "pause"].includes(action)) {
       if (screen === "playing" || screen === "rewinding") show(state.status === "playing" ? "paused" : state.status);
@@ -301,7 +308,8 @@
   function frame(now) {
     try {
       if (focused && !document.hidden) input.update(performance.now());
-      if (screen === "rewinding" && !input.rewinding()) show(state.status === "playing" ? "playing" : state.status);
+      if (screen === "death" && performance.now() >= deathDeadline) show("gameover");
+      if (screen === "rewinding" && !input.rewinding()) show(state.status === "playing" ? "playing" : state.status === "lost" ? "gameover" : state.status);
       // Gleiche Zeitquelle wie reset(): Firefox kann ältere rAF-Zeitstempel liefern.
       const alpha = clock.frame(performance.now(), screen === "playing" || screen === "rewinding");
       renderer.draw(state, previous, screen === "playing" ? alpha : 1, now - lastFrame);
@@ -314,7 +322,8 @@
   }
   function pauseForInterruption() {
     if (screen === "playing" || screen === "rewinding") {
-      show(state.status === "playing" ? "paused" : state.status, "Das Spiel wurde wegen einer Unterbrechung pausiert. Setze bewusst fort.");
+      show(state.status === "playing" ? "paused" : state.status === "lost" ? "gameover" : state.status,
+        "Das Spiel wurde wegen einer Unterbrechung pausiert. Setze bewusst fort.");
     }
     input?.suspend();
   }
@@ -420,7 +429,7 @@
   }
   get("continue").addEventListener("click", () => {
     started = true;
-    show(state.status === "playing" ? "playing" : state.status);
+    show(state.status === "playing" ? "playing" : state.status === "lost" ? "gameover" : state.status);
   });
   get("main-menu").addEventListener("click", () => {
     saveCurrent();
@@ -491,7 +500,8 @@
       onStatus(message) { get("gamepad-status").textContent = message; },
       onDisconnect() {
         if (screen === "playing" || screen === "rewinding") {
-          show(state.status === "playing" ? "paused" : state.status, "Der aktive Controller wurde getrennt. Verbinde ihn erneut oder nutze die Tastatur.");
+          show(state.status === "playing" ? "paused" : state.status === "lost" ? "gameover" : state.status,
+            "Der aktive Controller wurde getrennt. Verbinde ihn erneut oder nutze die Tastatur.");
         }
       },
     });
@@ -514,7 +524,8 @@
       app.Simulation.step(state, command);
       history.push(state, command);
       updateHud();
-      if (state.status !== "playing") show(state.status);
+      if (state.status === "lost") show("death");
+      else if (state.status !== "playing") show(state.status);
       else if (state.tick % 10 === 0) saveCurrent();
     }, pauseForInterruption);
     show(saveStore.restored ? "resume" : "start");
