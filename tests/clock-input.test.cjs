@@ -6,6 +6,59 @@ const FixedClock = require("../js/clock.js");
 const Input = require("../js/input.js");
 const Sim = require("../js/simulation.js");
 const pack = require("../levels/einstieg.json");
+const Tempo = require("../js/tempo.js");
+const Replay = require("../js/replay.js");
+
+for (const stage of Tempo.stages) {
+  test(`${stage.label}: Tickgrenzen, Interpolation, relativer Sprungschutz und Tempowechsel ohne Tickstau`, () => {
+    let ticks = 0;
+    let interruptions = 0;
+    const clock = new FixedClock(() => ticks++, () => interruptions++, stage.id);
+    assert.equal(clock.frame(stage.tickMs / 2, true), 0.5);
+    assert.equal(ticks, 0);
+    assert.equal(clock.frame(stage.tickMs, true), 0);
+    assert.equal(ticks, 1);
+    clock.frame(stage.tickMs * 3.5, true);
+    assert.equal(ticks, 3);
+    assert.equal(interruptions, 0);
+    clock.frame(stage.tickMs * 6.01, true);
+    assert.equal(ticks, 3);
+    assert.equal(interruptions, 1);
+    clock.frame(stage.tickMs * 6, true);
+    assert.equal(interruptions, 2);
+    clock.frame(10000, false);
+    for (const next of Tempo.stages) {
+      clock.setTempo(next.id, 10000);
+      assert.equal(clock.frame(10000 + next.tickMs - 1, true), (next.tickMs - 1) / next.tickMs);
+      const before = ticks;
+      clock.frame(10000 + next.tickMs, true);
+      assert.equal(ticks, before + 1);
+    }
+  });
+
+  test(`${stage.label}: sämtliche Lösungsreplays erreichen über die Echtzeituhr dieselben Tickzustände`, () => {
+    for (const level of pack.levels) {
+      const replay = require(`../replays/${pack.id}/${level.id}.json`);
+      const expected = [];
+      Replay.play(pack, replay, { onTick: (state) => expected.push(structuredClone(state)) });
+      const inputs = replay.inputs.flatMap((block) => Array(block.ticks).fill(block));
+      const actual = Sim.createState(pack, level.id);
+      const recorder = new Replay.Recorder(pack, level.id);
+      let index = 0;
+      const clock = new FixedClock(() => {
+        Sim.step(actual, recorder.record(inputs[index]));
+        assert.deepEqual(actual, expected[index++], `${level.id}, Tick ${index}`);
+      }, () => assert.fail("Unerwartete Pause"), stage.id);
+      for (let tick = 1; tick <= inputs.length; tick++) {
+        clock.frame((tick - 0.5) * stage.tickMs, true);
+        clock.frame(tick * stage.tickMs, true);
+      }
+      assert.equal(index, inputs.length);
+      assert.equal(actual.status, "won");
+      assert.deepEqual(Replay.play(pack, recorder.replay).state, actual);
+    }
+  });
+}
 
 test("Verschiedene Renderintervalle erzeugen dieselben Tickzustände", () => {
   function run(intervals) {

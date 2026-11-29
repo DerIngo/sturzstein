@@ -5,6 +5,7 @@ const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const Replay = require("../../js/replay.js");
 const Sim = require("../../js/simulation.js");
+const Tempo = require("../../js/tempo.js");
 const { KEY: storageKey } = require("../../js/storage.js");
 const pack = require("../../levels/einstieg.json");
 const solution = require("../../replays/sturzstein-einstieg/erste-schritte.json");
@@ -49,7 +50,8 @@ async function observeSimulation(page) {
 
 async function advanceTicks(page, count, fromTick) {
   const target = (fromTick ?? await page.evaluate(() => window.testState.tick)) + count;
-  await page.clock.runFor(Math.max(0, count * 100 - 16));
+  const tickMs = await currentTickMs(page);
+  await page.clock.runFor(Math.max(0, count * tickMs - 16));
   for (let attempt = 0; attempt < 4; attempt++) {
     if (await page.evaluate(() => window.testState?.tick) >= target) break;
     await page.clock.runFor(16);
@@ -59,12 +61,21 @@ async function advanceTicks(page, count, fromTick) {
 
 async function rewindTicks(page, count) {
   const target = await page.evaluate(() => window.testState.tick) - count;
-  await page.clock.runFor(Math.max(0, count * 100 - 16));
+  const tickMs = await currentTickMs(page);
+  await page.clock.runFor(Math.max(0, count * tickMs - 16));
   for (let attempt = 0; attempt < 5; attempt++) {
     if (await page.evaluate(() => window.testState.tick) <= target) break;
     await page.clock.runFor(16);
   }
   expect(await page.evaluate(() => window.testState.tick)).toBe(target);
+}
+
+async function currentTickMs(page) {
+  return page.evaluate(() => {
+    let tempo;
+    try { tempo = JSON.parse(localStorage.getItem("sturzstein.save"))?.settings?.tempo; } catch {}
+    return window.Sturzstein.Tempo.get(tempo).tickMs;
+  });
 }
 
 test.beforeAll(async () => {
@@ -1119,7 +1130,7 @@ for (const protocol of ["file", "http"]) test(`Audioeinstellungen über ${protoc
   await page.locator("#volume").evaluate((input) => { input.value = "0.6"; input.dispatchEvent(new Event("input", { bubbles: true })); });
   await page.locator("#toggle-audio").click();
   const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), storageKey);
-  expect(saved.formatVersion).toBe(3);
+  expect(saved.formatVersion).toBe(4);
   expect(saved.settings).toMatchObject({ volume: 0.6, muted: true });
   await page.reload();
   await expect(page.locator("#primary")).toHaveText("Gespeicherte Partie fortsetzen");
@@ -1128,6 +1139,146 @@ for (const protocol of ["file", "http"]) test(`Audioeinstellungen über ${protoc
   await page.locator("#settings").click();
   await expect(page.locator("#volume")).toHaveValue("0.6");
   await expect(page.locator("#toggle-audio")).toHaveText("Ton: aus");
+});
+
+for (const protocol of ["file", "http"]) for (const stage of Tempo.stages) {
+  test(`Spieltempo ${stage.label} über ${protocol}: Menübedienung, Tickdauer, Rückspulen und identischer Sieg`, async ({ page }) => {
+    await page.clock.install({ time: new Date("2030-01-01T00:00:00Z") });
+    await page.clock.pauseAt(new Date("2030-01-01T00:00:01Z"));
+    if (stage.id === "calm") await page.addInitScript(() => {
+      window.tempoPad = { index: 0, connected: true, mapping: "standard", id: "Tempo-Test",
+        axes: [0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+      Object.defineProperty(navigator, "getGamepads", { value: () => [window.tempoPad], configurable: true });
+    });
+    await page.goto(protocol === "file" ? pathToFileURL(path.join(root, "index.html")).href : origin);
+    await expect(page.locator("#primary")).toBeEnabled();
+    await page.locator("#settings").click();
+    if (stage.id === "fast") {
+      for (let i = 0; i < 3; i++) await page.locator("#cycle-tempo").click();
+    } else if (stage.id === "normal") {
+      for (let i = 0; i < 2; i++) {
+        await page.keyboard.press("ArrowDown");
+        await page.clock.runFor(32);
+      }
+      await expect(page.locator("#cycle-tempo")).toBeFocused();
+      await page.keyboard.press("Enter");
+    } else {
+      async function press(index) {
+        await page.evaluate((index) => {
+          window.tempoPad.buttons = window.tempoPad.buttons.map((_, i) => ({ pressed: i === index, value: Number(i === index) }));
+        }, index);
+        await page.clock.runFor(32);
+      }
+      await press(-1);
+      await press(13);
+      await press(-1);
+      await press(13);
+      await expect(page.locator("#cycle-tempo")).toBeFocused();
+      await press(-1);
+      await press(0);
+      await press(-1);
+      await press(0);
+      await press(-1);
+    }
+    await expect(page.locator("#cycle-tempo")).toContainText(`${stage.label} (${stage.tickMs} ms)`);
+    await expect(page.locator("#tempo-status")).toContainText(`Bestwertklasse dieses Laufs: ${stage.label}`);
+    const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), storageKey);
+    expect(saved.settings.tempo).toBe(stage.id);
+    expect(saved.session).toBeNull();
+    await page.clock.runFor(5000);
+    await page.reload();
+    await expect(page.locator("#primary")).toBeEnabled();
+    await expect(page.locator("#cycle-tempo")).toContainText(`${stage.label} (${stage.tickMs} ms)`);
+    await observeSimulation(page);
+    await page.evaluate(() => {
+      const draw = window.Sturzstein.Renderer.prototype.draw;
+      window.Sturzstein.Renderer.prototype.draw = function (...args) {
+        window.tempoFrame = { id: this.tempo.id, alpha: args[2] };
+        return draw.apply(this, args);
+      };
+    });
+    await page.locator("#primary").click();
+    await page.clock.runFor(stage.tickMs - 20);
+    expect(await page.evaluate(() => window.testState.tick)).toBe(0);
+    await page.clock.runFor(40);
+    expect(await page.evaluate(() => window.testState.tick)).toBe(1);
+    expect(await page.evaluate(() => window.tempoFrame.id)).toBe(stage.id);
+    expect(await page.evaluate(() => window.tempoFrame.alpha)).toBeLessThan(0.5);
+    await page.keyboard.down("KeyZ");
+    await rewindTicks(page, 1);
+    await page.keyboard.up("KeyZ");
+    await page.clock.runFor(16);
+    expect(await page.evaluate(() => window.testState.tick)).toBe(0);
+    for (const block of solution.inputs) {
+      const key = { right: "ArrowRight", down: "ArrowDown", left: "ArrowLeft", up: "ArrowUp" }[block.direction];
+      if (key) await page.keyboard.down(key);
+      await advanceTicks(page, block.ticks);
+      if (key) await page.keyboard.up(key);
+    }
+    await expect(page.locator("#dialog-title")).toHaveText("Ausgang erreicht!");
+    const won = await page.evaluate(() => window.testState);
+    expect(won).toEqual(Replay.play(pack, solution).state);
+    const bests = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).bests, storageKey);
+    expect(bests).toHaveLength(1);
+    expect(bests[0]).toMatchObject({ tempo: stage.id, usedRewind: true, ticks: won.tick, score: won.score });
+    await expect(page.locator("#best-status")).toContainText(`Bestwerte · ${stage.label}`);
+    expect(Replay.play(pack, await downloadReplay(page)).state).toEqual(won);
+  });
+}
+
+for (const protocol of ["file", "http"]) test(`Tempowechsel über ${protocol}: Pause ohne Tickstau und langsamste Laufklasse übersteht Neuladen`, async ({ page }) => {
+  await page.clock.install({ time: new Date("2030-01-01T00:00:00Z") });
+  await page.clock.pauseAt(new Date("2030-01-01T00:00:01Z"));
+  await page.goto(protocol === "file" ? pathToFileURL(path.join(root, "index.html")).href : origin);
+  await expect(page.locator("#primary")).toBeEnabled();
+  await observeSimulation(page);
+  await page.locator("#primary").click();
+  await page.keyboard.down("ArrowRight");
+  await advanceTicks(page, 2);
+  await page.keyboard.up("ArrowRight");
+  // Ein angebrochener Tick darf nach einem Wechsel nicht nachgeholt werden.
+  await page.clock.runFor(48);
+  await page.keyboard.press("KeyP");
+  const before = await page.evaluate(() => window.testState);
+  await page.locator("#settings").click();
+  for (let i = 0; i < 3; i++) await page.locator("#cycle-tempo").click();
+  await page.clock.runFor(5000);
+  expect(await page.evaluate(() => window.testState)).toEqual(before);
+  let saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), storageKey);
+  expect(saved.settings.tempo).toBe("fast");
+  expect(saved.session.tempo).toBe("calm");
+  expect(saved.session.state).toEqual(before);
+  await page.reload();
+  await expect(page.locator("#dialog-title")).toHaveText("Partie fortsetzen?");
+  await observeSimulation(page);
+  await page.evaluate((state) => { window.testState = state; }, before);
+  await page.locator("#primary").click();
+  await page.clock.runFor(64);
+  expect(await page.evaluate(() => window.testState)).toEqual(before);
+  saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), storageKey);
+  expect(saved.session.state).toEqual(before);
+  await expect(page.locator("#tempo-status")).toContainText("Bestwertklasse dieses Laufs: Ruhig");
+  for (const [index, block] of solution.inputs.entries()) {
+    const count = index === 0 ? block.ticks - before.tick : block.ticks;
+    const key = { right: "ArrowRight", down: "ArrowDown", left: "ArrowLeft", up: "ArrowUp" }[block.direction];
+    if (key) await page.keyboard.down(key);
+    // Nach den 64 ms oben erst eine volle Tickgrenze abwarten, dann exakt weiter.
+    if (index === 0) {
+      await page.clock.runFor(48);
+      expect(await page.evaluate(() => window.testState.tick)).toBe(before.tick + 1);
+    } else await advanceTicks(page, count);
+    if (key) await page.keyboard.up(key);
+  }
+  await expect(page.locator("#dialog-title")).toHaveText("Ausgang erreicht!");
+  expect(await page.evaluate(() => window.testState)).toEqual(Replay.play(pack, solution).state);
+  saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), storageKey);
+  expect(saved.bests).toHaveLength(1);
+  expect(saved.bests[0]).toMatchObject({ tempo: "calm", usedRewind: false });
+  await page.locator("#settings").click();
+  for (let i = 0; i < 2; i++) await page.locator("#cycle-tempo").click();
+  await expect(page.locator("#best-status")).toContainText("Bestwerte · Ruhig");
+  await expect(page.locator("#best-status")).toContainText(`${saved.bests[0].score} Punkte`);
+  expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).bests, storageKey)).toEqual(saved.bests);
 });
 
 for (const protocol of ["file", "http"]) test(`Gesamtablauf über ${protocol}: Neustart, Rückspulen, Fortsetzen und Packimport`, async ({ page }) => {

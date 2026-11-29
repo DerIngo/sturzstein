@@ -6,8 +6,9 @@ werden Orientierung, Sammelrouten und Rückwege in immer umfangreicheren Höhlen
 Die letzte Höhle verbindet einen sicheren Weg zum Ausgang mit der Umwandlungswand:
 Ein fallender Fels erzeugt den Edelstein, der unterwegs einzusammeln ist.
 Die Schwierigkeitszahl steigt monoton; die Levelbeschreibungen nennen das jeweilige Lernziel
-und begründen das Zeitbudget. Die bewusst großzügigen 90/120 Sekunden geben bei 100 ms pro
-Tick Gelegenheit, die Bewegungen zu lesen und einen Weg zu planen.
+und begründen das Zeitbudget. Die 90/120 Höhlensekunden bleiben je zehn Ticks lang.
+Schnell/Normal/Ruhig geben dafür 100/130/160 ms Echtzeit pro Tick; die folgenden
+Zeit- und Restzeitangaben sind Höhlenzeit, unabhängig von der Tempoeinstellung.
 
 | # | Höhle | Schwierigkeit | Quote | Zeit | Lösungsreplay |
 |---:|---|---:|---:|---:|---:|

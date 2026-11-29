@@ -3,7 +3,7 @@
 ## Umfang und Ablage
 
 `js/storage.js` speichert unter dem LocalStorage-Schlüssel `sturzstein.save` ein
-UTF-8-JSON-Dokument mit `formatVersion: 3`. Format 1 (S08) und Format 2 (S11) werden verlustfrei eingelesen
+UTF-8-JSON-Dokument mit `formatVersion: 4`. Formate 1 (S08), 2 (S11) und 3 (S14) werden verlustfrei eingelesen
 und beim nächsten Schreibvorgang migriert. Es enthält ausschließlich lokale Spieldaten;
 es gibt keinen Serverabgleich und keinen Upload. Browser, Browserprofil und Adresse bestimmen
 den Speicherbereich. GitHub Pages, ein lokaler HTTP-Server und `file://` teilen ihn nicht automatisch.
@@ -11,11 +11,11 @@ Das Verhalten von LocalStorage bei `file://` ist browserabhängig; Einschränkun
 
 | Feld | Inhalt |
 |---|---|
-| `formatVersion` | Speicherformat 3; ältere Formate 1 und 2 werden migriert |
-| `settings` | `{ "showHints": true, "volume": 0.35, "muted": false }`; Lautstärke 0–1 und Stummschaltung |
+| `formatVersion` | Speicherformat 4; ältere Formate 1–3 werden migriert |
+| `settings` | `{ "showHints": true, "volume": 0.35, "muted": false, "tempo": "fast" }`; Lautstärke 0–1 und Stummschaltung |
 | `progress` | Einträge mit `packId`, `levelId`, `unlocked`, `solved` |
-| `bests` | Einträge mit `packId`, `levelId`, `levelRevision`, `ruleVersion`, `seed`, `usedRewind`, `score`, `ticks` |
-| `session` | `null` oder `{ state, replay }` für die zuletzt gespeicherte Partie |
+| `bests` | Einträge mit `packId`, `levelId`, `levelRevision`, `ruleVersion`, `seed`, `usedRewind`, `tempo`, `score`, `ticks` |
+| `session` | `null` oder `{ state, replay, tempo }` für die zuletzt gespeicherte Partie |
 | `importedPacks` | Liste normalisierter Zusatzpacks; bei alten Profilen ohne Feld wird eine leere Liste ergänzt |
 
 Alle Felder sind verpflichtend, unbekannte Felder werden abgewiesen.
@@ -34,9 +34,10 @@ bereits gespeicherte Freischaltungen werden beim Umsortieren nicht zurückgenomm
 Seit S09 berücksichtigt ein vorläufiger zyklischer Höhlenwechsel diese Freigaben.
 Seit S12 bietet die scrollbare Levelauswahl direkten Zugriff auf freigeschaltete Höhlen.
 
-Bestwerte sind zusätzlich an Levelrevision, Regelversion, Anfangsseed und Rückspulklasse gebunden.
+Bestwerte sind zusätzlich an Levelrevision, Regelversion, Anfangsseed, Rückspulklasse und Tempo gebunden.
 Ein Lauf ersetzt den passenden Bestwert nur bei höherer Punktzahl oder bei gleicher Punktzahl
-und weniger Ticks. Ohne und mit Rückspulen sind zwei unabhängige Bestwerte.
+und weniger Ticks. Ohne und mit Rückspulen sind je Tempostufe zwei unabhängige Bestwerte.
+Die Anzeige folgt der eingestellten Stufe; andere Klassen bleiben erhalten.
 Alte Revisionen und momentan nicht vorhandene Level bleiben im Profil erhalten, werden aber
 nicht als aktuelle kompatible Bestwerte angezeigt. Die Packrevision allein entwertet nichts.
 
@@ -98,10 +99,28 @@ Alte Formate werden erst beim nächsten regulären Speichervorgang auf den Daten
 Unbekannte Felder oder ungültige Werte sperren wie zuvor das Schreiben und bewahren den ursprünglichen Text,
 bis der Nutzer ausdrücklich „Speicherdaten ersetzen“ wählt.
 
+### Format 4 (S18)
+
+`settings.tempo`, `bests[].tempo` und `session.tempo` sind Pflichtfelder mit genau einem der
+Werte `"fast"` (Schnell, 100 ms), `"normal"` (Normal, 130 ms), `"calm"` (Ruhig, 160 ms).
+Die Partie speichert die langsamste jemals in diesem Lauf gewählte Stufe, nicht zwingend
+die aktuelle Einstellung. Dieses Metadatum wird nicht zurückgespult und bleibt nach Laden erhalten.
+Ein Neustart beginnt in der eingestellten Klasse. Punkte und Bestwertzeiten bleiben in Höhlenzeit;
+Fortschritt ist nicht nach Tempo getrennt. Siehe [Entscheidung 0003](decisions/0003-spieltempo-und-bestwerte.md).
+
+Formate 1–3 erhalten für Einstellung, Bestwerte und Partie jeweils `"fast"`, weil sie
+ausschließlich mit 100 ms spielbar waren. Zustände, Replayeingaben, Fortschritt, alte Bestwertzahlen,
+Hinweise, Audioeinstellungen und Zusatzpacks bleiben erhalten. Die Migration schreibt erst beim
+nächsten regulären Speichern; vorher wird unverändert auf fremde Speicheränderungen geprüft.
+Unbekannte oder fehlende Tempoangaben in Format 4 sowie doppelte Bestwertidentitäten werden
+abgewiesen; der ursprüngliche Text bleibt bei einem Ladefehler schreibgeschützt.
+Das Replayformat bleibt 2, die Simulationszustands-/Regelversion bleibt 1.
+Ältere Programme erkennen Format 4 als inkompatibel, statt seine neuen Daten still zu verlieren.
+
 ## Schreibzeitpunkte und Fehlerbehandlung
 
 Während Vorwärts- und Rückwärtsspiel wird an jeder durch zehn teilbaren Tickgrenze gespeichert,
-also normalerweise einmal je aktiver Spielsekunde. Hinzu kommen Start/Fortsetzen,
+also normalerweise einmal je aktiver Höhlensekunde (1/1,3/1,6 reale Sekunden je Tempo). Hinzu kommen Start/Fortsetzen,
 Loslassen nach Rückspulen, Pause, Sieg, Niederlage, Bestätigungsdialoge und `pagehide`.
 Einstellungen werden direkt nach ihrer Änderung gespeichert.
 Ein abrupter Browser-/Rechnerabsturz kann seit dem letzten erfolgreichen Schreibvorgang gespielte
@@ -141,9 +160,9 @@ am 27. November 2026 vom Nutzer abgenommen.
 
 ## Zusatzpacks seit S11
 
-Profile ohne Zusatzpackverwaltung werden weiterhin als Format 1 gelesen und geschrieben.
-Der erste Import wechselt zu Format 2 mit dem Pflichtfeld `importedPacks`.
-Entfernen des letzten Zusatzpacks behält Version 2 und eine leere Liste.
+Historisch verwendete S11 Format 1 ohne Zusatzpacks; der erste Import wechselte zu
+Format 2 mit dem Pflichtfeld `importedPacks`. Entfernen des letzten Zusatzpacks behielt
+Version 2 und eine leere Liste. Seit S18 wird stets Format 4 geschrieben.
 Diese Erweiterung ist für alte Programme inkompatibel und wird dort als unbekannte Version
 sichtbar abgewiesen. Der neue Leser unterstützt beide Versionen ohne Verlust alter Einträge.
 

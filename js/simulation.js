@@ -2,7 +2,8 @@
   "use strict";
 
   const Levels = root.Sturzstein?.Levels ?? require("./levels.js");
-  const TICK_MS = 100;
+  const Tempo = root.Sturzstein?.Tempo ?? require("./tempo.js");
+  const TICK_MS = Tempo.get(Tempo.LEGACY).tickMs;
   const directions = Object.freeze({ up: [0, -1], right: [1, 0], down: [0, 1], left: [-1, 0] });
   const headings = Object.keys(directions);
   const types = Object.freeze({
@@ -43,7 +44,7 @@
       playerIndex: board.findIndex((cell) => cell.type === "player"),
       exitIndex: board.findIndex((cell) => cell.type === "exit"),
       tick: 0,
-      remainingTicks: level.timeLimit * 1000 / TICK_MS,
+      remainingTicks: level.timeLimit * Tempo.CAVE_TICKS_PER_SECOND,
       collected: 0,
       quota: level.quota,
       score: 0,
@@ -285,7 +286,7 @@
       state.reason = "Die Zeit ist abgelaufen.";
     } else if (enteredExit) {
       state.status = "won";
-      state.score += Math.floor(state.remainingTicks * TICK_MS / 1000);
+      state.score += Math.floor(Tempo.caveSeconds(state.remainingTicks));
     }
     return state;
   }

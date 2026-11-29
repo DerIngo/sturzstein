@@ -1,12 +1,14 @@
 (function (root) {
   "use strict";
+  const Tempo = root.Sturzstein?.Tempo ?? require("./tempo.js");
   const names = ["empty", "earth", "steel", "wall", "rock", "gem", "exit", "openExit", "playerIdle", "playerWalk", "playerDig",
     "beetle", "butterfly", "beetleStep", "butterflyStep", "explosion3", "explosion2", "explosion1", "explosion0",
     "amoeba", "amoebaPulse", "magicWall", "magicWallActive", "magicWallFlow", "magicWallSpent", "blockedOutlet",
     "titleMark", "titleEye", "gemSpark", "openExitGlow"];
   const clamp = (n, min, max) => Math.max(min, Math.min(n, max));
   class Renderer {
-    constructor(canvas, image) {
+    constructor(canvas, image, tempo = Tempo.DEFAULT) {
+      this.tempo = Tempo.get(tempo);
       this.canvas = canvas;
       this.ctx = canvas.getContext("2d");
       if (!this.ctx) throw new Error("Canvas-2D wird von diesem Browser nicht unterstützt.");
@@ -22,6 +24,9 @@
       this.explosionStarted = new Map();
       this.playerSprite = "playerIdle";
       this.previousPlayerIndex = null;
+    }
+    setTempo(tempo) {
+      this.tempo = Tempo.get(tempo);
     }
     reset(state = null) {
       this.camera = null;
@@ -63,7 +68,7 @@
       if (!this.target || this.target.x !== target.x || this.target.y !== target.y) {
         this.target = { ...target };
       }
-      const elapsed = this.hasRendered ? Math.min(100, Math.max(0, delta)) : 0;
+      const elapsed = this.hasRendered ? Math.min(this.tempo.tickMs, Math.max(0, delta)) : 0;
       this.hasRendered = true;
       this.renderTime += elapsed;
       const playerAlive = state.board[state.playerIndex]?.type === "player";
@@ -84,9 +89,9 @@
       }
       if (this.playerSprite !== "playerIdle") {
         this.animationTime += elapsed;
-        if (this.animationTime >= 320) this.playerSprite = "playerIdle";
+        if (this.animationTime >= this.tempo.poseMs) this.playerSprite = "playerIdle";
       }
-      const easing = 1 - Math.exp(-elapsed / 240);
+      const easing = 1 - Math.exp(-elapsed / this.tempo.cameraMs);
       this.camera.x = clamp(this.camera.x + (target.x - this.camera.x) * easing, 0, Math.max(0, worldWidth - width));
       this.camera.y = clamp(this.camera.y + (target.y - this.camera.y) * easing, 0, Math.max(0, worldHeight - height));
       const ox = Math.round(Math.max(0, (width - worldWidth) / 2) - this.camera.x);
@@ -144,7 +149,7 @@
           visibleExplosions.add(cell.id);
           if (!this.explosionStarted.has(cell.id)) this.explosionStarted.set(cell.id, this.renderTime);
           const age = this.renderTime - this.explosionStarted.get(cell.id);
-          type = `explosion${Math.max(0, 3 - Math.floor(age / 220))}`;
+          type = `explosion${Math.max(0, 3 - Math.floor(age / this.tempo.explosionMs))}`;
         }
         else if (enemy && Math.floor(state.tick / 5) % 2) type += "Step";
         else if (type === "player") type = this.playerSprite;

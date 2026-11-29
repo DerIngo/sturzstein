@@ -9,7 +9,7 @@ Pack: `formatVersion: 1`, `id`, `title`, `author`, `revision`, `source`, `licens
 `levels` ist eine geordnete Liste von 1 bis 100 Leveln.
 
 Level: `id`, `revision`, `ruleVersion: 1`, `name`, `description`, `difficulty` (1–5),
-`width`, `height`, `timeLimit` (Sekunden), `quota`, `seed`, `map` und optional `parameters`.
+`width`, `height`, `timeLimit` (Höhlensekunden à zehn Ticks), `quota`, `seed`, `map` und optional `parameters`.
 In der Kampagne beginnt die Beschreibung mit einem Lernziel und begründet das Zeitbudget.
 Eigene Level liegen vollständig in Packdaten; zum Hinzufügen und Bündeln ist keine Änderung am Spielcode nötig.
 `map` enthält genau `height` gleich lange Zeichenketten mit je `width` Zeichen.
@@ -51,18 +51,19 @@ die Aktivierungszeit ihres Levels. Eine Umwandlungswand beginnt bereit für den 
 | Datei | höchstens 1 MiB UTF-8 vor JSON-Parsing |
 | Breite/Höhe | jeweils 5–128 Zellen |
 | Gesamte Kartenflächen je Pack | höchstens 65.536 Zellen |
-| Zeitlimit | 10–3.600 ganze Sekunden |
+| Zeitlimit | 10–3.600 ganze Höhlensekunden |
 | Edelsteinquote | 0–65.536, unabhängig von der Anzahl zu Beginn |
 | Seed | ganze Zahl 0–4.294.967.295 |
 | Revision | ganze Zahl 1–2.147.483.647 |
-| `amoebaGrowthTicks` | 1–600, Standard 10 (eine Sekunde) |
+| `amoebaGrowthTicks` | 1–600, Standard 10 (eine Höhlensekunde) |
 | `amoebaMaxCells` | 1–16.384, Standard 200 |
-| `magicWallTicks` | 1–36.000, Standard 200 (20 Sekunden) |
+| `magicWallTicks` | 1–36.000, Standard 200 (20 Höhlensekunden) |
 
 Grenzen halten Parsing, Rasterarbeit und Snapshots überschaubar. Gesamtzellengrenze und Dateilimit
 verhindern, dass 100 maximale Höhlen ungebremst Speicher belegen. Die Zusatzpacksammlung ist seit S11 auf 20 Packs, 131.072 Zellen und 2 MiB
 normalisierte UTF-8-Daten begrenzt, damit Platz für das Spielprofil bleibt.
 Parameter werden normalisiert; explizite ungültige Werte werden niemals durch Standardwerte ersetzt.
+Das Echtzeit-Spieltempo ändert weder diese Tickzahlen noch das Packformat.
 
 ## Identität und Kompatibilität
 

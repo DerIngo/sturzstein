@@ -4,15 +4,17 @@
   const get = (id) => document.getElementById(id);
 
   class SettingsController {
-    constructor(saveStore, updateProfile) {
+    constructor(saveStore, updateProfile, onTempo) {
       this.saveStore = saveStore;
       this.updateProfile = updateProfile;
+      this.onTempo = onTempo;
       this.audio = new app.Audio.AudioController(() => {
         const Context = window.AudioContext || window.webkitAudioContext;
         return Context ? new Context() : null;
       }, {
         volume: saveStore.data.settings.volume,
         muted: saveStore.data.settings.muted,
+        tempo: saveStore.data.settings.tempo,
         onStatus(message) {
           if (message) get("feature-notice").textContent = message;
         },
@@ -27,6 +29,16 @@
     }
 
     bind() {
+      get("cycle-tempo").addEventListener("click", () => {
+        const stages = app.Tempo.stages;
+        const current = stages.findIndex((stage) => stage.id === this.saveStore.data.settings.tempo);
+        const tempo = stages[(current + 1) % stages.length].id;
+        this.saveStore.data.settings.tempo = tempo;
+        this.audio.setTempo(tempo);
+        this.onTempo(tempo);
+        this.saveStore.persist();
+        this.updateProfile();
+      });
       get("toggle-hints").addEventListener("click", () => {
         this.saveStore.data.settings.showHints = !this.saveStore.data.settings.showHints;
         this.saveStore.persist();

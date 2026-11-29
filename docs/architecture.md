@@ -57,19 +57,20 @@ zusätzlich dieselbe API per CommonJS für Node-Tests. Kein Bundler, keine trans
 | `js/replay.js` | Versionierte Replayvalidierung, `Recorder.record(input)`, `truncate(tick)`, `Recorder.fromReplay(pack, replay)` und `play(pack, replay)` |
 | `js/rewind.js` | `RewindHistory.push(state, input)` speichert Tickgrenzen; `back()` stellt den vorherigen Gesamtzustand wieder her |
 | `js/storage.js` | `SaveStore` kapselt LocalStorage-Zugriff, Profilvalidierung, vollständiges Fortsetzen und Fehlerbehandlung |
-| `js/clock.js` | Fester 100-ms-Akkumulator; rendert beliebig oft, pausiert bei Unterbrechungen statt große Sprünge nachzuholen |
+| `js/tempo.js` | Unveränderliche Tempostufen, Echtzeitableitungen, Höhlenzeit-Konstante und Menüwiederholzeiten |
+| `js/clock.js` | Akkumulator je Tempostufe; rendert beliebig oft, pausiert bei Unterbrechungen statt große Sprünge nachzuholen |
 | `js/input.js` | `InputManager.update(now)` für Menüaktionen; `sample()` liefert Tick-Eingaben, `rewinding()` liest die Halteaktion ohne Eingabepuffer zu verbrauchen |
 | `js/gamepad.js` | Standard-Mapping, Deadzone, Tastenkanten, Polling, Hotplugging und sichtbare API-Fehler |
 | `js/renderer.js` | Zeichnet Zustand und vorherigen Zustand mit Interpolationsfaktor; verändert weder Simulation noch Zufall |
 | `js/screens.js` | `show`, `menuButtons`, `renderPacks`, `updateHud`, `updateProfile`: DOM-Darstellung und Fokusziele, ohne Besitz des Partiezustands |
 | `js/session.js` | `create`, `load`, `step`: neue/geladene Partie aus Zustand, Recorder und Verlauf; aufgezeichneter Vorwärtstick samt abgeleiteten Audioereignissen |
-| `js/settings.js` | `SettingsController`: Audioinitialisierung, gespeicherte Lautstärke/Stummschaltung und Hinweise |
+| `js/settings.js` | `SettingsController`: Audioinitialisierung, gespeicherte Lautstärke/Stummschaltung, Hinweise und Spieltempo |
 | `js/main.js` | Browserstart und zentraler Anwendungszustand; koordiniert Menüaktionen, Bildschirmwechsel, Render-/Tickschleife und Speicherung |
 | `levels/*.json`, `js/level-bundle.js` | Maßgebliche Textdaten und generiertes, mitgeliefertes Bundle |
 | `tools/`, `tests/` | Bundle-/Asset-Erzeugung und automatisierte Prüfungen |
 
 Seit S17 ist die Browseranbindung in diese vier klassischen Skripte aufgeteilt.
-`index.html` lädt zuerst die Daten-/Kernmodule, Eingabe, Audio und Renderer, danach
+`index.html` lädt zuerst `tempo.js`, dann die Daten-/Kernmodule, Eingabe, Audio und Renderer, danach
 `screens.js`, `session.js`, `settings.js` und zuletzt `main.js`.
 Die drei Hilfsmodule registrieren `Screens`, `Session` und `SettingsController` unter
 `globalThis.Sturzstein`; nur `main.js` startet die Anwendung. Es gibt keine ES-Module,
@@ -187,7 +188,8 @@ im zugehörigen Issue festgehalten. Testbefehle werden erst nach Einrichtung als
 `FixedClock` verwendet den monotonen Wert von `performance.now()` sowohl beim bewussten Start
 als auch beim Frame-Aufruf. Der rAF-Zeitstempel wird nicht mit diesem Wert vermischt:
 Firefox kann einen vor dem Startklick liegenden Frame-Zeitstempel liefern.
-Unterbrechungen über 250 ms pausieren statt mehrere Physikschritte unbemerkt nachzuholen.
+Unterbrechungen über 2,5 Tickdauern pausieren statt mehrere Physikschritte unbemerkt nachzuholen
+(250/325/400 ms je Stufe).
 Fokus-/Sichtbarkeitswechsel pausieren unabhängig davon sofort. Beim Fortsetzen werden
 Zeitakkumulator und Eingabepuffer zurückgesetzt.
 
@@ -217,7 +219,8 @@ Stick-Einschaltung ab 0,35, Rückkehr zur Neutralstellung unter 0,25; stärkere 
 Bei Gleichstand bleibt eine noch passende Richtung erhalten, sonst gewinnt die vertikale Richtung.
 Steuerkreuz hat Vorrang vor Analogstick; entgegengesetzte Steuerkreuzrichtungen heben sich auf.
 Menübewegung erfolgt sofort, nach 350 ms erneut und danach alle 150 ms. Die Spielbewegung
-bleibt an den unveränderten 100-ms-Simulationstick gebunden.
+bleibt an genau einen Schritt je Simulationstick gebunden; Betriebssystem-Tastenwiederholung
+führt keine zusätzlichen Spielschritte aus.
 
 Bestätigen, Zurück, Pause und Neustart werden nur beim Drücken ausgelöst, nicht in jedem Frame.
 Bildschirmwechsel sperren noch gehaltene Controlleraktionen bis zur Neutralstellung. Kurze
@@ -260,7 +263,8 @@ ohne Browser. Format, Ressourcengrenzen, Kompatibilität und Aufrufe stehen in
 `RewindHistory` speichert den Anfangszustand und alle zehn Ticks einen vollständigen JSON-Snapshot.
 Höchstens elf Snapshots und 109 Eingaben bleiben erhalten. Bei einem neuen zwölften Snapshot
 entfallen der älteste Snapshot und die ersten zehn Eingaben. Nach genügend Vorlauf sind dadurch
-immer 100 bis 109 vergangene Ticks verfügbar, also mindestens zehn Sekunden bei Regelversion 1.
+immer 100 bis 109 vergangene Ticks verfügbar, also mindestens zehn Höhlensekunden und
+bei jeder Tempostufe mindestens zehn reale Sekunden.
 Nach Rückspulen steht entsprechend weniger Vergangenheit zur Verfügung, bis neue Ticks hinzukommen.
 
 `back()` rekonstruiert den unmittelbar vorherigen Tick aus dem nächstgelegenen Snapshot und
@@ -277,7 +281,7 @@ an reproduzierbar. Format 2 transportiert die Laufkennzeichnung; Format 1 wird w
 Ein Neustart erzeugt Recorder und Verlauf neu. S08 speichert Zustand, Replay und Laufkennzeichnung
 gemeinsam, jedoch nicht den temporären Rückspulverlauf.
 
-`main.js` unterscheidet den UI-Zustand `rewinding` von `playing`: Der unveränderte 100-ms-Takt
+`main.js` unterscheidet den UI-Zustand `rewinding` von `playing`: Der gewählte Echtzeittakt
 führt entweder einen Vorwärts- oder einen Rückwärtsschritt aus. Während Rückspulen und am leeren
 Verlaufsrand läuft die Simulation nicht vorwärts. Loslassen setzt erst ab dem nächsten vollständigen
 Tick bewusst fort. Das Bild zeigt den wiederhergestellten Zustand ohne Vorwärtsinterpolation.
@@ -322,7 +326,7 @@ Zum Schutz vor langen Ladeblockaden wird nicht die ganze Partie erneut simuliert
 bleibt separat verfügbar. Der Rückspulverlauf startet mit dem geladenen Snapshot und ist anfangs leer.
 Die Anwendung zeigt zuerst einen Fortsetzen-Dialog und setzt den Zeitakkumulator erst bei Bestätigung zurück.
 
-Schreibvorgänge erfolgen etwa einmal pro Spielsekunde und zusätzlich an Bildschirm-/Lebenszyklusgrenzen.
+Schreibvorgänge erfolgen etwa einmal pro Höhlensekunde (zehn Ticks) und zusätzlich an Bildschirm-/Lebenszyklusgrenzen.
 Ein Ladefehler sperrt Schreiben, bis der Nutzer das Ersetzen bestätigt. Quoten-/Zugriffsfehler beim
 Schreiben lassen das Spiel weiterlaufen, ohne erfolgreiche Speicherung vorzutäuschen.
 Ein Vergleich mit dem zuletzt gelesenen/geschriebenen Dokument erkennt zwischenzeitliche Änderungen
@@ -356,7 +360,7 @@ Oben/unten scrollt ihren Inhalt,
 sodass längere Texte auch per Gamepad erreichbar sind.
 Der HUD-Status nennt bei Sieg oder Niederlage das Ergebnis beziehungsweise die Todesursache.
 Bei Niederlage hält die Simulation sofort an. Der Bildschirmzustand `death` lässt die Höhle
-850 ms sichtbar, bevor `gameover` die Ursache und die Rückkehr ins Hauptmenü anbietet.
+8,5 Tickdauern sichtbar (bei Schnell 850 ms), bevor `gameover` die Ursache und die Rückkehr ins Hauptmenü anbietet.
 Neustart und Rückspulen bleiben in beiden Zuständen verfügbar; Replayexport ist bei Game Over möglich.
 Eine geladene verlorene Partie öffnet Game Over direkt, ohne die Todesanimation zu wiederholen.
 
@@ -369,9 +373,9 @@ Zeichnen. Edelsteine erhalten kurze Lichtreflexe, und der offene Ausgang pulsier
 dezent und tickgebunden. Die Simulation kennt keine Animationsphase und wird dadurch nicht verändert.
 
 Die Figur zeigt nach einem Schritt kurz eine Geh- oder Grabpose und fällt danach in die Ruhepose.
-Die Pose bleibt bis zu 320 ms sichtbar; Gegner, Höhlenmasse und Umwandlungswand wechseln
+Die Pose bleibt bis zu 3,2 Tickdauern sichtbar; Gegner, Höhlenmasse und Umwandlungswand wechseln
 langsamer zwischen ihren Bildern. Der offene Ausgang verändert nur einzelne Lichtpunkte im
-Zwei-Sekunden-Takt. Explosionsbilder wechseln nach jeweils 220 ms Renderzeit, sodass auch
+Zwei-Höhlensekunden-Takt. Explosionsbilder wechseln nach jeweils 2,2 Tickdauern Renderzeit, sodass auch
 bei angehaltener Simulation nach dem Tod die Explosion ausklingen kann. Während laufender
 Simulation bestimmt weiterhin die Lebensdauer des Explosionsfelds, wie lange es sichtbar bleibt.
 Rücksetzen des Renderers bei Start, Neustart und Wiederherstellung setzt Animation und Kamera zurück.
@@ -382,3 +386,26 @@ wird zuletzt gezeichnet, damit sein Zustand sichtbar bleibt, auch wenn die Figur
 
 Darstellungstests prüfen Pixeldichte, große Karten, unveränderten Simulationszustand und die
 Spielerposen. Sie ersetzen keine lokale Sichtprüfung von Lesbarkeit, Effekten und Spielgefühl.
+
+## Spieltempo (S18)
+
+`Tempo.get(id)` liefert eine unveränderliche Stufe mit `tickMs` und abgeleiteten Dauern
+für Sprungschutz, Spielerpose, Kameraglättung (2,4 Ticks), Explosionsbilder, Todesanimation
+und Audio-Aufräumreserve. Audiohüllkurven sind in Tickanteilen angegeben; Tonhöhen bleiben gleich.
+Der Renderer begrenzt Frame-Delta auf eine Tickdauer; Interpolation stammt aus dem
+entsprechenden Clock-Akkumulator. Menüwiederholung ist mit 350/150 ms zentral benannt,
+aber absichtlich nicht tempoabhängig.
+
+`Tempo.CAVE_TICKS_PER_SECOND = 10` und `caveSeconds(ticks)` definieren die unveränderte
+Höhlenzeit für Simulation, HUD, Rückspulvorrat, Bestwertanzeige und Replayprüfung.
+`Simulation.TICK_MS` bleibt ausschließlich als historischer 100-ms-Kompatibilitätsalias
+exportiert; kein Laufzeitverbraucher nutzt ihn mehr für die Zeitberechnung.
+Regel-/Zustandsversion 1, Replayformat 2, Leveldaten und Snapshotkapazitäten bleiben unverändert.
+
+Die gespeicherte Einstellung ist Schnell/100 ms (vorläufiger Standard), Normal/130 ms
+oder Ruhig/160 ms. Standard und Spielgefühl werden erst im gemeinsamen Endtest abgenommen.
+Die Begründung und Bestwertfairness stehen in [Entscheidung 0003](decisions/0003-spieltempo-und-bestwerte.md).
+`main.js` hält die langsamste gewählte Laufstufe außerhalb rückspulbarer Zustände.
+`SaveStore` speichert sie im Partieumschlag und verwendet sie als zusätzliche Bestwertidentität.
+Ein Tempowechsel erfolgt nur im angehaltenen Menü, setzt Clock und Eingaben zurück und
+verwirft visuelle Zwischenzustände. Beim Fortsetzen wird die Uhr nochmals frisch gestartet.

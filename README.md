@@ -70,6 +70,31 @@ bewusst fortgesetzt werden. Native Dateiauswahl und Importe halten die Simulatio
 
 Der Nutzer hat S11 mit „hat geklappt, mach weiter“ abgenommen.
 
+### Spieltempo und Höhlenzeit
+
+Unter **Einstellungen … → Spieltempo** schaltet jeder Klick bzw. jede Bestätigung weiter:
+**Schnell (100 ms/Tick)** → **Normal (130 ms/Tick)** → **Ruhig (160 ms/Tick)**.
+Per Tastatur mit Richtung/Tab auswählen und Enter/Leertaste bestätigen; am Gamepad
+mit Stick/Steuerkreuz auswählen und A, am Competition Pro den großen linken Knopf drücken.
+Die Einstellung wird lokal gespeichert. Das Einstellungsmenü pausiert die Höhle;
+beim Fortsetzen beginnt eine volle neue Tickdauer, ohne aufgestaute Schritte.
+
+Die Abstände geben 30 bzw. 60 Prozent mehr Reaktionszeit. **Standard bleibt vorläufig Schnell**,
+damit bisheriges Spielgefühl und alte Installationen nicht still umgestellt werden.
+Die Stufen und besonders der Standard stehen zur gemeinsamen Endabnahme; ein Originaltempo
+wird damit nicht behauptet. Siehe [Entscheidung 0003](docs/decisions/0003-spieltempo-und-bestwerte.md).
+
+Alle Zeitangaben im HUD und bei Bestwerten sind **Höhlensekunden à zehn Ticks**:
+Eine angezeigte Sekunde dauert real 1,0/1,3/1,6 Sekunden. Zeitlimits, Punkte, Lösungen,
+alte Partien und Replaydateien bleiben unverändert gültig. Rückspulkapazität bleibt in Ticks;
+der angezeigte Vorrat ist ebenfalls Höhlenzeit, nicht eine Stoppuhrmessung.
+
+Bestwerte werden **je Tempo und mit/ohne Rückspulen** getrennt geführt. Die Anzeige zeigt
+die aktuell eingestellte Stufe; alte Bestwerte bleiben als Schnell erhalten und sind dort abrufbar.
+Bei Tempowechseln zählt die langsamste während des gesamten Laufs gewählte Stufe,
+auch nach Zurückwechseln, Rückspulen und Speichern/Laden. Die aktuelle Laufklasse steht
+unter dem Spielfeld. Erst Neustart beginnt in der neu eingestellten Klasse.
+
 ## Erste Höhle spielen
 
 „Neues Spiel“ wählen, drei türkisfarbene Edelsteine einsammeln und den anschließend grün
@@ -178,10 +203,12 @@ Der Nutzer hat S10 mit „Das funktioniert soweit ich testen konnte. weiter“ a
 Z/U, am Standard-Gamepad B oder am Competition Pro den großen rechten Knopf halten.
 Das funktioniert während des Spiels und nach Tod/Zeitablauf; nach dem Loslassen geht es am
 wiederhergestellten Punkt weiter. Im Pause-/Neustart-/Siegmenü bleibt B die Zurück-Aktion.
-Rückspulen läuft mit einem Simulationstick pro 100 ms; Richtungseingaben werden dabei nicht ausgeführt.
+Rückspulen läuft mit einem Rückschritt pro Tickdauer des eingestellten Tempos;
+Richtungseingaben werden dabei nicht ausgeführt.
 
-Das HUD zeigt den verfügbaren Verlauf. Nach ausreichend Vorlauf sind mindestens zehn Sekunden
-verfügbar; davor nur die bereits gespielte Zeit. Am ältesten verfügbaren Punkt bleibt die Welt
+Das HUD zeigt den verfügbaren Verlauf in Höhlensekunden. Nach ausreichend Vorlauf sind mindestens
+100 Ticks (zehn Höhlensekunden) verfügbar, bei gleichbleibendem Tempo also 10/13/16 reale Sekunden;
+davor nur die bereits gespielten Ticks. Am ältesten verfügbaren Punkt bleibt die Welt
 bis zum Loslassen stehen. Es gibt keinen Vorwärtssprung in die verworfene Zukunft.
 Spielfeld, Zeit, Zähler, Punkte, Zufallszustand und alle Objektzustände werden gemeinsam wiederhergestellt.
 Fokusverlust oder Controllertrennung pausiert auch während des Rückspulens.
@@ -197,15 +224,15 @@ Der Nutzer hat das Rückspulen unter Windows 11 / Edge mit dem Competition Pro a
 
 ## Speichern und Fortsetzen
 
-Die Partie wird automatisch ungefähr jede aktive Spielsekunde sowie beim Pausieren, Verlassen
+Die Partie wird automatisch ungefähr jede aktive Höhlensekunde (zehn Ticks) sowie beim Pausieren, Verlassen
 der Seite und bei Spielende lokal gespeichert. Nach dem Öffnen erscheint bei vorhandenem Spielstand
 „Partie fortsetzen?“. Die Höhle läuft erst nach deiner Bestätigung weiter; Offlinezeit kostet keine Levelzeit.
 Ein Neustart statt Fortsetzen braucht eine Bestätigung.
 
 Der Rückspulverlauf beginnt nach dem Laden neu, die Kennzeichnung „Mit Rückspulen“ bleibt jedoch erhalten.
 Ein gespeicherter verlorener Versuch kann angezeigt/exportiert werden; ohne alten Verlauf muss er neu beginnen.
-Fortschritt und Bestwerte mit/ohne Rückspulen werden getrennt angezeigt.
-Unter **Einstellungen …** schalten „Bedienhinweise: an/aus“, die Lautstärke und „Ton: an/aus“
+Fortschritt gilt tempoübergreifend, Bestwerte werden je Tempo mit/ohne Rückspulen getrennt angezeigt.
+Unter **Einstellungen …** schalten „Spieltempo“, „Bedienhinweise: an/aus“, die Lautstärke und „Ton: an/aus“
 die gespeicherten Optionen um. M schaltet den Ton jederzeit um. Bei blockierter oder fehlender
 Web-Audio-Unterstützung bleibt das Spiel spielbar und zeigt einen Hinweis.
 
@@ -312,6 +339,7 @@ Der technische Prüfstand, Browserumfang und ausstehende Nutzerprüfungen stehen
 | `js/rewind.js` | Begrenzter Zustandsverlauf und tickgenaue Wiederherstellung |
 | `js/storage.js` | Validierter LocalStorage, Fortsetzen, Fortschritt, Bestwerte und Einstellungen |
 | `js/clock.js` | Tick-Akkumulator |
+| `js/tempo.js` | Tempostufen, Echtzeitableitungen und unveränderte Höhlenzeit |
 | `js/input.js`, `js/gamepad.js` | Einheitliche Aktionen, Tastatur-/Gamepadzustand und Gerätewechsel |
 | `js/renderer.js`, `assets/` | Pixelgenaue Canvas-Darstellung und eigene PNG-Sprites |
 | `js/audio.js` | Nach Nutzerinteraktion erzeugte, nicht simulierende Web-Audio-Effekte |

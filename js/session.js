@@ -25,7 +25,8 @@
       level = pack.levels.find((entry) => entry.id === state.levelId);
       history = new app.Rewind.RewindHistory(state);
     }
-    return { pack, level, state, recorder, history, saveStore, previous: structuredClone(state) };
+    return { pack, level, state, recorder, history, saveStore, previous: structuredClone(state),
+      runTempo: saveStore.restored?.tempo ?? saveStore.data.settings.tempo };
   }
 
   function step({ state, recorder, history, input, audio }) {

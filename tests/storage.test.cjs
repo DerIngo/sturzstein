@@ -52,25 +52,84 @@ test("Partie wird vollständig geladen; Schubzustand, Seed 0 und Replay laufen i
   assert.deepEqual(Replay.play(source, loaded.restored.recorder.replay, { requireWin: false }).state, state);
 });
 
-test("alte Profilversionen übernehmen Fortschritt, Bestwerte, Partie und Packs in Format 3", () => {
+for (const version of [1, 2, 3]) test(`Profilversion ${version} übernimmt alle Daten verlustfrei als Schnell in Format 4`, () => {
+  const { state, recorder } = run();
   const old = {
-    formatVersion: 1, settings: { showHints: false },
+    formatVersion: version, settings: { showHints: false, ...(version >= 3 ? { volume: 0.6, muted: true } : {}) },
     progress: [{ packId: pack.id, levelId: solution.levelId, unlocked: true, solved: true }],
     bests: [{ packId: pack.id, levelId: solution.levelId, levelRevision: 1, ruleVersion: 1, seed: solution.seed, usedRewind: false, score: 20, ticks: 30 }],
-    session: null,
+    session: { state, replay: recorder.replay },
+    ...(version >= 2 ? { importedPacks: [require("../examples/meine-hoehlen.json")] } : {}),
   };
   const disk = memory(JSON.stringify(old));
   const loaded = store(disk).save;
   assert.equal(loaded.blocked, false);
-  assert.equal(loaded.data.formatVersion, 3);
+  assert.equal(disk.text, JSON.stringify(old));
+  assert.equal(loaded.data.formatVersion, 4);
   assert.equal(loaded.data.settings.showHints, false);
-  assert.equal(loaded.data.settings.volume, 0.35);
-  assert.equal(loaded.data.settings.muted, false);
+  assert.equal(loaded.data.settings.volume, version >= 3 ? 0.6 : 0.35);
+  assert.equal(loaded.data.settings.muted, version >= 3);
+  assert.equal(loaded.data.settings.tempo, "fast");
   assert.deepEqual(loaded.data.progress.find((entry) => entry.levelId === solution.levelId), old.progress[0]);
-  assert.deepEqual(loaded.data.bests, old.bests);
-  assert.deepEqual(loaded.data.importedPacks, []);
+  assert.deepEqual(loaded.data.bests, old.bests.map((best) => ({ ...best, tempo: "fast" })));
+  assert.deepEqual(loaded.data.session, { ...old.session, tempo: "fast" });
+  assert.deepEqual(loaded.restored.state, state);
+  assert.deepEqual(loaded.restored.recorder.replay, recorder.replay);
+  assert.equal(loaded.restored.tempo, "fast");
+  assert.deepEqual(loaded.data.importedPacks, old.importedPacks ?? []);
   assert.equal(loaded.persist(), true);
-  assert.equal(JSON.parse(disk.text).formatVersion, 3);
+  assert.equal(JSON.parse(disk.text).formatVersion, 4);
+  assert.equal(store(disk).save.blocked, false);
+});
+
+test("Tempo und Rückspulklasse trennen Bestwerte; Laden bewahrt die Laufklasse unabhängig von der Einstellung", () => {
+  const disk = memory();
+  const { save } = store(disk);
+  const won = run(pack, solution.inputs);
+  for (const tempo of ["fast", "normal", "calm"]) for (const usedRewind of [false, true]) {
+    won.recorder.replay.usedRewind = usedRewind;
+    save.capture(pack, won.state, won.recorder, tempo);
+  }
+  assert.equal(save.data.bests.length, 6);
+  for (const best of save.data.bests) assert.equal(
+    Storage.bestFor(save.data, pack, pack.levels[0], best.usedRewind, best.tempo), best);
+  save.data.settings.tempo = "fast";
+  const playing = run();
+  save.capture(pack, playing.state, playing.recorder, "calm");
+  const loaded = store(disk).save;
+  assert.equal(loaded.data.settings.tempo, "fast");
+  assert.equal(loaded.restored.tempo, "calm");
+  assert.deepEqual(loaded.restored.state, playing.state);
+});
+
+test("Ungültige, fehlende und doppelte Tempoangaben schützen das gesamte Originalprofil", (t) => {
+  t.mock.method(console, "warn", () => {});
+  const disk = memory();
+  const { save } = store(disk);
+  const won = run(pack, solution.inputs);
+  save.capture(pack, won.state, won.recorder);
+  const playing = run();
+  save.capture(pack, playing.state, playing.recorder);
+  const original = disk.text;
+  for (const corrupt of [
+    (data) => { data.settings.tempo = "turbo"; },
+    (data) => { delete data.settings.tempo; },
+    (data) => { data.settings.extra = true; },
+    (data) => { data.session.tempo = null; },
+    (data) => { delete data.session.tempo; },
+    (data) => { data.bests[0].tempo = 100; },
+    (data) => { delete data.bests[0].tempo; },
+    (data) => { data.bests.push(structuredClone(data.bests[0])); },
+  ]) {
+    const data = JSON.parse(original);
+    corrupt(data);
+    disk.text = JSON.stringify(data);
+    const before = disk.text;
+    const loaded = store(disk).save;
+    assert.equal(loaded.blocked, true);
+    assert.equal(loaded.persist(), false);
+    assert.equal(disk.text, before);
+  }
 });
 
 test("Rückspulkennzeichnung überlebt Laden und weiteres Rückspulen", () => {

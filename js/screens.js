@@ -17,22 +17,25 @@
     get("toggle-hints").textContent = `Bedienhinweise: ${saveStore.data.settings.showHints ? "an" : "aus"}`;
     get("volume").value = String(saveStore.data.settings.volume);
     get("toggle-audio").textContent = `Ton: ${saveStore.data.settings.muted ? "aus" : "an"}`;
+    const tempo = app.Tempo.get(saveStore.data.settings.tempo);
+    get("cycle-tempo").textContent = `Spieltempo: ${tempo.label} (${tempo.tickMs} ms) · wechseln`;
     get("storage-reset").hidden = !saveStore.blocked || !["start", "resume", "paused", "lost", "won"].includes(screen);
     const progress = saveStore.data.progress.filter((entry) => entry.packId === pack.id && pack.levels.some((level) => level.id === entry.levelId));
     get("progress-status").textContent = `Fortschritt: ${progress.filter((entry) => entry.solved).length} / ${pack.levels.length} gelöst · ${progress.filter((entry) => entry.unlocked).length} freigeschaltet.`;
     const best = (rewind) => {
       const entry = app.Storage.bestFor(saveStore.data, pack, level, rewind);
-      return entry ? `${entry.score} Punkte (${(entry.ticks * app.Simulation.TICK_MS / 1000).toFixed(1).replace(".", ",")} s)` : "noch keiner";
+      return entry ? `${entry.score} Punkte (${app.Tempo.caveSeconds(entry.ticks).toFixed(1).replace(".", ",")} Höhlen-s)` : "noch keiner";
     };
-    get("best-status").textContent = `Bestwert ohne Rückspulen: ${best(false)} · mit Rückspulen: ${best(true)}`;
+    get("best-status").textContent = `Bestwerte · ${tempo.label} · Bestwert ohne Rückspulen: ${best(false)} · mit Rückspulen: ${best(true)}`;
   }
 
-  function updateHud({ state, history, recorder, screen }) {
+  function updateHud({ state, history, recorder, screen, tempo, runTempo }) {
     get("gems").textContent = `${state.collected} / ${state.quota}`;
-    const seconds = Math.ceil(state.remainingTicks / 10);
+    const seconds = Math.ceil(app.Tempo.caveSeconds(state.remainingTicks));
     get("time").textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
     get("score").textContent = String(state.score);
-    get("rewind-time").textContent = `${((history?.availableTicks || 0) * app.Simulation.TICK_MS / 1000).toFixed(1).replace(".", ",")} s`;
+    get("rewind-time").textContent = `${app.Tempo.caveSeconds(history?.availableTicks || 0).toFixed(1).replace(".", ",")} s`;
+    get("tempo-status").textContent = `Spieltempo: ${app.Tempo.get(tempo).label} · Bestwertklasse dieses Laufs: ${app.Tempo.get(runTempo).label}. Zeitangaben: Höhlensekunden (10 Ticks).`;
     get("rewind-status").textContent = `${recorder?.replay.usedRewind ? "Mit Rückspulen" : "Ohne Rückspulen"} · Z/U oder Controller-Rückspultaste halten, auch nach einer Niederlage.`;
     get("status").textContent = state.status === "lost" ? state.reason
       : state.status === "won" ? `Ausgang erreicht · ${state.score} Punkte.`
@@ -104,12 +107,13 @@
     get("toggle-hints").hidden = next !== "settings";
     get("volume-control").hidden = next !== "settings";
     get("toggle-audio").hidden = next !== "settings";
+    get("cycle-tempo").hidden = next !== "settings";
     get("replay-export").hidden = !["paused", "won", "lost", "gameover"].includes(next);
     get("replay-export").disabled = !recorder?.ticks;
     const dialogs = {
       start: ["Sturzstein", "Sammle Edelsteine und finde den Ausgang. Neues Spiel beginnt in der ersten Kampagnenhöhle. Über die Levelauswahl erreichst du freigeschaltete und eigene Höhlen.", "Neues Spiel"],
       help: ["Hilfe", "Mit oben/unten oder dem Mausrad scrollen. Zurück oder Esc schließt die Hilfe.", ""],
-      settings: ["Einstellungen", "Hinweise, Lautstärke und Stummschaltung werden in diesem Browser gespeichert. Ton beginnt erst nach deiner ersten Eingabe.", ""],
+      settings: ["Einstellungen", "Spieltempo, Hinweise und Ton werden in diesem Browser gespeichert. Die Höhle pausiert hier. Bestwerte zählen zur langsamsten im Lauf gewählten Tempostufe. Ton beginnt erst nach deiner ersten Eingabe.", ""],
       resume: ["Partie fortsetzen?", state?.status === "lost"
         ? "Der gespeicherte Versuch war bereits beendet. Ohne gespeicherten Rückspulverlauf kannst du ihn nur neu starten oder als Replay exportieren."
         : "Dein letzter Zustand ist geladen. Zeit vergeht erst nach deiner Bestätigung. Der Rückspulverlauf beginnt hier neu.",
@@ -123,7 +127,7 @@
             : `${pendingPack.title} · Autor ${pendingPack.author} · Revision ${pendingPack.revision}. ${pendingPack.source} · ${pendingPack.license}. Lösbarkeit ungeprüft. Eine gleiche Pack-ID wird ersetzt. Fortschritte und Partien geänderter Level werden verworfen.`,
           collectionAction === "remove" ? "Entfernen" : "Übernehmen"]
         : confirmation === "level"
-        ? ["Höhle wechseln?", `${pendingLevel.name} · Schwierigkeit ${pendingLevel.difficulty}/5 · ${pendingLevel.quota} Edelsteine · ${pendingLevel.timeLimit} Sekunden. ${pendingLevel.description} Eine vorhandene Partie wird ersetzt; Fortschritt und Bestwerte bleiben erhalten.`, "Höhle betreten"]
+        ? ["Höhle wechseln?", `${pendingLevel.name} · Schwierigkeit ${pendingLevel.difficulty}/5 · ${pendingLevel.quota} Edelsteine · ${pendingLevel.timeLimit} Höhlensekunden. ${pendingLevel.description} Eine vorhandene Partie wird ersetzt; Fortschritt und Bestwerte bleiben erhalten.`, "Höhle betreten"]
         : confirmation === "storage"
         ? ["Speicherdaten ersetzen?", "Vorhandene Browserdaten werden durch die Daten dieser Sitzung ersetzt. Beschädigte oder inkompatible Partien gehen verloren. Nicht lesbare Bestwerte und Einstellungen können nicht übernommen werden.", "Daten ersetzen"]
         : confirmation === "newgame"

@@ -1,5 +1,6 @@
 (function (root) {
   "use strict";
+  const Tempo = root.Sturzstein?.Tempo ?? require("./tempo.js");
   const directions = {
     ArrowUp: "up", KeyW: "up", ArrowRight: "right", KeyD: "right",
     ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left",
@@ -118,10 +119,10 @@
       if (!direction) { this.menuDirection = null; return; }
       if (direction !== this.menuDirection) {
         this.menuDirection = direction;
-        this.nextRepeat = now + 350;
+        this.nextRepeat = now + Tempo.menu.delayMs;
         this.onCommand("navigate", direction);
       } else if (now >= this.nextRepeat) {
-        this.nextRepeat = now + 150;
+        this.nextRepeat = now + Tempo.menu.repeatMs;
         this.onCommand("navigate", direction);
       }
     }

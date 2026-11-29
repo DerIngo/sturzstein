@@ -16,7 +16,7 @@
     <section class="hud" aria-label="Spielstand">
       <span class="level" id="level-name"></span>
       <span class="stat">EDELSTEINE<strong id="gems">0 / 3</strong></span>
-      <span class="stat">RESTZEIT<strong id="time">2:00</strong></span>
+      <span class="stat" title="Eine Höhlensekunde entspricht 10 Ticks, unabhängig vom Spieltempo.">RESTZEIT (HÖHLE)<strong id="time">2:00</strong></span>
       <span class="stat">PUNKTE<strong id="score">0</strong></span>
       <span class="stat">RÜCKSPULVERLAUF<strong id="rewind-time">0,0 s</strong></span>
     </section>
@@ -32,6 +32,7 @@
             <button type="button" id="secondary" hidden>Zurück</button>
             <button type="button" id="replay-export" hidden>Replay herunterladen</button>
             <button type="button" id="toggle-hints" hidden>Bedienhinweise: an</button>
+            <button type="button" id="cycle-tempo" hidden>Spieltempo wechseln</button>
             <label id="volume-control" hidden for="volume">Lautstärke <input id="volume" type="range" min="0" max="1" step="0.05" value="0.35"></label>
             <button type="button" id="toggle-audio" hidden>Ton: an</button>
             <button type="button" id="next-level" hidden>Nächste Höhle …</button>
@@ -46,6 +47,7 @@
               <h3>Bedienung</h3>
               <p id="help-controls"></p>
               <p>Menüs mit Richtung oder Tab auswählen und bestätigen. Gehaltene Tasten und den Stick nach einem Bildschirmwechsel erst loslassen.</p>
+              <p>In den Einstellungen wechselt „Spieltempo“ zwischen Schnell, Normal und Ruhig. Die Höhle bleibt dabei angehalten. Alle Zeitangaben sind Höhlensekunden à 10 Ticks. Bestwerte werden je Tempo und Rückspulnutzung getrennt geführt; bei Tempowechsel zählt die langsamste Stufe des Laufs.</p>
               <h3>Diese Höhle</h3>
               <p id="level-help"></p>
               <h3>Die Höhlenregeln</h3>
@@ -78,10 +80,12 @@
       <p id="storage-status" role="status">Lokaler Speicher wird geprüft …</p>
       <p id="progress-status"></p>
       <p id="best-status"></p>
+      <p id="tempo-status"></p>
       <p class="scope">Nach der ersten gelösten Höhle wird „Die grüne Kammer“ freigeschaltet,
         nach der zweiten „Die drei Schächte“. Beide erreichst du über „Nächste Höhle“.</p>
     </footer>
   </main>
+  <script src="js/tempo.js"></script>
   <script src="js/levels.js"></script>
   <script src="js/level-bundle.js"></script>
   <script src="js/simulation.js"></script>

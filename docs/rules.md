@@ -5,16 +5,27 @@ Gegner und Explosionen sind seit S09 spielbar, Amöbe und Umwandlungswand seit S
 
 ## Zeit, Bewegung und Wertung
 
-Ein Simulationstick dauert 100 ms. Die Welt läuft auch bei neutraler Eingabe weiter.
+Ein Simulationstick ist ein diskreter Regelschritt ohne eigene Echtzeitquelle.
+Das wählbare Spieltempo bestimmt den Abstand: Schnell 100 ms (vorläufiger Standard),
+Normal 130 ms, Ruhig 160 ms. Die Welt läuft auch bei neutraler Eingabe weiter.
 Pro Tick höchstens ein Bewegungsschritt bzw. eine Grabeaktion; keine diagonale Bewegung.
 Gleichzeitige Richtungen werden in der Eingabeschicht durch die zuletzt gedrückte aufgelöst.
 Schieben benötigt zwei unmittelbar aufeinanderfolgende Ticks derselben Richtung gegen denselben
-ruhenden Fels (200 ms Haltezeit einschließlich des ersten Ticks). Unterbrechung setzt den Versuch zurück.
+ruhenden Fels (zwei Tickdauern einschließlich des ersten Ticks). Unterbrechung setzt den Versuch zurück.
 
 Die mit dem Nutzer bestätigte Wertung: 10 Punkte je eingesammeltem Edelstein und beim Sieg
 ein Punkt je voller verbleibender Sekunde. Kein Bonus für Graben, Gegner oder Rückspulen.
-Zeitlimits sind ganze Sekunden. Tod und Zeitablauf führen zur Niederlage, nicht zu Lebensverlusten.
+Zeitlimits sind ganze **Höhlensekunden à zehn Ticks**, ebenso HUD-Sekunden, Restzeitbonus und
+Bestwertzeiten. Bei Normal dauert eine Höhlensekunde 1,3 reale Sekunden, bei Ruhig 1,6.
+Tod und Zeitablauf führen zur Niederlage, nicht zu Lebensverlusten.
 Sieg und Niederlage frieren die Simulation ein; Neustart verwendet wieder denselben Seed.
+
+Tempowechsel sind nur im angehaltenen Einstellungsmenü möglich; beim Fortsetzen beginnt eine
+volle Tickdauer ohne Nachholen. Bestwerte werden je Tempo und Rückspulklasse getrennt geführt.
+Für einen gemischten Lauf zählt dauerhaft die langsamste gewählte Stufe, auch nach Rückspulen
+und Speichern/Laden. Frühere Bestwerte bleiben als Schnell erhalten.
+Der Standard Schnell und die Stufenwahl stehen zur gemeinsamen Endabnahme, siehe
+[Entscheidung 0003](decisions/0003-spieltempo-und-bestwerte.md).
 
 Die Hauptkampagne lässt gelöste Level sowie die ersten drei ungelösten Level in Pack-Reihenfolge zu.
 Zusatzpacks lassen alle Level zu. Ein Kampagnenlevel muss mindestens 30 % und mindestens 10 Sekunden

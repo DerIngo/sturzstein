@@ -1,5 +1,6 @@
 (function (root) {
   "use strict";
+  const Tempo = root.Sturzstein?.Tempo ?? require("./tempo.js");
 
   const Simulation = root.Sturzstein?.Simulation ?? require("./simulation.js");
   const limits = Object.freeze({ bytes: 4 * 1024 * 1024, ticks: 36000 });
@@ -138,7 +139,7 @@
     if (requireWin && state.status !== "won") {
       throw new Error(`Replay: Kein Sieg nach ${state.tick} Ticks (${state.reason || "Eingaben enden während des Spiels"}).`);
     }
-    return { state, ticks: state.tick, remainingSeconds: state.remainingTicks * Simulation.TICK_MS / 1000,
+    return { state, ticks: state.tick, remainingSeconds: Tempo.caveSeconds(state.remainingTicks),
       usedRewind: replay.usedRewind };
   }
 

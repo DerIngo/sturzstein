@@ -24,9 +24,8 @@ npm run test:browser
 Die DOM-unabhängigen Tests decken Simulation, Eingaben, Gegner, Amöbe, Umwandlungswand,
 Rückspulen, Speicherung, Import, Audiosteuerung und Kampagnenmetadaten ab. `npm run replay`
 spielt sämtliche 20 mitgelieferten Level bis zum Sieg; jedes lässt mindestens 30 Prozent und
-10 Sekunden des Zeitlimits übrig. Die Playwright-Suite startet Chromium und Firefox jeweils
-über `file://` und HTTP. Die 80er-Vollmatrix plus vier gezielte Gesamtablaufprüfungen bestehen
-alle 84 Tests. Sie prüfen Tastatur, simulierte Gamepads beider Profile, Fokusverlust,
+10 Höhlensekunden des Zeitlimits übrig. Die Playwright-Suite startet Chromium und Firefox jeweils
+über `file://` und HTTP. Sie prüft Tastatur, simulierte Gamepads beider Profile, Fokusverlust,
 Canvas-Skalierung, Import, Fortsetzen, Replays und Audioeinstellungen. Der zusammenhängende
 Zusatzlauf umfasst frischen Start, Rückspulen, Fortsetzen nach Neuladen und Packimport.
 
@@ -45,6 +44,28 @@ mit der kanonischen Serialisierung. Sie prüfen umgeordnete Pack-/Levelschlüsse
 verschachtelter Parameter sowie weiterhin erkannte Inhalts- und Rasteränderungen.
 Die bestehenden 84 Browserprüfungen wurden unverändert ausgeführt (2,9 Minuten);
 Simulation, Leveldaten, Replaydateien und Speicherformat blieben bei S17 unverändert.
+
+### Spieltempo seit S18
+
+Am 29. November 2026 bestanden `npm test` mit **129 Tests**, `npm run check`
+(JavaScript-Syntax und Bundleabgleich), `npm run replay` mit **20 Siegen** und
+`npm run test:browser` mit **100 Tests** (3,5 Minuten).
+Die Umgebung und Browserversionen entsprechen dem oben angegebenen S17-Laufstand.
+Die 16 zusätzlichen Browserfälle prüfen jede Stufe in beiden Browsern über beide Protokolle:
+Maus-/Tastatur-/simulierte Gamepadbedienung, Speicherung, Tickgrenzen, Interpolation,
+Rückspulen und identische Siegzustände sowie angehaltenen Tempowechsel, frische
+Akkumulatoren und die beständige langsamste Laufklasse beim Laden.
+Der ergänzte Startnachweis nach Neuladen jeder gespeicherten Tempostufe bestand zusätzlich
+in allen 16 gezielten Fällen.
+
+Die Node-Prüfung steuert alle 20 Lösungsreplays in jeder der drei Stufen über `FixedClock`
+und vergleicht **jeden vollständigen Tickzustand**, nicht nur Sieg/Punktzahl.
+Weitere neue Fälle prüfen relative Sprunggrenzen, Audiohüllkurven und Aufräumzeiten,
+Migration der Speicherformate 1–3 mit vollständiger Partie/Bestwerten/Zusatzpacks,
+sechs getrennte Tempo-/Rückspulklassen und den Schutz vor ungültigen Tempoangaben.
+Regeln, Level-/Replaydaten und Rückspulkapazität in Ticks wurden nicht geändert.
+Eine menschliche Sicht-/Hör-/Tempoabnahme, ein neuer echter Controller-Test und Edge-Läufe
+sind damit ausdrücklich nicht behauptet.
 
 ## Große Höhle und Rückspulgrenze
 
@@ -72,8 +93,10 @@ damit nicht behauptet.
   noch den angekündigten menschlichen Kampagnendurchgang.
 - Edge-Datei-/HTTP-Läufe mit Tastatur und Competition Pro sowie die abschließende lokale
   Nutzerabnahme der Gesamtversion stehen noch aus.
-- Die feste Simulationstaktung bleibt bei 100 ms. Eine spätere Feinabstimmung der Geschwindigkeit
-  ist ausdrücklich für das Nutzerfeedback nach diesem Zwischenstand 1.0.0 vorgesehen.
+- Seit S18 stehen Schnell (100 ms), Normal (130 ms) und Ruhig (160 ms) zur Verfügung.
+  Vorläufiger Standard bleibt Schnell, um das bisherige Verhalten nicht still zu ändern.
+  Stufen, Standard und Spielgefühl müssen beim gemeinsamen Endtest noch menschlich
+  beurteilt werden. Automatisierte Clock-/Replaytests sind keine solche Abnahme.
 
 Der Stand wird über GitHub Pages aus `main` veröffentlicht. Ein GitHub-Release wurde nicht
 angelegt; dafür wäre eine zusätzliche Freigabe erforderlich.

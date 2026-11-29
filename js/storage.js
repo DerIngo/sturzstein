@@ -3,11 +3,12 @@
   const Simulation = root.Sturzstein?.Simulation ?? require("./simulation.js");
   const Replay = root.Sturzstein?.Replay ?? require("./replay.js");
   const Packs = root.Sturzstein?.Packs ?? require("./packs.js");
+  const Tempo = root.Sturzstein?.Tempo ?? require("./tempo.js");
   const KEY = "sturzstein.save";
   const limits = Object.freeze({ bytes: 8 * 1024 * 1024, entries: 10000 });
-  const fresh = () => ({ formatVersion: 3, settings: { showHints: true, volume: 0.35, muted: false }, progress: [], bests: [], session: null, importedPacks: [] });
+  const fresh = () => ({ formatVersion: 4, settings: { showHints: true, volume: 0.35, muted: false, tempo: Tempo.DEFAULT }, progress: [], bests: [], session: null, importedPacks: [] });
   const identity = (entry) => `${entry.packId}/${entry.levelId}`;
-  const bestIdentity = (entry) => `${identity(entry)}/${entry.levelRevision}/${entry.ruleVersion}/${entry.seed}/${entry.usedRewind}`;
+  const bestIdentity = (entry) => `${identity(entry)}/${entry.levelRevision}/${entry.ruleVersion}/${entry.seed}/${entry.usedRewind}/${entry.tempo ?? Tempo.LEGACY}`;
   function fail(path, message) { throw new Error(`Speicherdaten: ${path}: ${message}`); }
   function object(value, path, fields) {
     if (!value || typeof value !== "object" || Array.isArray(value)) fail(path, "Objekt erwartet.");
@@ -18,13 +19,18 @@
     if (!Number.isInteger(value) || value < min || value > max) fail(path, `Ganze Zahl zwischen ${min} und ${max} erwartet.`);
   }
   function boolean(value, path) { if (typeof value !== "boolean") fail(path, "Boolescher Wert erwartet."); }
+  function tempo(value, path) {
+    if (!Tempo.stages.some((stage) => stage.id === value)) fail(path, "Unbekanntes Spieltempo.");
+  }
   function id(value, path) {
     if (typeof value !== "string" || value.length > 64 || !/^[a-z0-9][a-z0-9-]*$/.test(value)) fail(path, "Ungültige ID.");
   }
   function validateData(value) {
     object(value, "Profil", ["formatVersion", "settings", "progress", "bests", "session", ...(value?.formatVersion >= 2 ? ["importedPacks"] : [])]);
-    if (![1, 2, 3].includes(value.formatVersion)) fail("formatVersion", "Nicht unterstützte Version.");
-    object(value.settings, "settings", value.formatVersion >= 3 ? ["showHints", "volume", "muted"] : ["showHints"]);
+    if (![1, 2, 3, 4].includes(value.formatVersion)) fail("formatVersion", "Nicht unterstützte Version.");
+    object(value.settings, "settings", ["showHints", ...(value.formatVersion >= 3 ? ["volume", "muted"] : []),
+      ...(value.formatVersion >= 4 ? ["tempo"] : [])]);
+    if (value.formatVersion >= 4) tempo(value.settings.tempo, "settings.tempo");
     boolean(value.settings.showHints, "settings.showHints");
     if (value.formatVersion >= 3) {
       if (typeof value.settings.volume !== "number" || !Number.isFinite(value.settings.volume) || value.settings.volume < 0 || value.settings.volume > 1) fail("settings.volume", "Lautstärke zwischen 0 und 1 erwartet.");
@@ -35,7 +41,7 @@
       const seen = new Set();
       for (const entry of value[name]) {
         const fields = name === "progress" ? ["unlocked", "solved"]
-          : ["levelRevision", "ruleVersion", "seed", "usedRewind", "score", "ticks"];
+          : ["levelRevision", "ruleVersion", "seed", "usedRewind", "score", "ticks", ...(value.formatVersion >= 4 ? ["tempo"] : [])];
         object(entry, name, ["packId", "levelId", ...fields]);
         id(entry.packId, `${name}.packId`);
         id(entry.levelId, `${name}.levelId`);
@@ -50,21 +56,33 @@
           boolean(entry.usedRewind, "bests.usedRewind");
           integer(entry.score, "bests.score", 0, 2147483647);
           integer(entry.ticks, "bests.ticks", 1, Replay.limits.ticks);
+          if (value.formatVersion >= 4) tempo(entry.tempo, "bests.tempo");
         }
         const key = name === "progress" ? identity(entry) : bestIdentity(entry);
         if (seen.has(key)) fail(name, "Doppelter Eintrag.");
         seen.add(key);
       }
     }
+    if (value.session !== null) {
+      object(value.session, "Partie", ["state", "replay", ...(value.formatVersion >= 4 ? ["tempo"] : [])]);
+      if (value.formatVersion >= 4) tempo(value.session.tempo, "Partie.tempo");
+    }
     const migrated = structuredClone(value);
-    migrated.formatVersion = 3;
+    migrated.formatVersion = 4;
     migrated.settings = { ...migrated.settings, volume: value.formatVersion >= 3 ? value.settings.volume : 0.35,
       muted: value.formatVersion >= 3 ? value.settings.muted : false };
+    if (value.formatVersion < 4) {
+      migrated.settings.tempo = Tempo.LEGACY;
+      for (const entry of migrated.bests) entry.tempo = Tempo.LEGACY;
+      if (migrated.session !== null) migrated.session.tempo = Tempo.LEGACY;
+    }
     if (!Object.hasOwn(migrated, "importedPacks")) migrated.importedPacks = [];
     return migrated;
   }
   function restoreSession(value, packs) {
-    object(value, "Partie", ["state", "replay"]);
+    object(value, "Partie", ["state", "replay", ...(Object.hasOwn(value ?? {}, "tempo") ? ["tempo"] : [])]);
+    const runTempo = Object.hasOwn(value, "tempo") ? value.tempo : Tempo.LEGACY;
+    tempo(runTempo, "Partie.tempo");
     const replay = Replay.validateReplay(value.replay);
     const pack = packs.find((entry) => entry.id === replay.packId);
     if (!pack) fail("Partie", `Levelpack ${replay.packId} ist nicht verfügbar.`);
@@ -150,7 +168,7 @@
       integer(state.push.ticks, "Zustand.push.ticks", 1, 1);
       if (state.push.index !== state.playerIndex + (state.push.direction === "left" ? -1 : 1)) fail("Zustand.push.index", "Schubziel nicht neben der Figur.");
     }
-    return { pack, state: structuredClone(state), recorder };
+    return { pack, state: structuredClone(state), recorder, tempo: runTempo };
   }
   function syncProgress(data, pack, campaign = true) {
     let slots = 3;
@@ -164,10 +182,10 @@
       else if (!campaign || slots-- > 0) entry.unlocked = true;
     }
   }
-  function bestFor(data, pack, level, usedRewind) {
+  function bestFor(data, pack, level, usedRewind, tempo = data.settings.tempo) {
     return data.bests.find((entry) => entry.packId === pack.id && entry.levelId === level.id
       && entry.levelRevision === level.revision && entry.ruleVersion === level.ruleVersion
-      && entry.seed === level.seed && entry.usedRewind === usedRewind) || null;
+      && entry.seed === level.seed && entry.usedRewind === usedRewind && entry.tempo === tempo) || null;
   }
   class SaveStore {
     constructor(access, packs, onStatus) {
@@ -226,16 +244,17 @@
         return false;
       }
     }
-    capture(pack, state, recorder) {
+    capture(pack, state, recorder, runTempo = this.data.settings.tempo) {
+      tempo(runTempo, "Partie.tempo");
       if (state.status === "won") {
         syncProgress(this.data, pack, this.builtins.some((p) => p.id === pack.id));
         this.data.progress.find((entry) => entry.packId === pack.id && entry.levelId === state.levelId).solved = true;
         syncProgress(this.data, pack, this.builtins.some((p) => p.id === pack.id));
         const level = pack.levels.find((entry) => entry.id === state.levelId);
-        const best = bestFor(this.data, pack, level, recorder.replay.usedRewind);
+        const best = bestFor(this.data, pack, level, recorder.replay.usedRewind, runTempo);
         if (!best) this.data.bests.push({
           packId: pack.id, levelId: level.id, levelRevision: level.revision, ruleVersion: level.ruleVersion,
-          seed: level.seed, usedRewind: recorder.replay.usedRewind, score: state.score, ticks: state.tick,
+          seed: level.seed, usedRewind: recorder.replay.usedRewind, score: state.score, ticks: state.tick, tempo: runTempo,
         });
         else if (state.score > best.score || (state.score === best.score && state.tick < best.ticks)) {
           best.score = state.score;
@@ -243,7 +262,7 @@
         }
         this.data.session = null;
       } else {
-        this.data.session = { state: structuredClone(state), replay: Replay.validateReplay(recorder.replay) };
+        this.data.session = { state: structuredClone(state), replay: Replay.validateReplay(recorder.replay), tempo: runTempo };
       }
       return this.persist();
     }
@@ -261,7 +280,7 @@
         this.data.bests = this.data.bests.filter((entry) => entry.packId !== pack.id || unchanged(entry.levelId));
         if (this.data.session?.state.packId === pack.id && !unchanged(this.data.session.state.levelId)) this.data.session = null;
       }
-      this.data.formatVersion = 3;
+      this.data.formatVersion = 4;
       this.data.importedPacks = imported;
       this.packs = [...this.builtins, ...imported];
       syncProgress(this.data, pack, false);
@@ -269,7 +288,7 @@
     }
     removePack(id) {
       if (this.builtins.some((entry) => entry.id === id)) throw new Error("Integrierte Packs sind geschützt.");
-      this.data.formatVersion = 3;
+      this.data.formatVersion = 4;
       this.data.importedPacks = (this.data.importedPacks ?? []).filter((entry) => entry.id !== id);
       this.packs = this.packs.filter((entry) => entry.id !== id);
       this.data.progress = this.data.progress.filter((entry) => entry.packId !== id);

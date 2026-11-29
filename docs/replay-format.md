@@ -50,7 +50,10 @@ Alle gezeigten Felder sind Pflichtfelder; unbekannte Felder werden abgewiesen.
 Der erste Block beginnt bei Tick 1. Jeder Tick einschließlich neutraler Eingaben wird erfasst.
 Gleiche aufeinanderfolgende Eingaben werden bei der Aufzeichnung zu einem Block zusammengefasst;
 auch unkomprimierte Blöcke mit `ticks: 1` sind gültig.
-Die Zeitbasis folgt der Regelversion: derzeit 100 ms pro Tick.
+Die Zeitbasis der Regelversion 1 sind zehn Ticks pro Höhlensekunde. Echtzeittempo
+(Schnell 100 ms, Normal 130 ms, Ruhig 160 ms) gehört nicht in das Replay und ändert kein
+Ergebnis. Format 2 bleibt unverändert; ein Replay belegt keine Bestwert-Tempostufe.
+Alle Sekundenangaben dieses Dokuments und des Prüfwerkzeugs sind Höhlensekunden.
 
 Pack-ID, Level-ID, Levelrevision, Regelversion und Anfangsseed müssen zum geprüften Level passen.
 Ein Replay überschreibt den Levelseed nicht. Die Packrevision wird absichtlich nicht gebunden:

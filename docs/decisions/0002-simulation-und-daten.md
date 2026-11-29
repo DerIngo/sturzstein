@@ -1,7 +1,7 @@
 # 0002: Eigene deterministische Regeln und einfache Browserarchitektur
 
 Datum: 2026-11-27
-Status: angenommen
+Status: angenommen; feste Echtzeitbindung durch [0003](0003-spieltempo-und-bestwerte.md) ersetzt
 
 ## Kontext
 

@@ -26,6 +26,7 @@
   let saveStore;
   let audio;
   let settings;
+  let runTempo;
   let started = false;
   let confirmation = "restart";
   let pendingLevel = null;
@@ -37,7 +38,6 @@
   let viewGeneration = 0;
   let confirmationFocus = null;
   let deathDeadline = null;
-  const DEATH_ANIMATION_MS = 850;
 
   function menuButtons() {
     return app.Screens.menuButtons();
@@ -55,14 +55,14 @@
   }
   function saveCurrent() {
     if (!started || !saveStore || !recorder) return;
-    saveStore.capture(pack, state, recorder);
+    saveStore.capture(pack, state, recorder, runTempo);
     updateProfile();
   }
 
   function show(next, message = "") {
     if (next === "confirm") confirmationFocus = document.activeElement;
     screen = next;
-    deathDeadline = next === "death" ? performance.now() + DEATH_ANIMATION_MS : null;
+    deathDeadline = next === "death" ? performance.now() + app.Tempo.get(saveStore.data.settings.tempo).deathMs : null;
     viewGeneration++;
     app.Screens.show(next, {
       message, input, clock, started, saveStore, state, level, recorder, history,
@@ -74,11 +74,12 @@
     if (["playing", "paused", "death", "lost", "won", "gameover", "confirm"].includes(next)) saveCurrent();
   }
   function updateHud() {
-    app.Screens.updateHud({ state, history, recorder, screen });
+    app.Screens.updateHud({ state, history, recorder, screen, tempo: saveStore.data.settings.tempo, runTempo });
   }
   function restart() {
     audio?.silence();
     ({ state, recorder, history, previous } = app.Session.create(pack, level));
+    runTempo = saveStore.data.settings.tempo;
     started = true;
     get("feature-notice").textContent = "";
     renderer.reset(state);
@@ -135,6 +136,7 @@
             started = false;
             recorder = null;
             history = null;
+            runTempo = saveStore.data.settings.tempo;
             renderer.reset(state);
             collectionReturn = "start";
           }
@@ -359,7 +361,7 @@
   });
 
   async function boot() {
-    ({ pack, level, state, recorder, history, saveStore, previous } = app.Session.load(
+    ({ pack, level, state, recorder, history, saveStore, previous, runTempo } = app.Session.load(
       (message) => { get("storage-status").textContent = message; }));
     const image = new Image();
     await new Promise((resolve, reject) => {
@@ -367,8 +369,19 @@
       image.onerror = () => reject(new Error("Eigene Sprites konnten nicht geladen werden: assets/tiles.png"));
       image.src = "assets/tiles.png";
     });
-    renderer = new app.Renderer(canvas, image);
-    settings = new app.SettingsController(saveStore, updateProfile);
+    renderer = new app.Renderer(canvas, image, saveStore.data.settings.tempo);
+    settings = new app.SettingsController(saveStore, updateProfile, (tempo) => {
+      clock.setTempo(tempo, performance.now());
+      input.clear();
+      renderer.setTempo(tempo);
+      renderer.reset(state);
+      previous = structuredClone(state);
+      if (!recorder) runTempo = tempo;
+      else if (state.status !== "won") runTempo = app.Tempo.slowest(runTempo, tempo);
+      if (saveStore.data.session) saveStore.data.session.tempo = runTempo;
+      saveCurrent();
+      updateHud();
+    });
     settings.bind();
     audio = settings.audio;
     input = new app.InputManager(window, navigator, {
@@ -398,7 +411,7 @@
           previous = structuredClone(state);
           renderer.reset(state);
           updateHud();
-          if (state.tick % 10 === 0) saveCurrent();
+          if (state.tick % app.Tempo.CAVE_TICKS_PER_SECOND === 0) saveCurrent();
         }
         return;
       }
@@ -407,8 +420,8 @@
       updateHud();
       if (state.status === "lost") show("death");
       else if (state.status !== "playing") show(state.status);
-      else if (state.tick % 10 === 0) saveCurrent();
-    }, pauseForInterruption);
+      else if (state.tick % app.Tempo.CAVE_TICKS_PER_SECOND === 0) saveCurrent();
+    }, pauseForInterruption, saveStore.data.settings.tempo);
     show(saveStore.restored ? "resume" : "start");
     requestAnimationFrame(frame);
   }

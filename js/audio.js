@@ -1,7 +1,8 @@
 (function (root) {
   "use strict";
+  const Tempo = root.Sturzstein?.Tempo ?? require("./tempo.js");
   class AudioController {
-    constructor(createContext, { volume = 0.35, muted = false, onStatus = () => {} } = {}) {
+    constructor(createContext, { volume = 0.35, muted = false, tempo = Tempo.DEFAULT, onStatus = () => {} } = {}) {
       this.createContext = createContext;
       this.onStatus = onStatus;
       this.volume = volume;
@@ -9,6 +10,11 @@
       this.context = null;
       this.unlocked = false;
       this.voices = new Set();
+      this.tempo = Tempo.get(tempo);
+    }
+    setTempo(tempo) {
+      this.silence();
+      this.tempo = Tempo.get(tempo);
     }
     async unlock() {
       if (this.unlocked && this.context?.state === "running") return true;
@@ -40,19 +46,20 @@
       if (!this.unlocked || this.muted || this.volume <= 0 || !this.context || this.context.state !== "running") return;
       try {
         const tones = {
-          dig: [180, 0.055, "triangle"],
-          gem: [760, 0.13, "sine"],
-          push: [110, 0.09, "square"],
-          fall: [250, 0.075, "triangle"],
-          explosion: [68, 0.24, "sawtooth"],
-          amoeba: [330, 0.11, "sine"],
-          wall: [510, 0.12, "triangle"],
-          blocked: [145, 0.08, "square"],
-          win: [880, 0.3, "sine"],
-          loss: [95, 0.3, "triangle"],
+          dig: [180, 0.55, "triangle"],
+          gem: [760, 1.3, "sine"],
+          push: [110, 0.9, "square"],
+          fall: [250, 0.75, "triangle"],
+          explosion: [68, 2.4, "sawtooth"],
+          amoeba: [330, 1.1, "sine"],
+          wall: [510, 1.2, "triangle"],
+          blocked: [145, 0.8, "square"],
+          win: [880, 3, "sine"],
+          loss: [95, 3, "triangle"],
         };
-        const [frequency, duration, type] = tones[event] ?? [];
+        const [frequency, ticks, type] = tones[event] ?? [];
         if (!frequency || this.voices.size >= 4) return;
+        const duration = ticks * this.tempo.tickMs / 1000;
         const now = this.context.currentTime;
         const oscillator = this.context.createOscillator();
         const gain = this.context.createGain();
@@ -62,7 +69,7 @@
         gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
         oscillator.connect(gain);
         gain.connect(this.context.destination);
-        const voice = { oscillator, gain, timer: setTimeout(() => this.stopVoice(voice), duration * 1000 + 40) };
+        const voice = { oscillator, gain, timer: setTimeout(() => this.stopVoice(voice), duration * 1000 + this.tempo.audioTailMs) };
         this.voices.add(voice);
         oscillator.onended = () => this.stopVoice(voice);
         oscillator.start(now);
