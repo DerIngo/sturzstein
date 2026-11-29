@@ -396,12 +396,49 @@ bei angehaltener Simulation nach dem Tod die Explosion ausklingen kann. Während
 Simulation bestimmt weiterhin die Lebensdauer des Explosionsfelds, wie lange es sichtbar bleibt.
 Rücksetzen des Renderers bei Start, Neustart und Wiederherstellung setzt Animation und Kamera zurück.
 Die Kamera folgt dem Spieler mit zeitbasierter, begrenzter Glättung und wird an Kartenrändern
-geclamped. Bewegte Rasterobjekte werden nur interpoliert, wenn ihr Pixelpfad keine Gefahren oder
+geklemmt. Bewegte Rasterobjekte werden nur interpoliert, wenn ihr Pixelpfad keine Gefahren oder
 beweglichen Hindernisse schneidet; die aktuelle Simulation bleibt dabei maßgeblich. Der Ausgang
 wird zuletzt gezeichnet, damit sein Zustand sichtbar bleibt, auch wenn die Figur sein Feld erreicht.
 
 Darstellungstests prüfen Pixeldichte, große Karten, unveränderten Simulationszustand und die
 Spielerposen. Sie ersetzen keine lokale Sichtprüfung von Lesbarkeit, Effekten und Spielgefühl.
+
+### Sichtbarer Ausschnitt und Rendercache (S21)
+
+Die Zeichenschleife besucht nur den sichtbaren Ausschnitt plus je ein Nachbarfeld als Rand.
+Auch der Ausgang wird außerhalb dieses Bereichs nicht mehr gezeichnet. Der vorherige Zustand
+wird nicht mehr per `flatMap` und `Map` über das gesamte Raster indexiert: Nur bewegliche,
+sichtbare Objekte suchen ihre stabile ID im eigenen Feld und höchstens acht Nachbarfeldern.
+Das folgt aus der maximalen Bewegung um ein Feld pro Simulationstick, einschließlich Abrollen.
+Interpolation setzt genau aufeinanderfolgende Ticks voraus; das eigene belegte Zielfeld gilt
+nicht als Hindernis, ein inzwischen belegter Ausgangspunkt dagegen schon. Die Darstellung
+verändert weder Raster noch Simulation; Objekt- und Pfadzwischenobjekte entfallen.
+
+Das CPU-Profil zeigte vor allem Kosten in wiederholten skalierten `drawImage`-Aufrufen.
+Der Renderer erzeugt deshalb pro ganzzahligem Geräte-Pixel-Faktor einmal ein abgetrenntes,
+gewöhnliches HTML-Canvas mit vorbereiteten Sprites und den vier Gegnerorientierungen.
+Pro Bild werden daraus unskalierte, pixelgerundete Ausschnitte kopiert, ohne Dreh-/Save-/Restore-
+Zustandswechsel je Gegner. Der leere Kachelhintergrund wird mit einem gekachelten `CanvasPattern`
+in einem Füllaufruf gezeichnet. Glättung bleibt deaktiviert. Sichtbare Explosionen verwenden
+einen wiederverwendeten ID-Satz. Es gibt keinen weltgroßen Raster-/Bitmapcache und keinen
+Cache spielrelevanter Zustände: Der Speicherbedarf des Atlas hängt von Pixeldichte/Skalierung,
+nicht von der Höhlengröße ab. Ein Skalierungswechsel ersetzt ihn; Kamera- und Animationsresets
+verwenden ihn weiter. Weder `OffscreenCanvas`, ES-Module noch lokale Netzwerkzugriffe sind nötig.
+
+Die Kamera glättet normale Vorwärtsbewegung weiterhin exponentiell mit `Tempo.cameraMs`.
+Auch zwei durch einen ausgelassenen Renderframe zusammengefasste Vorwärtsticks bleiben weich.
+Ihr Versatz bleibt innerhalb der Weltgrenzen; eine kleinere Welt wird auf beiden Achsen zentriert.
+Neustart, Levelwechsel und jeder tatsächliche Rückspulschritt rufen in der Anwendung `reset`
+auf; eine geladene Partie erhält beim Start einen neuen Renderer. Der erste Zeichenaufruf
+setzt die Kamera dadurch sofort auf das geklemmte Ziel, ohne von der alten Position zu wischen.
+Zusätzlich erkennt der Renderer rückläufige Ticks, andere Pack-/Levelidentitäten, andere
+Kartenmaße und geänderte Canvasmaße selbst und setzt die Kameraposition direkt.
+
+`tests/fixtures/grosse-hoehle.json` enthält eine eigene 48×32-Ringhöhle mit abgeschirmten
+Mechanikkammern und eine kleine Gegenprobe. Browserprüfungen importieren und spielen das Pack
+in der vollständigen Datei-/HTTP-Matrix; die Kampagne und ihre Revisionshistorie bleiben unverändert.
+`tools/perf-render.cjs` misst dieses Pack sowie eine fest erzeugte 128×128-Prüfkarte mit denselben
+Kernmodulen. Messverfahren, Zahlen und Einschränkungen stehen in [verification.md](verification.md#große-höhlen-seit-s21).
 
 ## Spieltempo (S18)
 

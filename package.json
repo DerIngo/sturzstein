@@ -10,7 +10,8 @@
     "bundle": "node tools/bundle.cjs",
     "replay": "node tools/replay.cjs",
     "campaign": "node tools/campaign.cjs",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "perf": "node tools/perf-render.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1"

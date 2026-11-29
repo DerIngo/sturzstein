@@ -277,10 +277,21 @@ Browserprüfungen benötigen ausschließlich zur Entwicklung zusätzliche Werkze
 npm ci
 npx playwright install chromium firefox
 npm run test:browser
+npm run perf
 ```
 
 Diese Downloads sind nicht zum Spielen erforderlich. Automatisierte Browserprüfungen ersetzen
 keine menschliche Beurteilung von Spielgefühl, Grafik oder Controllerhardware.
+
+`npm run perf` misst die 128×128-Messkarte und die eigene 48×32-Pack-Testhöhle
+`tests/fixtures/grosse-hoehle.json` bei 1080×576 und DPR 1 in beiden Browsern.
+Die JSON-Ausgabe enthält Median, p95 und Maximum jedes Zeichen-, Rückspul- und Ladeblocks.
+Ein Chromium-Zeichenblock mit p95 ab 16,7 ms (genau: 1000/60) führt zu Exitcode 1.
+Optional: `npm run perf -- --output=messung.json --screenshot=grosse-hoehle.png`;
+`--profile` ergänzt ein Chromium-CPU-Profil als Liste der häufigsten Aufrufstellen.
+Methode, Vergleich mit dem alten Renderer, verbleibende Spitzen und Grenzen der
+Headless-Messung: [Prüfstand](docs/verification.md#große-höhlen-seit-s21).
+Diese Werkzeuge und Testpacks sind nicht zum Spielen erforderlich und ändern die Kampagne nicht.
 
 Die Prüfungen in Node und Playwright-Chromium/Firefox decken beide Startarten, einen Sieg durch
 Tastatureingaben und simulierte Controller, Tod, Neustart, Pause, Fokusereignisse, variable

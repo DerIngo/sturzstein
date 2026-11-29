@@ -81,6 +81,7 @@ Verifizierte Entwicklungsbefehle (Node.js 24 LTS):
 - `npm run test:browser`: Playwright-Prüfungen in Chromium und Firefox, jeweils `file://` und HTTP.
   Zur Einrichtung ausschließlich der Entwicklungswerkzeuge: `npm ci` und
   `npx playwright install chromium firefox`.
+- `npm run perf`: Render-, Rückspul- und Lademessungen großer Höhlen in Headless-Chromium und Firefox.
 
 Kein dieser Entwicklungsbefehle ist zum Spielen erforderlich.
 Automatisierte Browserprüfungen nicht mit menschlicher Sicht-/Spielprüfung oder echtem Controller-Test gleichsetzen.

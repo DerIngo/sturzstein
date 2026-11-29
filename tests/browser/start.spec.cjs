@@ -10,6 +10,7 @@ const { KEY: storageKey } = require("../../js/storage.js");
 const pack = require("../../levels/einstieg.json");
 const solution = require("../../replays/sturzstein-einstieg/erste-schritte.json");
 const legacy = require("../fixtures/b287998.json");
+const largePack = require("../fixtures/grosse-hoehle.json");
 const root = path.resolve(__dirname, "../..");
 let server;
 let origin;
@@ -811,6 +812,212 @@ test("Canvas skaliert auf Pixeldichte und zeichnet große Höhlen ohne Zustands�
   expect(result.smoothing).toBe(false);
 });
 
+for (const protocol of ["file", "http"]) {
+  test(`Große Packhöhle über ${protocol}: Kamerafahrt, Ränder, Laden, Rückspulen, Neustart und kleine Höhle`, async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.clock.install({ time: new Date("2030-01-01T00:00:00Z") });
+    await page.clock.pauseAt(new Date("2030-01-01T00:00:01Z"));
+    await page.addInitScript(() => {
+      window.cameraFrames = [];
+      window.addEventListener("load", () => {
+        const proto = window.Sturzstein.Renderer.prototype;
+        const draw = proto.draw;
+        proto.draw = function (state, ...args) {
+          const result = draw.call(this, state, ...args);
+          window.testRenderer = this;
+          window.cameraFrames.push({ tick: state.tick, level: state.levelId, camera: { ...this.camera },
+            target: { ...this.target }, width: this.canvas.width, height: this.canvas.height, tile: this.scale * 16 });
+          return result;
+        };
+      });
+    });
+    await page.goto(protocol === "file" ? pathToFileURL(path.join(root, "index.html")).href : origin);
+    await expect(page.locator("#primary")).toBeEnabled();
+    await observeSimulation(page);
+    await page.evaluate(() => {
+      document.getElementById("board").style.cssText = "width:1080px;height:576px;max-width:none";
+    });
+    await page.locator("#manage-packs").click();
+    await page.locator("#pack-file").setInputFiles(path.join(root, "tests/fixtures/grosse-hoehle.json"));
+    await expect(page.locator("#dialog-title")).toHaveText("Levelpack übernehmen?");
+    await page.locator("#primary").click();
+    await page.locator("#pack-list button").filter({ hasText: largePack.levels[0].name }).click();
+    await page.locator("#primary").click();
+    await page.clock.runFor(16);
+    const latest = () => page.evaluate(() => window.cameraFrames.at(-1));
+    expect((await latest()).camera).toEqual({ x: 0, y: 0 });
+
+    async function move(key, count) {
+      await page.keyboard.down(key);
+      await advanceTicks(page, count);
+      await page.keyboard.up(key);
+    }
+    await move("ArrowRight", 22);
+    await page.keyboard.press("KeyP");
+    const following = await latest();
+    expect(following.camera.x).toBeGreaterThan(0);
+    expect(following.camera.x).toBeLessThan(following.target.x);
+    await page.clock.runFor(16);
+    const next = await latest();
+    expect(next.camera.x).toBeCloseTo(following.camera.x
+      + (following.target.x - following.camera.x) * (1 - Math.exp(-16 / Tempo.get().cameraMs)), 6);
+    await page.locator("#primary").click();
+    await move("ArrowRight", 22);
+    await move("ArrowDown", 28);
+    await page.keyboard.press("KeyP");
+    await page.clock.runFor(2400);
+    const edge = await latest();
+    expect(edge.target).toEqual({ x: 48 * edge.tile - edge.width, y: 32 * edge.tile - edge.height });
+    expect(edge.camera.x).toBeCloseTo(edge.target.x, 1);
+    expect(edge.camera.y).toBeCloseTo(edge.target.y, 1);
+    const saved = await page.evaluate(() => window.testState);
+
+    await page.reload();
+    await expect(page.locator("#dialog-title")).toHaveText("Partie fortsetzen?");
+    await page.evaluate(() => {
+      document.getElementById("board").style.cssText = "width:1080px;height:576px;max-width:none";
+    });
+    await page.clock.runFor(16);
+    const loaded = await latest();
+    expect(loaded.camera).toEqual(loaded.target);
+    expect(loaded.camera).toEqual(edge.target);
+    expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).session.state, storageKey)).toEqual(saved);
+    await observeSimulation(page);
+    await page.evaluate((state) => { window.testState = state; }, saved);
+    await page.locator("#primary").click();
+    await move("ArrowLeft", 20);
+    const beforeRewind = await page.evaluate(() => window.testState.tick);
+    await page.evaluate(() => { window.cameraFrames = []; });
+    await page.keyboard.down("KeyZ");
+    await rewindTicks(page, 1);
+    await page.keyboard.up("KeyZ");
+    const firstRestored = await page.evaluate((tick) => window.cameraFrames.find((frame) => frame.tick === tick), beforeRewind - 1);
+    expect(firstRestored.camera).toEqual(firstRestored.target);
+    await page.clock.runFor(16);
+    await page.keyboard.press("KeyP");
+    await page.keyboard.press("KeyR");
+    await page.locator("#primary").click();
+    await page.clock.runFor(16);
+    expect((await latest()).camera).toEqual({ x: 0, y: 0 });
+    expect((await latest()).tick).toBe(0);
+
+    await move("ArrowRight", 30);
+    expect((await latest()).camera.x).toBeGreaterThan(0);
+    await page.keyboard.press("KeyP");
+    await page.locator("#next-level").click();
+    await page.locator("#primary").click();
+    await page.clock.runFor(16);
+    const small = await latest();
+    expect(small.level).toBe("kleine-kammer");
+    expect(small.camera).toEqual({ x: 0, y: 0 });
+    expect(await page.evaluate(() => {
+      const renderer = window.testRenderer;
+      const { ctx, canvas, scale } = renderer;
+      const ox = (canvas.width - 10 * 16 * scale) / 2;
+      const oy = (canvas.height - 8 * 16 * scale) / 2;
+      const draw = ctx.drawImage;
+      const bounds = [Infinity, Infinity, -Infinity, -Infinity];
+      ctx.drawImage = function (...args) {
+        bounds[0] = Math.min(bounds[0], args[5]);
+        bounds[1] = Math.min(bounds[1], args[6]);
+        bounds[2] = Math.max(bounds[2], args[5] + args[7]);
+        bounds[3] = Math.max(bounds[3], args[6] + args[8]);
+        return draw.apply(this, args);
+      };
+      try { renderer.draw(window.testState, window.testState, 1); }
+      finally { ctx.drawImage = draw; }
+      return { centered: JSON.stringify(bounds) === JSON.stringify([ox, oy, canvas.width - ox, canvas.height - oy]),
+        smoothing: ctx.imageSmoothingEnabled };
+    })).toEqual({ centered: true, smoothing: false });
+    expect(errors).toEqual([]);
+  });
+
+  test(`Renderer über ${protocol}: sichtbare Arbeit, sichere Interpolation und große Wiederherstellungssprünge`, async ({ page }) => {
+    await page.goto(protocol === "file" ? pathToFileURL(path.join(root, "index.html")).href : origin);
+    await expect(page.locator("#primary")).toBeEnabled();
+    const result = await page.evaluate(async (pack) => {
+      const { Simulation, Renderer, Tempo } = window.Sturzstein;
+      const canvas = document.createElement("canvas");
+      canvas.style.cssText = "width:1080px;height:576px";
+      document.body.append(canvas);
+      const image = new Image();
+      image.src = "assets/tiles.png";
+      await image.decode();
+      const renderer = new Renderer(canvas, image);
+      const state = Simulation.createState(pack, pack.levels[0].id);
+      const start = structuredClone(state);
+      Simulation.step(state, { direction: "right", grab: false });
+      const draws = [];
+      const drawImage = renderer.ctx.drawImage.bind(renderer.ctx);
+      renderer.ctx.drawImage = (...args) => { draws.push(args); return drawImage(...args); };
+      renderer.draw(state, start, 0.5);
+      const playerX = draws.find((args) => [8, 9, 10].includes(args[1] / (renderer.scale * 16)))[5];
+      const tile = renderer.scale * 16;
+      state.board[start.playerIndex] = { type: "rock", id: state.nextId++, falling: false };
+      draws.length = 0;
+      renderer.draw(state, start, 0.5);
+      const blockedX = draws.find((args) => [8, 9, 10].includes(args[1] / tile))[5];
+
+      const distant = Simulation.createState(pack, pack.levels[0].id);
+      for (let tick = 0; tick < 72; tick++) Simulation.step(distant, { direction: tick < 44 ? "right" : "down", grab: false });
+      renderer.draw(distant, distant, 1);
+      const far = { ...renderer.camera };
+      renderer.draw(start, distant, 1);
+      const restored = { ...renderer.camera };
+      const followingByTempo = Tempo.stages.map((tempo) => {
+        const walking = Simulation.createState(pack, pack.levels[0].id);
+        for (let tick = 0; tick < 20; tick++) Simulation.step(walking, { direction: "right", grab: false });
+        renderer.setTempo(tempo.id);
+        renderer.reset(walking);
+        renderer.draw(walking, walking, 1);
+        const origin = renderer.camera.x;
+        let previous;
+        for (let tick = 0; tick < 2; tick++) {
+          previous = structuredClone(walking);
+          Simulation.step(walking, { direction: "right", grab: false });
+        }
+        renderer.draw(walking, previous, 0.5, 16);
+        return { actual: renderer.camera.x, expected: origin
+          + (renderer.target.x - origin) * (1 - Math.exp(-16 / tempo.cameraMs)) };
+      });
+      const oversized = structuredClone(pack);
+      Object.assign(oversized.levels[0], { width: 128, height: 128,
+        map: Array.from({ length: 128 }, (_, y) => !y || y === 127 ? "#".repeat(128) : "#" + ".".repeat(126) + "#") });
+      oversized.levels[0].map[1] = "#@" + ".".repeat(125) + "#";
+      oversized.levels[0].map[126] = "#" + ".".repeat(125) + "X#";
+      const large = Simulation.createState(oversized, oversized.levels[0].id);
+      const previous = structuredClone(large);
+      const snapshot = JSON.stringify([large, previous]);
+      let reads = 0;
+      const countReads = (board) => new Proxy(board, { get(target, key) {
+        if (typeof key === "string" && /^\d+$/.test(key)) reads++;
+        return Reflect.get(target, key);
+      } });
+      large.board = countReads(large.board);
+      previous.board = countReads(previous.board);
+      draws.length = 0;
+      renderer.draw(large, previous, 1);
+      const visibleReads = reads;
+      const drawCount = draws.length;
+      const offscreenExit = draws.some((args) => [6, 7, 29].includes(args[1] / (renderer.scale * 16)));
+      const unchanged = JSON.stringify([large, previous]) === snapshot;
+      canvas.remove();
+      return { playerX, blockedX, tile, far, restored, followingByTempo, visibleReads, drawCount, offscreenExit, unchanged };
+    }, largePack);
+    expect(result.playerX).toBe(2.5 * result.tile);
+    expect(result.blockedX).toBe(3 * result.tile);
+    expect(result.far.x).toBeGreaterThan(0);
+    expect(result.far.y).toBeGreaterThan(0);
+    expect(result.restored).toEqual({ x: 0, y: 0 });
+    for (const following of result.followingByTempo) expect(following.actual).toBeCloseTo(following.expected, 6);
+    expect(result.visibleReads).toBeLessThan(2000);
+    expect(result.drawCount).toBeLessThan(350);
+    expect(result.offscreenExit).toBe(false);
+    expect(result.unchanged).toBe(true);
+  });
+}
+
 test("Spieleranimation wechselt zwischen Gehen, Graben und neutralem Zustand nach Reset", async ({ page }) => {
   await page.goto(pathToFileURL(path.join(root, "index.html")).href);
   const frames = await page.evaluate(async () => {
@@ -824,7 +1031,7 @@ test("Spieleranimation wechselt zwischen Gehen, Graben und neutralem Zustand nac
     const renderer = new window.Sturzstein.Renderer(canvas, image);
     const sourceFrames = [];
     const drawImage = renderer.ctx.drawImage.bind(renderer.ctx);
-    renderer.ctx.drawImage = (...args) => { sourceFrames.push(args[1]); drawImage(...args); };
+    renderer.ctx.drawImage = (...args) => { sourceFrames.push(args[1] / renderer.scale); drawImage(...args); };
     const before = structuredClone(state);
     renderer.reset(before);
     const from = state.playerIndex;

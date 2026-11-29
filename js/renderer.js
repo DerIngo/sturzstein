@@ -5,6 +5,8 @@
     "beetle", "butterfly", "beetleStep", "butterflyStep", "explosion3", "explosion2", "explosion1", "explosion0",
     "amoeba", "amoebaPulse", "magicWall", "magicWallActive", "magicWallFlow", "magicWallSpent", "blockedOutlet",
     "titleMark", "titleEye", "gemSpark", "openExitGlow"];
+  const sprites = Object.fromEntries(names.map((name, index) => [name, index]));
+  const directions = { up: 0, right: 1, down: 2, left: 3 };
   const clamp = (n, min, max) => Math.max(min, Math.min(n, max));
   class Renderer {
     constructor(canvas, image, tempo = Tempo.DEFAULT) {
@@ -14,23 +16,22 @@
       if (!this.ctx) throw new Error("Canvas-2D wird von diesem Browser nicht unterstützt.");
       this.image = image;
       this.camera = null;
-      this.previous = null;
-      this.positions = new Map();
       this.target = null;
       this.lastMoveTick = 0;
       this.hasRendered = false;
       this.animationTime = 0;
       this.renderTime = 0;
       this.explosionStarted = new Map();
+      this.visibleExplosions = new Set();
       this.playerSprite = "playerIdle";
       this.previousPlayerIndex = null;
+      this.lastDrawTick = null;
     }
     setTempo(tempo) {
       this.tempo = Tempo.get(tempo);
     }
     reset(state = null) {
       this.camera = null;
-      this.previous = null;
       this.target = null;
       this.hasRendered = false;
       this.animationTime = 0;
@@ -39,16 +40,48 @@
       this.playerSprite = "playerIdle";
       this.lastMoveTick = state?.tick ?? 0;
       this.previousPlayerIndex = state?.playerIndex ?? null;
+      this.lastDrawTick = null;
+    }
+    prepareSprites(scale) {
+      const tile = 16 * scale;
+      const atlas = this.canvas.ownerDocument.createElement("canvas");
+      atlas.width = names.length * tile;
+      atlas.height = 4 * tile;
+      const ctx = atlas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(this.image, 0, 0, names.length * tile, tile);
+      for (let direction = 1; direction < 4; direction++) for (const name of ["beetle", "butterfly", "beetleStep", "butterflyStep"]) {
+        const index = sprites[name];
+        ctx.save();
+        ctx.translate((index + 0.5) * tile, (direction + 0.5) * tile);
+        ctx.rotate(direction * Math.PI / 2);
+        ctx.drawImage(this.image, index * 16, 0, 16, 16, -tile / 2, -tile / 2, tile, tile);
+        ctx.restore();
+      }
+      const empty = this.canvas.ownerDocument.createElement("canvas");
+      empty.width = empty.height = tile;
+      empty.getContext("2d").drawImage(atlas, 0, 0, tile, tile, 0, 0, tile, tile);
+      this.background = this.ctx.createPattern(empty, "repeat");
+      this.atlas = atlas;
     }
     draw(state, previous, alpha, delta = 16) {
       const canvas = this.canvas;
       const ratio = root.devicePixelRatio || 1;
       const width = Math.max(1, Math.floor(canvas.clientWidth * ratio));
       const height = Math.max(1, Math.floor(canvas.clientHeight * ratio));
-      if (canvas.width !== width || canvas.height !== height) {
+      const resized = canvas.width !== width || canvas.height !== height;
+      if (resized) {
         canvas.width = width;
         canvas.height = height;
       }
+      if (this.lastDrawTick !== null && (state.tick < this.lastDrawTick
+        || state.packId !== this.packId || state.levelId !== this.levelId
+        || state.width !== this.worldColumns || state.height !== this.worldRows)) this.reset(state);
+      this.lastDrawTick = state.tick;
+      this.packId = state.packId;
+      this.levelId = state.levelId;
+      this.worldColumns = state.width;
+      this.worldRows = state.height;
       const ctx = this.ctx;
       ctx.imageSmoothingEnabled = false;
       ctx.fillStyle = "#0c1520";
@@ -59,15 +92,14 @@
       const worldHeight = state.height * tile;
       const playerX = state.playerIndex % state.width;
       const playerY = Math.floor(state.playerIndex / state.width);
-      const target = {
-        x: clamp((playerX + 0.5) * tile - width / 2, 0, Math.max(0, worldWidth - width)),
-        y: clamp((playerY + 0.5) * tile - height / 2, 0, Math.max(0, worldHeight - height)),
-      };
-      if (!this.camera || this.scale !== scale) this.camera = { ...target };
+      const targetX = clamp((playerX + 0.5) * tile - width / 2, 0, Math.max(0, worldWidth - width));
+      const targetY = clamp((playerY + 0.5) * tile - height / 2, 0, Math.max(0, worldHeight - height));
+      if (!this.camera || this.scale !== scale || resized) this.camera = { x: targetX, y: targetY };
+      if (this.scale !== scale) this.prepareSprites(scale);
       this.scale = scale;
-      if (!this.target || this.target.x !== target.x || this.target.y !== target.y) {
-        this.target = { ...target };
-      }
+      this.target ??= { x: targetX, y: targetY };
+      this.target.x = targetX;
+      this.target.y = targetY;
       const elapsed = this.hasRendered ? Math.min(this.tempo.tickMs, Math.max(0, delta)) : 0;
       this.hasRendered = true;
       this.renderTime += elapsed;
@@ -92,56 +124,48 @@
         if (this.animationTime >= this.tempo.poseMs) this.playerSprite = "playerIdle";
       }
       const easing = 1 - Math.exp(-elapsed / this.tempo.cameraMs);
-      this.camera.x = clamp(this.camera.x + (target.x - this.camera.x) * easing, 0, Math.max(0, worldWidth - width));
-      this.camera.y = clamp(this.camera.y + (target.y - this.camera.y) * easing, 0, Math.max(0, worldHeight - height));
+      this.camera.x = clamp(this.camera.x + (targetX - this.camera.x) * easing, 0, Math.max(0, worldWidth - width));
+      this.camera.y = clamp(this.camera.y + (targetY - this.camera.y) * easing, 0, Math.max(0, worldHeight - height));
       const ox = Math.round(Math.max(0, (width - worldWidth) / 2) - this.camera.x);
       const oy = Math.round(Math.max(0, (height - worldHeight) / 2) - this.camera.y);
-      if (this.previous !== previous) {
-        this.previous = previous;
-        this.positions = new Map(previous.board.flatMap((cell, index) => cell.id ? [[cell.id, index]] : []));
-      }
       const sprite = (type, x, y, direction) => {
-        const index = names.indexOf(type);
-        if (index < 0) throw new Error(`Grafik für ${type} fehlt.`);
+        const index = sprites[type];
+        if (index === undefined) throw new Error(`Grafik für ${type} fehlt.`);
         const px = Math.round(ox + x * tile);
         const py = Math.round(oy + y * tile);
-        if (direction) {
-          ctx.save();
-          ctx.translate(px + tile / 2, py + tile / 2);
-          ctx.rotate(["up", "right", "down", "left"].indexOf(direction) * Math.PI / 2);
-          ctx.drawImage(this.image, index * 16, 0, 16, 16, -tile / 2, -tile / 2, tile, tile);
-          ctx.restore();
-        } else ctx.drawImage(this.image, index * 16, 0, 16, 16, px, py, tile, tile);
+        ctx.drawImage(this.atlas, index * tile, (directions[direction] || 0) * tile, tile, tile, px, py, tile, tile);
       };
       const left = Math.max(0, Math.floor(-ox / tile) - 1);
       const top = Math.max(0, Math.floor(-oy / tile) - 1);
       const right = Math.min(state.width, Math.ceil((width - ox) / tile) + 1);
       const bottom = Math.min(state.height, Math.ceil((height - oy) / tile) + 1);
-      const visibleExplosions = new Set();
-      for (let y = top; y < bottom; y++) for (let x = left; x < right; x++) sprite("empty", x, y);
+      const visibleExplosions = this.visibleExplosions;
+      visibleExplosions.clear();
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.fillStyle = this.background;
+      ctx.fillRect(Math.max(0, -ox), Math.max(0, -oy), Math.min(width, worldWidth), Math.min(height, worldHeight));
+      ctx.restore();
 
       for (let y = top; y < bottom; y++) for (let x = left; x < right; x++) {
         const cell = state.board[y * state.width + x];
         if (cell.type === "empty" || cell.type === "exit") continue;
-        const old = this.positions.get(cell.id);
         let px = x;
         let py = y;
         const enemy = root.Sturzstein.Simulation.isEnemy(cell);
-        const canInterpolate = old !== undefined && previous.tick < state.tick
-          && (["rock", "gem"].includes(cell.type) || enemy
+        const canInterpolate = previous.tick + 1 === state.tick
+          && (cell.type === "rock" || cell.type === "gem" || enemy
             || cell.type === "player" && previous.board[state.playerIndex]?.type !== "player");
         if (canInterpolate) {
-          const oldX = old % state.width;
-          const oldY = Math.floor(old / state.width);
-          const start = { x: oldX, y: oldY };
-          const end = { x, y };
-          const safe = this.safePixel(state, oldX, oldY, x, y);
-          if (!safe) {
-            px = x;
-            py = y;
-          } else {
-            px = start.x + (end.x - start.x) * alpha;
-            py = start.y + (end.y - start.y) * alpha;
+          // Alle beweglichen Objekte legen pro Tick höchstens ein Nachbarfeld zurück.
+          const old = this.previousIndex(previous, cell.id, x, y);
+          if (old >= 0) {
+            const oldX = old % state.width;
+            const oldY = Math.floor(old / state.width);
+            if (this.safePixel(state, oldX, oldY, x, y)) {
+              px = oldX + (x - oldX) * alpha;
+              py = oldY + (y - oldY) * alpha;
+            }
           }
         }
         let type = cell.type;
@@ -169,8 +193,20 @@
       for (const id of this.explosionStarted.keys()) if (!visibleExplosions.has(id)) this.explosionStarted.delete(id);
       const exitType = state.collected >= state.quota
         ? Math.floor(state.tick / 20) % 2 ? "openExitGlow" : "openExit" : "exit";
-      sprite(exitType,
-        state.exitIndex % state.width, Math.floor(state.exitIndex / state.width));
+      const exitX = state.exitIndex % state.width;
+      const exitY = Math.floor(state.exitIndex / state.width);
+      if (exitX >= left && exitX < right && exitY >= top && exitY < bottom) sprite(exitType, exitX, exitY);
+    }
+    previousIndex(previous, id, x, y) {
+      const index = y * previous.width + x;
+      if (previous.board[index]?.id === id) return index;
+      for (let oldY = Math.max(0, y - 1); oldY <= Math.min(previous.height - 1, y + 1); oldY++) {
+        for (let oldX = Math.max(0, x - 1); oldX <= Math.min(previous.width - 1, x + 1); oldX++) {
+          const old = oldY * previous.width + oldX;
+          if (previous.board[old].id === id) return old;
+        }
+      }
+      return -1;
     }
     safePixel(state, fromX, fromY, toX, toY) {
       if (fromX === toX && fromY === toY) return true;
@@ -179,7 +215,7 @@
         const x = Math.round(fromX + (toX - fromX) * step / steps);
         const y = Math.round(fromY + (toY - fromY) * step / steps);
         const cell = state.board[y * state.width + x];
-        if (cell.type !== "empty") return false;
+        if ((x !== toX || y !== toY) && cell.type !== "empty") return false;
       }
       return true;
     }
