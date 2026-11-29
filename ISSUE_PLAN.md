@@ -1,8 +1,9 @@
 # Sturzstein: Issue-Plan
 
-Grundlage: `PROMPT.md`. Dieser Plan zerlegt den vollständigen Auftrag in 16 umsetzbare Issues.
-Die Kennungen S01 bis S16 sind Plan-IDs. Die zugehörigen GitHub-Issues sind
-[#1 bis #16](https://github.com/DerIngo/sturzstein/issues), in derselben Reihenfolge.
+Grundlage: `PROMPT.md`. Dieser Plan zerlegt den vollständigen Auftrag in 16 umsetzbare Issues und ergänzt
+die Nacharbeit S17 bis S21 aus dem Review vom 29. November 2026.
+Die Kennungen S01 bis S21 sind Plan-IDs. Die zugehörigen GitHub-Issues sind
+[#1 bis #21](https://github.com/DerIngo/sturzstein/issues), in derselben Reihenfolge.
 Labels, die fünf Meilensteine und native Blockierungsabhängigkeiten sind eingerichtet.
 Der aktuelle Bearbeitungsstand wird ausschließlich in den Issues gepflegt.
 Der Plan reduziert den geforderten Umfang nicht; frühe Zwischenstände enthalten bewusst erst Teilfunktionen.
@@ -47,7 +48,14 @@ Der Plan reduziert den geforderten Umfang nicht; frühe Zwischenstände enthalte
 | S13 | Pixel-Art, Animationen und Kamera vervollständigen | S09, S10, S12 | M4 |
 | S14 | Eigene Soundeffekte und Audiosteuerung integrieren | S09, S10, S12 | M4 |
 | S15 | Kampagne mit mindestens 20 geprüften Leveln erstellen | S09, S10, S12 | M4 |
-| S16 | Gesamtspiel prüfen und Veröffentlichung vorbereiten | S13, S14, S15 | M5 |
+| S16 | Gesamtspiel prüfen und Veröffentlichung vorbereiten | S13, S14, S15, S17–S21 | M5 |
+| S17 | Codestruktur bereinigen und Versionsstand vereinheitlichen | keine | M4 |
+| S18 | Spieltempo zentralisieren und als Einstellung anbieten | S17 | M4 |
+| S19 | Kompatibilität an spielrelevanten Levelinhalt binden | S17 | M4 |
+| S20 | Kampagnenqualität automatisiert messen und absichern | S17 | M4 |
+| S21 | Große Höhlen: Kamera und Renderleistung absichern | S17 | M4 |
+
+Nacharbeit: S14 hängt zusätzlich von S18 ab, S15 von S18–S21.
 
 Die Voraussetzungen von S09 und S10 schließen bewusst Speicher- und Rückspulintegration ein:
 Neue Objektzustände werden direkt gegen diese bereits vorhandenen Funktionen geprüft.
@@ -358,20 +366,41 @@ und ereignisreiche Szenen einschließlich Pause/Rückspulen.
 
 **Abnahmekriterien**
 
-- [x] Mindestens 20 eigene handgestaltete Level mit stabilen IDs, Metadaten und festen Seeds sind enthalten.
+- [ ] Mindestens 20 eigene handgestaltete Level mit stabilen IDs, Metadaten und festen Seeds sind enthalten.
   Kleine Beispielhöhlen zählen nur mit, wenn sie die Qualitätsanforderungen der Kampagne erfüllen.
-- [x] Eine dokumentierte Schwierigkeitsfolge führt alle Mechaniken schrittweise ein und kombiniert sie später.
+- [ ] Eine dokumentierte Schwierigkeitsfolge führt alle Mechaniken schrittweise ein und kombiniert sie später.
   Jedes Level besitzt Lernziel, Schwierigkeit, Edelsteinquote und ein begründet bemessenes Zeitlimit.
-- [x] Die Kampagne enthält Planungs- und Geschicklichkeitsaufgaben, keine unvermeidbaren Starttreffer,
+- [ ] Die Kampagne enthält Planungs- und Geschicklichkeitsaufgaben, keine unvermeidbaren Starttreffer,
   blinden Fallen oder ausschließlich glücksabhängigen Lösungen.
-- [x] Für jedes mitgelieferte spielbare Level existiert ein versionspassender erfolgreicher Lösungsreplay.
+- [ ] Für jedes mitgelieferte spielbare Level existiert ein versionspassender erfolgreicher Lösungsreplay.
   Die gesamte Sammlung besteht die automatisierte Prüfung mit angemessener Zeitreserve.
 - [ ] Ein menschlicher Spieltest bewertet Verständlichkeit, Schwierigkeit und Fairness;
   erfolgreiche Replays allein gelten nicht als Nachweis eines guten Spielgefühls.
-- [x] Level hinzufügen und neu bündeln erfordert keine Änderung von Engine, Renderer oder Menücode.
+- [ ] Level hinzufügen und neu bündeln erfordert keine Änderung von Engine, Renderer oder Menücode.
 
 **Prüfung:** Gesamter Replay-Lauf, Metadaten-/Bundle-Prüfung und protokollierte Spieltests;
 gezielter Versuch mit einem zusätzlichen eigenen Pack ohne Quellcodeänderung.
+
+## Nacharbeit nach dem Review vom 29. November 2026
+
+Ein kritisches Review nach dem ersten Version-1-Stand ergab: Die Kampagne erfüllt S15 nicht
+(Höhlen 6–19 reine Labyrinthe ohne Felsen oder Gegner, Schlusshöhle in 1,6 s lösbar, keine Höhle
+nutzt die Kamera). Weitere Befunde waren ein über mehrere Stellen verteiltes Spieltempo, Revisionserhöhungen
+allein wegen Beschreibungstexten, eine vergrößerte Steuerdatei `js/main.js` sowie überschrittene
+p95-Zeichenzeiten auf großen Karten. Die zu früh abgehakten S15-/S16-Kriterien sind zurückgenommen.
+
+Abweichend von der sonst geltenden Zwischenabnahme je Issue hat der Nutzer entschieden, die Nacharbeit
+ohne Zwischenabnahmen umzusetzen und am Ende gesammelt zu testen. Bis dahin bleiben S14–S21 mit
+`needs-feedback` offen. Bearbeitungsfolge: S17 → S18 → S19 → S20 → S21 → S15 → S14 → S16.
+Die genauen Abnahmekriterien stehen in den Issues #17 bis #21 sowie in den Nacharbeitsabschnitten von #14 bis #16.
+
+| ID | Kern | Ergebnis |
+|---|---|---|
+| S17 | Codestruktur | `main.js` zerlegt, kanonische Packvergleiche, einheitliche Versionsangabe |
+| S18 | Spieltempo | zentrale Tempoquelle, wählbare Tempostufen ohne Replay-/Levelbruch |
+| S19 | Kompatibilität | Revision nur bei spielrelevanten Änderungen, Migration der Höhlen 1–3 |
+| S20 | Kampagnenmetriken | Bericht und verpflichtende Kampagnenregeln |
+| S21 | Große Höhlen | sichtbarer Ausschnitt, Leistungsmessung, Kameraprüfung |
 
 ## M5: Abschluss und Freigabe
 
@@ -395,7 +424,7 @@ gezielter Versuch mit einem zusätzlichen eigenen Pack ohne Quellcodeänderung.
 - [x] Formatbeispiel, Parameter, Versionsregeln, Speicherfehlerverhalten und Gamepad-Webserveralternative sind erklärt.
 - [x] Quellen, eigene Asset-Erzeugung, etwaige Fremdlizenzen und bewusste Regelabweichungen sind dokumentiert.
   Keine ungeklärten Originalinhalte und keine TODO-Platzhalter für Pflichtfunktionen.
-- [x] Alle Prompt-Anforderungen sind gegen das Ergebnis geprüft; verbleibende Abweichungen werden als
+- [ ] Alle Prompt-Anforderungen sind gegen das Ergebnis geprüft; verbleibende Abweichungen werden als
   offene Arbeit behandelt oder vom Nutzer ausdrücklich als Umfangsänderung bestätigt.
 
 **Prüfung:** Zusammenhängender Ablauf vom frischen Start über Kampagne, Rückspulen und Fortsetzen
