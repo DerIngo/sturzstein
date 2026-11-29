@@ -54,7 +54,7 @@ zusätzlich dieselbe API per CommonJS für Node-Tests. Kein Bundler, keine trans
 |---|---|
 | `js/levels.js` | `parsePack(text, source)`, `validatePack(value, source)` liefern ein normalisiertes Pack oder werfen einen beschreibenden Fehler |
 | `js/level-content.js`, `js/level-history.js` | Kanonischer Spielinhalt, synchroner FNV-1a-64-Fingerabdruck und exakte historisch belegte Revisionsäquivalenz |
-| `js/simulation.js` | `createState(pack, levelId)` erzeugt einen neuen Zustand; `step(state, {direction, grab})` verändert ihn um genau einen Tick |
+| `js/simulation.js` | `createState(pack, levelId)` erzeugt einen neuen Zustand; `step(state, {direction, grab}, onEvent?)` verändert ihn um genau einen Tick; optional rein additive Ereignisausgabe |
 | `js/replay.js` | Versionierte Replayvalidierung, `Recorder.record(input)`, `truncate(tick)`, `Recorder.fromReplay(pack, replay)` und `play(pack, replay)` |
 | `js/rewind.js` | `RewindHistory.push(state, input)` speichert Tickgrenzen; `back()` stellt den vorherigen Gesamtzustand wieder her |
 | `js/storage.js` | `SaveStore` kapselt LocalStorage-Zugriff, Profilvalidierung, vollständiges Fortsetzen und Fehlerbehandlung |
@@ -69,6 +69,7 @@ zusätzlich dieselbe API per CommonJS für Node-Tests. Kein Bundler, keine trans
 | `js/main.js` | Browserstart und zentraler Anwendungszustand; koordiniert Menüaktionen, Bildschirmwechsel, Render-/Tickschleife und Speicherung |
 | `levels/*.json`, `js/level-bundle.js` | Maßgebliche Textdaten und generiertes, mitgeliefertes Bundle |
 | `tools/`, `tests/` | Bundle-/Asset-Erzeugung und automatisierte Prüfungen |
+| `tools/campaign.cjs`, `tools/campaign-rules.cjs` | Reine Kampagnenanalyse, zentrale Qualitätsschwellen und revisionsgebundene Zeitausnahmen; CLI-Bericht oder strikte Pflichtprüfung |
 
 Seit S17 ist die Browseranbindung in diese vier klassischen Skripte aufgeteilt.
 `index.html` lädt zuerst `tempo.js`, dann `levels.js`, `level-history.js`, `level-content.js`
@@ -259,6 +260,12 @@ Menü-/Pausenaktionen und Renderzeit gelangen nicht in den Verlauf. Ein Neustart
 `play` erzeugt einen frischen Zustand aus dem passenden Level, prüft Identität und Seed,
 führt jeden Tick aus und liefert Endzustand, Tickzahl und Restzeit. Optional kann `onTick(state)`
 für Prüfungen den vollständigen aktuellen Zustand lesen; der Callback darf ihn nicht verändern.
+Seit S20 erhält ein optionaler `onEvent({type, count})` rein additive, deterministische
+Ereignisse direkt aus der Simulation, auch bei Wachstum und Umwandlung im selben Tick.
+Diese Ausgabe liegt außerhalb des Zustands und wird weder gespeichert noch aufgezeichnet.
+Ohne Beobachter werden keine Ereignisobjekte erzeugt. Die Kampagnenanalyse zählt sie,
+verändert aber weder Zustände noch Replays. Ereignisvertrag, Referenzansicht und
+prüfbare Regeln stehen in [campaign.md](campaign.md#automatische-kampagnenprüfung-s20).
 Ein Sieg ist standardmäßig erforderlich; nur Zustandsanalysen können `requireWin: false` verwenden.
 Eingaben hinter einem terminalen Zustand bleiben auch dabei ein Fehler.
 

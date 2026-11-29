@@ -1,14 +1,130 @@
 # Kampagne „Die erste Tiefe“
 
-Die Kampagne führt vom sicheren Umgang mit Erde, Edelsteinen und fallenden Objekten über
-Wandfolge-Gegner und Explosionen zu Amöbenwachstum und Umwandlungswänden. Anschließend
-werden Orientierung, Sammelrouten und Rückwege in immer umfangreicheren Höhlen geübt.
+**Stand nach dem Review vom 29. November 2026:** Die vorhandenen 20 Höhlen sind lösbar,
+erfüllen aber noch nicht die unten festgelegten Qualitätsregeln. Insbesondere sind Höhlen
+6–19 reine kleine Labyrinthe; eine ansteigende spielerische Schwierigkeit ist nicht belegt.
+Die Neugestaltung gehört zu #15, nicht zur Werkzeugaufgabe #20. Die ersten fünf Höhlen
+enthalten Beispiele für Schwerkraft, Gegner, Explosionen, Amöbe und Umwandlungswand.
 Die letzte Höhle verbindet einen sicheren Weg zum Ausgang mit der Umwandlungswand:
 Ein fallender Fels erzeugt den Edelstein, der unterwegs einzusammeln ist.
 Die Schwierigkeitszahl steigt monoton; die Levelbeschreibungen nennen das jeweilige Lernziel
-und begründen das Zeitbudget. Die 90/120 Höhlensekunden bleiben je zehn Ticks lang.
+und erläutern das bisher viel zu großzügige Zeitbudget. Die 90/120 Höhlensekunden bleiben je zehn Ticks lang.
 Schnell/Normal/Ruhig geben dafür 100/130/160 ms Echtzeit pro Tick; die folgenden
 Zeit- und Restzeitangaben sind Höhlenzeit, unabhängig von der Tempoeinstellung.
+
+## Automatische Kampagnenprüfung (S20)
+
+```sh
+npm run campaign
+npm run campaign -- --strict
+node tools/campaign.cjs levels/einstieg.json --json
+node tools/campaign.cjs PFAD/ZUM/PACK.json --strict
+```
+
+`tools/campaign.cjs` exportiert die DOM-unabhängige Funktion
+`analyzePack(pack, loadReplay, { timeExceptions })`. Sie verändert weder Pack noch Replays.
+Der Loader liefert je Level das Replay als JSON-Text oder Objekt. Die CLI lädt
+`replays/<packId>/<levelId>.json` relativ zum Repository; auch eigene Packs verwenden diese
+Zuordnung. Ohne Packargument wird `levels/einstieg.json` geprüft. Es erfolgt kein Netzwerkzugriff.
+
+Der deutsche Markdownbericht enthält je Höhle Maße, Startzellzahlen für Felsen, Edelsteine,
+Glutkäfer, Kristallfalter, Amöbe, Umwandlungswand und Erde, Lösungsticks, Zeitnutzung,
+Größenvergleich sowie Ereigniszahlen. `--json` liefert dieselben Messwerte einschließlich
+Mechanikfamilien, Restzeit und maschinenlesbaren Regelkennungen. Ein fehlendes, beschädigtes,
+inkompatibles, erfolgloses oder überlanges Replay ist ein Regelverstoß; unbekannte Messwerte
+bleiben `null`, nicht null Ticks. Ohne vollständige Lösungen werden keine Dauertrends behauptet.
+
+Ohne `--strict` sind Regelverstöße ein Bericht mit Exitcode 0, mit `--strict` Exitcode 1.
+Aufruf-, Packformat- und Lesefehler der Packdatei scheitern in beiden Modi.
+**`npm run check` bleibt während der Neugestaltung unverändert. Spätestens #15 muss in
+`package.json` an dessen bestehende Befehlskette `&& node tools/campaign.cjs --strict`
+anhängen und alle Regeln erfüllen.** Nur die Auswertung ohne strikten Schalter einzubinden
+erfüllt diese Verpflichtung nicht. Der Schalter und seine Exitcodes werden bereits getestet.
+
+### Standardansicht und Ereignismessung
+
+`STANDARD_VIEW` in `tools/campaign-rules.cjs` ist **20×12 Kacheln**. Grundlage ist das
+Skalierungsziel in `Renderer.draw`: `min(20, state.width)` und `min(12, state.height)`.
+Bei einer Referenzfläche von 640×384 Geräte-Pixeln sind das exakt 20×12 Kacheln à 32 Pixel.
+„Größer“ bedeutet Breite **oder** Höhe über diesem Wert, nicht bloß mehr Fläche.
+Die Standardansicht ist ein vergleichbarer Designmaßstab, keine feste Browserfenstergröße.
+Tatsächliche Ausschnitte hängen von Canvas, Pixeldichte und ganzzahliger Skalierung ab.
+Die in `docs/verification.md` genannte 25×14-Ansicht ist kein fester Renderer-Vertrag:
+1080×576 Pixel bei DPR 1 ergeben nach der aktuellen Skalierungsformel sogar 22,5×12
+Kacheln. Deshalb wird diese historische Größenangabe hier nicht ungeprüft als Norm übernommen.
+#21 muss eine geänderte Referenz ggf. mit dieser Konstante und Dokumentation abstimmen.
+
+`Simulation.step(state, input, onEvent)` und `Replay.play(pack, replay, { onEvent })`
+bieten einen optionalen, synchronen Beobachter für rein additive Ereignisdaten `{ type, count }`.
+Der Beobachter erhält keinen Zustand und darf keinen äußeren Simulationszustand verändern.
+Zustands-, Speicher-, Regel- und Replayformate bleiben gleich; Spiel und Rückspulen nutzen
+keinen Beobachter. Das vermeidet unzuverlässige Rückschlüsse aus Tick-Endzuständen:
+Amöbenwachstum und anschließende Umwandlung können im selben Tick auftreten.
+
+| Ereignis | Zählung |
+|---|---|
+| `rockFall`, `gemFall` | Je bewegtem Objekt und Tick; einschließlich diagonalem Abrollen und tödlichem Fall, nicht bloß ruhendem `falling`-Flag |
+| `push` | Erfolgreicher Schub, nicht dessen erster Lade-/Haltetick |
+| `explosion` | Explodiertes Gegnerzentrum, nicht die Zahl der 3×3-Explosionszellen oder deren Alterung |
+| `enemyDestroyed` | Tatsächlich zerstörte Gegner, einschließlich Ketten, je ID einmal |
+| `amoebaGrowth` | Neu gewachsene Zellen, auch bei sofortiger anschließender Umwandlung |
+| `amoebaToGems`, `amoebaToRocks` | Zahl der umgewandelten Amöbenzellen, nicht bloß ein Gruppenereignis |
+| `magicWallConversion` | Erfolgreiche Objektausgabe; blockierte Ausgabe und abgelaufene Wand zählen nicht |
+
+### Verbindliche Regeln und Begründung
+
+Die zentrale Konfiguration steht in `tools/campaign-rules.cjs`; alle folgenden Regeln
+werden schon jetzt ausgewertet, nur ihr verpflichtender Einsatz in `check` wartet auf #15.
+
+| Regel | Schwelle und Begründung |
+|---|---|
+| Umfang und Lösbarkeit | Mindestens 20 Level, jedes mit validiertem Sieg-Replay über dieselbe Simulation; bloße Dateien oder Edelsteinzählung reichen nicht |
+| Schwierigkeit | Die Zahl 1–5 darf in Packreihenfolge nicht sinken; Gleichstand erlaubt Lernplateaus |
+| Einführung | Jede der sieben Einführungen Felsen, Schieben, Glutkäfer, Kristallfalter, Explosion, Amöbe, Wand muss vorkommen. Pro Höhle höchstens eine bisher unbekannte Mechanik; bekannte unterstützende Mechaniken dürfen vorkommen. Damit werden z. B. erst Felsen und dann Schieben mit Felsen eingeführt, nicht zwei neue Konzepte gleichzeitig |
+| Zweite Hälfte | Ab Index `floor(Levelzahl / 2)` mindestens zwei Mechanikfamilien je Höhle. Felsen, Schieben, Gegner, Explosion, Amöbe und Wand zählen; beide Gegnerarten zusammen nur einmal. Erde und Edelsteine zählen nicht |
+| Felsen | In mindestens `ceil(0,8 × Levelzahl)` Startkarten: Schwerkraft bleibt der Kern des Spiels, statt nach der Einführung zu verschwinden |
+| Amöbe / Wand | Je mindestens drei Startkarten: Einführung plus wiederholte Anwendung statt einmaliger Demonstration |
+| Kameragrößen | Mindestens fünf Karten größer als 20×12, davon mindestens eine mit Breite ≥64 **und** Höhe ≥32: Orientierung und Rückwege sollen einen substanziellen Kampagnenanteil bilden |
+| Dauertrend | Zweite Hälfte im Mittel mindestens 1,5-mal so viele Lösungsticks wie erste Hälfte; 50 % Unterschied statt zufälliger Schwankung, ohne jedes Einzelpaar monoton erzwingen zu müssen |
+| Schlusslevel | Unter den längsten `ceil(Levelzahl × 0,25)` Lösungen, Gleichstände zugelassen; ein kurzer Abschluss darf den Dauertrend nicht unterlaufen |
+| Zeitbudget | Lösung nutzt einschließlich der Grenzen 25–70 % des Limits. Mehr als viermal so lange Budgets erfordern eine Ausnahmebegründung; mindestens 30 % und zusätzlich mindestens 10 Höhlensekunden Reserve bleiben immer Pflicht |
+
+Für Einführungen und Kombinationen wird Karteninhalt mit Replaynachweis verbunden:
+Felsen zählen bei Startvorkommen oder nachgewiesenem Felsfall/Amöben-Felsergebnis;
+Gegnerarten, Amöbe und Wand bei Startvorkommen; Schieben und Explosion nur bei einem
+tatsächlichen entsprechenden Ereignis im gültigen Lösungsreplay. Die Verbreitungsregeln
+für Felsen/Amöbe/Wand beziehen sich dagegen ausdrücklich auf Startkarten.
+Einführungen werden nach einer fehlerhaften gemeinsamen Einführung zur weiteren Diagnose
+als gesehen geführt; der ursprüngliche Verstoß bleibt bestehen.
+
+Das ist eine maschinelle Näherung an Lernreihenfolge, kein Nachweis verständlicher Lehre:
+Dekorative Objekte, unnötiges Warten im Replay, blinde Fallen, Reflexdruck und nur scheinbar
+begründete Zeitbudgets brauchen weiterhin menschliche Prüfung. Replays messen eine Route,
+nicht optimale Lösungen oder Echtzeitgeschicklichkeit. Die Schwellen dürfen nicht durch
+Warteticks oder bedeutungslose Mechanikdekoration „erfüllt“ werden.
+
+### Begründete Zeitausnahmen
+
+Das native Levelformat und die S19-Inhaltsfingerabdrücke bleiben unverändert. Statt neuer
+Packfelder enthält `TIME_EXCEPTIONS` in `tools/campaign-rules.cjs` eine derzeit **leere**
+Ausnahmeliste. Eine kurze, gefahrlose Einführung mit zusätzlicher Lesezeit könnte z. B.
+einen Eintrag dieser Form rechtfertigen (Beispiel, keine Freigabe):
+
+```js
+{ packId: "mein-pack", levelId: "einfuehrung", revision: 1,
+  reason: "Zusätzliche Lesezeit für die erstmalige Steuerungserklärung.", minUsage: 0.1 }
+```
+
+Pack-ID, Level-ID und aktuelle Levelrevision müssen passen; doppelte, veraltete oder
+unbegründete Einträge scheitern. `minUsage` muss endlich und ≥0 sowie <0,25 sein.
+Die Ausnahme senkt nur die Mindestnutzung; sie lockert niemals die 70-%-Obergrenze oder
+die 10-Sekunden-Reserve. Der Bericht nennt jede angewandte Begründung und Schwelle.
+Änderungen an Zeitlimits sind weiterhin spielrelevant und brauchen eine höhere Levelrevision;
+eine Ausnahme gilt dann bewusst nicht automatisch weiter. Textpflege allein verlangt
+weiterhin keine höhere Levelrevision. Neue Ausnahmen sind jeweils im Issue und Review
+inhaltlich zu begründen, nicht als pauschale Reparatur der aktuellen Kampagne einzutragen.
+
+## Vorhandene Lösungen vor der Neugestaltung
 
 | # | Höhle | Schwierigkeit | Quote | Zeit | Lösungsreplay |
 |---:|---|---:|---:|---:|---:|

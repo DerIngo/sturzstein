@@ -255,6 +255,7 @@ Node.js 24 LTS:
 npm test
 npm run check
 npm run replay
+npm run campaign
 npm run bundle
 node tools/sprites.cjs
 ```
@@ -262,6 +263,11 @@ node tools/sprites.cjs
 `npm run bundle` wird nur nach Änderungen an `levels/*.json` benötigt.
 Die JSON-Dateien sind maßgeblich; `js/level-bundle.js` wird generiert und mitgeliefert.
 `npm run check` prüft JavaScript-Syntax sowie Übereinstimmung von Bundle und Quellen.
+`npm run campaign` berichtet Inhalte, Lösungsdauer, Zeitnutzung, Größe und tatsächliche
+Replayereignisse der Einstiegskampagne sowie ihre Regelverstöße. Mit `npm run campaign -- --strict`
+führen Verstöße zu Exitcode 1; ohne Schalter bleibt die noch zu überarbeitende Kampagne prüfbar.
+Regeln, Schwellen, Zeitausnahmen, eigene Packs und die Pflichtaktivierung in #15:
+[Kampagnenqualität](docs/campaign.md#automatische-kampagnenprüfung-s20).
 `tools/sprites.cjs` erzeugt die eigenen 16×16-Pixel-Grafiken in `assets/tiles.png` ausschließlich
 mit der Node-Standardbibliothek. Die fertige PNG liegt bei; keine Grafikwerkzeuge zum Spielen nötig.
 

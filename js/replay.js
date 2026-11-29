@@ -129,14 +129,14 @@
     }
   }
 
-  function play(pack, value, { requireWin = true, onTick = () => {} } = {}) {
+  function play(pack, value, { requireWin = true, onTick = () => {}, onEvent } = {}) {
     const { replay } = Recorder.fromReplay(pack, value);
     const state = Simulation.createState(pack, replay.levelId);
     state.levelRevision = replay.levelRevision;
     for (const input of replay.inputs) {
       for (let tick = 0; tick < input.ticks; tick++) {
         if (state.status !== "playing") throw new Error(`Replay: Überzählige Eingaben nach ${state.status} bei Tick ${state.tick}.`);
-        Simulation.step(state, { direction: input.direction, grab: input.grab });
+        Simulation.step(state, { direction: input.direction, grab: input.grab }, onEvent);
         onTick(state);
       }
     }

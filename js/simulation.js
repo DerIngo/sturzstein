@@ -78,7 +78,7 @@
     return state.tick - state.wallActivatedAt < state.parameters.magicWallTicks ? "active" : "spent";
   }
 
-  function hitMagicWall(state, from, wall) {
+  function hitMagicWall(state, from, wall, onEvent) {
     if (state.wallActivatedAt === null) state.wallActivatedAt = state.tick;
     if (magicWallPhase(state) === "spent") {
       state.board[from].falling = false;
@@ -89,10 +89,11 @@
     const output = wall + state.width;
     if (state.board[output].type === "empty") {
       state.board[output] = { type: result, id: state.nextId++, falling: true };
+      onEvent?.({ type: "magicWallConversion", count: 1 });
     } else state.board[wall].blockedAt = state.tick;
   }
 
-  function updateAmoeba(state) {
+  function updateAmoeba(state, onEvent) {
     const cells = [];
     const front = new Set();
     function addTargets(index) {
@@ -114,6 +115,7 @@
       const sorted = [...front].sort((a, b) => a - b);
       const target = sorted[nextRandom(state) % sorted.length];
       state.board[target] = { type: "amoeba", id: state.nextId++ };
+      onEvent?.({ type: "amoebaGrowth", count: 1 });
       cells.push(target);
       front.delete(target);
       addTargets(target);
@@ -121,10 +123,11 @@
     if (cells.length > amoebaMaxCells || !front.size) {
       const type = cells.length > amoebaMaxCells ? "rock" : "gem";
       for (const index of cells) state.board[index] = { type, id: state.nextId++, falling: false };
+      onEvent?.({ type: type === "rock" ? "amoebaToRocks" : "amoebaToGems", count: cells.length });
     }
   }
 
-  function explode(state, centers) {
+  function explode(state, centers, onEvent) {
     const pending = [];
     const queued = new Set();
     function enqueue(index) {
@@ -132,11 +135,13 @@
       if (!isEnemy(cell) || queued.has(cell.id)) return;
       queued.add(cell.id);
       pending.push({ index, result: cell.type === "beetle" ? "empty" : "gem" });
+      onEvent?.({ type: "enemyDestroyed", count: 1 });
     }
     for (const index of centers) enqueue(index);
     while (pending.length) {
       pending.sort((a, b) => a.index - b.index);
       const { index, result } = pending.shift();
+      onEvent?.({ type: "explosion", count: 1 });
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
         const target = neighbor(state, index, dx, dy);
         if (target < 0 || target === state.exitIndex) continue;
@@ -156,14 +161,14 @@
     }
   }
 
-  function enemyContact(state) {
+  function enemyContact(state, onEvent) {
     if (state.playerIndex === state.exitIndex || state.board[state.playerIndex].type !== "player") return;
     const adjacent = Object.values(directions).map(([dx, dy]) => neighbor(state, state.playerIndex, dx, dy))
       .filter((index) => index >= 0 && isEnemy(state.board[index]));
-    if (adjacent.length) explode(state, adjacent);
+    if (adjacent.length) explode(state, adjacent, onEvent);
   }
 
-  function step(state, input = { direction: null, grab: false }) {
+  function step(state, input = { direction: null, grab: false }, onEvent) {
     if (state.status !== "playing") return state;
     if (!input || !(input.direction === null || Object.hasOwn(directions, input.direction)) || typeof input.grab !== "boolean") {
       throw new Error("Ungültige Tick-Eingabe: direction und grab erwartet.");
@@ -210,13 +215,14 @@
               move(state, state.playerIndex, target);
               state.playerIndex = target;
               state.push = null;
+              onEvent?.({ type: "push", count: 1 });
             }
           }
         }
       }
     }
 
-    enemyContact(state);
+    enemyContact(state, onEvent);
 
     // IDs aus der Momentaufnahme verhindern Mehrfachverarbeitung nach Fall/Abrollen.
     const objects = state.board.flatMap((cell, index) => rounded(cell) ? [{ index, id: cell.id }] : []);
@@ -227,22 +233,24 @@
       if (below < 0) { cell.falling = false; continue; }
       const support = state.board[below];
       if (support.type === "magicWall" && cell.falling) {
-        hitMagicWall(state, index, below);
+        hitMagicWall(state, index, below, onEvent);
         continue;
       }
       if (isEnemy(support) && cell.falling) {
-        explode(state, [below]);
+        explode(state, [below], onEvent);
         continue;
       }
       if (support.type === "empty") {
         cell.falling = true;
         move(state, index, below);
+        onEvent?.({ type: cell.type === "rock" ? "rockFall" : "gemFall", count: 1 });
         continue;
       }
       if (support.type === "player" && below !== state.exitIndex && cell.falling) {
         state.status = "lost";
         state.reason = cell.type === "rock" ? "Ein fallender Fels hat dich getroffen." : "Ein fallender Edelstein hat dich getroffen.";
         move(state, index, below);
+        onEvent?.({ type: cell.type === "rock" ? "rockFall" : "gemFall", count: 1 });
         continue;
       }
       if (rounded(support)) {
@@ -253,6 +261,7 @@
           if (side >= 0 && diagonal >= 0 && state.board[side].type === "empty" && state.board[diagonal].type === "empty") {
             cell.falling = true;
             move(state, index, diagonal);
+            onEvent?.({ type: cell.type === "rock" ? "rockFall" : "gemFall", count: 1 });
             rolled = true;
             break;
           }
@@ -276,9 +285,9 @@
         move(state, index, target);
         break;
       }
-      enemyContact(state);
+      enemyContact(state, onEvent);
     }
-    updateAmoeba(state);
+    updateAmoeba(state, onEvent);
     state.remainingTicks--;
     if (state.status === "lost") return state;
     if (state.remainingTicks <= 0) {

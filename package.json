@@ -9,6 +9,7 @@
     "check": "node tools/check.cjs && node tools/bundle.cjs --check",
     "bundle": "node tools/bundle.cjs",
     "replay": "node tools/replay.cjs",
+    "campaign": "node tools/campaign.cjs",
     "test:browser": "playwright test"
   },
   "devDependencies": {
