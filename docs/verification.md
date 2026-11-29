@@ -1,8 +1,18 @@
 # Prüfstand und Veröffentlichung (S16)
 
+## Versionsstand
+
+Der bisherige Version-1-Zwischenstand heißt seit der Vereinheitlichung in S17 **1.0.0**
+(auch in `package.json` und Lockdatei). Semver trennt inkompatible Änderungen (MAJOR),
+kompatible Erweiterungen (MINOR) sowie kompatible Korrekturen/Refactorings (PATCH).
+1.0.0 bleibt der Bezugsstand während der Review-Nacharbeit; erst nach deren gesamtem Abschluss
+wird die nächste Version entsprechend dem Umfang festgelegt. Diese Benennung ist keine
+Abnahme oder Releasefreigabe. Datenformatversionen und Level-/Packrevisionen bleiben unabhängig
+und werden durch S17 nicht erhöht. Siehe auch [Versionierung](../README.md#versionierung).
+
 ## Automatisierte Prüfungen
 
-Der Version-1-Zwischenstand wird mit Node.js 24 geprüft:
+Der Zwischenstand 1.0.0 wird mit Node.js 24 geprüft:
 
 ```sh
 npm test
@@ -20,7 +30,8 @@ alle 84 Tests. Sie prüfen Tastatur, simulierte Gamepads beider Profile, Fokusve
 Canvas-Skalierung, Import, Fortsetzen, Replays und Audioeinstellungen. Der zusammenhängende
 Zusatzlauf umfasst frischen Start, Rückspulen, Fortsetzen nach Neuladen und Packimport.
 
-Erfasster Laufstand: `npm test` mit 115 bestandenen Tests; `npm run check` sauber; `npm run replay`
+Erfasster Laufstand nach S17 am 29. November 2026: `npm test` mit 118 bestandenen Tests;
+`npm run check` sauber; `npm run replay`
 mit 20 Siegen; Playwright mit 84 bestandenen Tests. Node.js 24.13.1, Playwright 1.65.1,
 Chromium 159.0.8154.6 und Firefox 159.0.
 Umgebung: x86_64, WSL2/Linux, Intel Core i7-11850H, Geräte-Pixeldichte 1. Eine Installation
@@ -28,6 +39,12 @@ von Microsoft Edge ist in dieser Umgebung nicht vorhanden. Die Browsertests verw
 Gamepads simulierte Geräte; ein realer Competition Pro war hier nicht angeschlossen.
 Der frühere Edge-/Competition-Pro-Test deckt die zuvor abgenommenen Eingabe-, Rückspul- und
 Game-Over-Abläufe ab, aber nicht die neu hinzugefügten Audiotöne oder die gesamte 20-Level-Kampagne.
+
+Die drei neuen Packvergleichstests schlugen vor der Korrektur erwartungsgemäß fehl und bestehen
+mit der kanonischen Serialisierung. Sie prüfen umgeordnete Pack-/Levelschlüssel einschließlich
+verschachtelter Parameter sowie weiterhin erkannte Inhalts- und Rasteränderungen.
+Die bestehenden 84 Browserprüfungen wurden unverändert ausgeführt (2,9 Minuten);
+Simulation, Leveldaten, Replaydateien und Speicherformat blieben bei S17 unverändert.
 
 ## Große Höhle und Rückspulgrenze
 
@@ -56,7 +73,7 @@ damit nicht behauptet.
 - Edge-Datei-/HTTP-Läufe mit Tastatur und Competition Pro sowie die abschließende lokale
   Nutzerabnahme der Gesamtversion stehen noch aus.
 - Die feste Simulationstaktung bleibt bei 100 ms. Eine spätere Feinabstimmung der Geschwindigkeit
-  ist ausdrücklich für das Nutzerfeedback nach diesem Version-1-Zwischenstand vorgesehen.
+  ist ausdrücklich für das Nutzerfeedback nach diesem Zwischenstand 1.0.0 vorgesehen.
 
 Der Stand wird über GitHub Pages aus `main` veröffentlicht. Ein GitHub-Release wurde nicht
 angelegt; dafür wäre eine zusätzliche Freigabe erforderlich.

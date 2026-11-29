@@ -50,7 +50,7 @@ Es ist weder eine automatische Verzeichnissuche noch ein allgemeines Plugin-Syst
 Klassische Skripte registrieren ihre APIs unter `globalThis.Sturzstein`. Reine Module exportieren
 zusätzlich dieselbe API per CommonJS für Node-Tests. Kein Bundler, keine transpilierten Quellen.
 
-| Datei/Bereich (S02–S12) | Vertrag |
+| Datei/Bereich | Vertrag |
 |---|---|
 | `js/levels.js` | `parsePack(text, source)`, `validatePack(value, source)` liefern ein normalisiertes Pack oder werfen einen beschreibenden Fehler |
 | `js/simulation.js` | `createState(pack, levelId)` erzeugt einen neuen Zustand; `step(state, {direction, grab})` verändert ihn um genau einen Tick |
@@ -61,9 +61,30 @@ zusätzlich dieselbe API per CommonJS für Node-Tests. Kein Bundler, keine trans
 | `js/input.js` | `InputManager.update(now)` für Menüaktionen; `sample()` liefert Tick-Eingaben, `rewinding()` liest die Halteaktion ohne Eingabepuffer zu verbrauchen |
 | `js/gamepad.js` | Standard-Mapping, Deadzone, Tastenkanten, Polling, Hotplugging und sichtbare API-Fehler |
 | `js/renderer.js` | Zeichnet Zustand und vorherigen Zustand mit Interpolationsfaktor; verändert weder Simulation noch Zufall |
-| `js/main.js` | Verbindet Module mit Browser, HUD, Pause und Bildschirmverwaltung |
+| `js/screens.js` | `show`, `menuButtons`, `renderPacks`, `updateHud`, `updateProfile`: DOM-Darstellung und Fokusziele, ohne Besitz des Partiezustands |
+| `js/session.js` | `create`, `load`, `step`: neue/geladene Partie aus Zustand, Recorder und Verlauf; aufgezeichneter Vorwärtstick samt abgeleiteten Audioereignissen |
+| `js/settings.js` | `SettingsController`: Audioinitialisierung, gespeicherte Lautstärke/Stummschaltung und Hinweise |
+| `js/main.js` | Browserstart und zentraler Anwendungszustand; koordiniert Menüaktionen, Bildschirmwechsel, Render-/Tickschleife und Speicherung |
 | `levels/*.json`, `js/level-bundle.js` | Maßgebliche Textdaten und generiertes, mitgeliefertes Bundle |
 | `tools/`, `tests/` | Bundle-/Asset-Erzeugung und automatisierte Prüfungen |
+
+Seit S17 ist die Browseranbindung in diese vier klassischen Skripte aufgeteilt.
+`index.html` lädt zuerst die Daten-/Kernmodule, Eingabe, Audio und Renderer, danach
+`screens.js`, `session.js`, `settings.js` und zuletzt `main.js`.
+Die drei Hilfsmodule registrieren `Screens`, `Session` und `SettingsController` unter
+`globalThis.Sturzstein`; nur `main.js` startet die Anwendung. Es gibt keine ES-Module,
+zusätzlichen Laufzeitdownloads oder Änderungen an der Simulation.
+Der veränderliche Anwendungszustand bleibt in `main.js`; Bildschirmfunktionen erhalten
+die benötigten Werte und Menücallbacks ausdrücklich als Argumente. `Session.step`
+liefert den Vorherzustand für die Darstellung und führt Simulation, Aufzeichnung, Audio
+und Verlauf in der bisherigen Reihenfolge aus. Die Syntaxprüfung erfasst alle Dateien
+unter `js/` automatisch; ihre Dateiliste muss nicht ergänzt werden.
+
+Pack- und Levelvergleiche in `Packs.replacement` und `Packs.compatible` serialisieren
+JSON-Objektschlüssel rekursiv sortiert. Die Reihenfolge von Arrays (Level, Rasterzeilen)
+bleibt bedeutsam. Verglichen wird damit weiterhin der vollständige Inhalt einschließlich
+Metadaten; eine neue Regel für spielrelevante Revisionen ist nicht Teil dieses Refactorings.
+Die kanonische Darstellung dient nur dem Vergleich, nicht der Speicherung oder dem Replayexport.
 
 `js/audio.js` erzeugt kurze Töne mit Web Audio nach der ersten Nutzerinteraktion.
 Ereignisse werden nach einem Simulationsschritt aus Vorher-/Nachherzustand abgeleitet;
@@ -219,7 +240,7 @@ Browser-API-Tests verwenden simulierte Controller; der echte Hardwaretest bleibt
 
 `Replay.Recorder` bindet eine neue Partie an Pack-/Level-ID, Levelrevision, Regelversion und
 Anfangsseed. `record(input)` normalisiert die Simulationseingabe, komprimiert gleiche aufeinanderfolgende
-Ticks und liefert genau die Richtung/Grabeaktion zurück, die `main.js` an `Simulation.step` übergibt.
+Ticks und liefert genau die Richtung/Grabeaktion zurück, die `Session.step` an `Simulation.step` übergibt.
 Menü-/Pausenaktionen und Renderzeit gelangen nicht in den Verlauf. Ein Neustart ersetzt ihn.
 
 `parseReplay`, `validateReplay` und `stringifyReplay` liefern strikt validierte Daten bzw. JSON.

@@ -2,6 +2,12 @@
   "use strict";
   const Levels = root.Sturzstein?.Levels ?? require("./levels.js");
   const limits = Object.freeze({ packs: 20, bytes: 2 * 1024 * 1024, cells: 131072 });
+  function canonical(value) {
+    return JSON.stringify(value, (key, entry) =>
+      entry && typeof entry === "object" && !Array.isArray(entry)
+        ? Object.fromEntries(Object.keys(entry).sort().map((name) => [name, entry[name]]))
+        : entry);
+  }
   function validateCollection(values, builtins) {
     if (!Array.isArray(values) || values.length > limits.packs) throw new Error("Sammlung: Höchstens 20 Zusatzpacks erlaubt.");
     const ids = new Set(builtins.map((pack) => pack.id));
@@ -19,20 +25,20 @@
   }
   function replacement(previous, next) {
     if (next.revision < previous.revision) throw new Error("Packrevision darf nicht sinken.");
-    if (JSON.stringify(previous) !== JSON.stringify(next) && next.revision === previous.revision) {
+    if (canonical(previous) !== canonical(next) && next.revision === previous.revision) {
       throw new Error("Geändertes Pack benötigt eine höhere Packrevision.");
     }
     for (const old of previous.levels) {
       const level = next.levels.find((entry) => entry.id === old.id);
       if (!level) continue;
       if (level.revision < old.revision) throw new Error(`Level ${old.id}: Revision darf nicht sinken.`);
-      if (level.revision === old.revision && JSON.stringify(level) !== JSON.stringify(old)) {
+      if (level.revision === old.revision && canonical(level) !== canonical(old)) {
         throw new Error(`Level ${old.id}: Geänderter Inhalt benötigt eine höhere Levelrevision.`);
       }
     }
   }
   function compatible(old, next) {
-    return next && JSON.stringify(old) === JSON.stringify(next);
+    return next && canonical(old) === canonical(next);
   }
   const api = Object.freeze({ limits, validateCollection, replacement, compatible });
   (root.Sturzstein ??= {}).Packs = api;

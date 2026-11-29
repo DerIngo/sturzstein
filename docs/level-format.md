@@ -72,6 +72,9 @@ Spielstände, Bestwerte und Replays sind an Pack-ID, Level-ID, Levelrevision und
 Karten-/Parameteränderungen erfordern eine höhere Levelrevision. Nur Umsortieren/Ergänzen ändert die
 Pack-Revision, nicht die unveränderten Levelrevisionen.
 Bei Import derselben Identität mit geändertem Levelinhalt ohne höhere Revision wird das Pack abgewiesen.
+Die Reihenfolge von JSON-Objektschlüsseln ist dabei unerheblich, auch in verschachtelten Parametern.
+Pack- und Levelvergleiche verwenden dafür eine kanonische Serialisierung mit sortierten Schlüsseln;
+die Reihenfolge von Arrays (insbesondere Level und Rasterzeilen) bleibt dagegen bedeutsam.
 Kein Laden einer inkompatiblen Partie durch stilles Zurücksetzen einzelner Felder.
 
 Speicherformat und Replayformat erhalten bei ihrer Implementierung eigene Versionsnummern.

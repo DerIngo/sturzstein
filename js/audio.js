@@ -25,33 +25,48 @@
         return false;
       }
     }
-    setVolume(value) { this.volume = Number.isFinite(Number(value)) ? Math.max(0, Math.min(1, Number(value))) : this.volume; }
-    setMuted(value) { this.muted = Boolean(value); if (this.muted) this.silence(); }
-    toggleMuted() { this.setMuted(!this.muted); return this.muted; }
+    setVolume(value) {
+      this.volume = Number.isFinite(Number(value)) ? Math.max(0, Math.min(1, Number(value))) : this.volume;
+    }
+    setMuted(value) {
+      this.muted = Boolean(value);
+      if (this.muted) this.silence();
+    }
+    toggleMuted() {
+      this.setMuted(!this.muted);
+      return this.muted;
+    }
     play(event) {
       if (!this.unlocked || this.muted || this.volume <= 0 || !this.context || this.context.state !== "running") return;
       try {
-      const tones = {
-        dig: [180, 0.055, "triangle"], gem: [760, 0.13, "sine"], push: [110, 0.09, "square"],
-        fall: [250, 0.075, "triangle"], explosion: [68, 0.24, "sawtooth"], amoeba: [330, 0.11, "sine"],
-        wall: [510, 0.12, "triangle"], blocked: [145, 0.08, "square"], win: [880, 0.3, "sine"], loss: [95, 0.3, "triangle"],
-      };
-      const [frequency, duration, type] = tones[event] ?? [];
-      if (!frequency || this.voices.size >= 4) return;
-      const now = this.context.currentTime;
-      const oscillator = this.context.createOscillator();
-      const gain = this.context.createGain();
-      oscillator.type = type;
-      oscillator.frequency.setValueAtTime(frequency, now);
-      gain.gain.setValueAtTime(Math.max(0.0001, this.volume * 0.08), now);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-      oscillator.connect(gain);
-      gain.connect(this.context.destination);
-      const voice = { oscillator, gain, timer: setTimeout(() => this.stopVoice(voice), duration * 1000 + 40) };
-      this.voices.add(voice);
-      oscillator.onended = () => this.stopVoice(voice);
-      oscillator.start(now);
-      oscillator.stop(now + duration);
+        const tones = {
+          dig: [180, 0.055, "triangle"],
+          gem: [760, 0.13, "sine"],
+          push: [110, 0.09, "square"],
+          fall: [250, 0.075, "triangle"],
+          explosion: [68, 0.24, "sawtooth"],
+          amoeba: [330, 0.11, "sine"],
+          wall: [510, 0.12, "triangle"],
+          blocked: [145, 0.08, "square"],
+          win: [880, 0.3, "sine"],
+          loss: [95, 0.3, "triangle"],
+        };
+        const [frequency, duration, type] = tones[event] ?? [];
+        if (!frequency || this.voices.size >= 4) return;
+        const now = this.context.currentTime;
+        const oscillator = this.context.createOscillator();
+        const gain = this.context.createGain();
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(frequency, now);
+        gain.gain.setValueAtTime(Math.max(0.0001, this.volume * 0.08), now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        oscillator.connect(gain);
+        gain.connect(this.context.destination);
+        const voice = { oscillator, gain, timer: setTimeout(() => this.stopVoice(voice), duration * 1000 + 40) };
+        this.voices.add(voice);
+        oscillator.onended = () => this.stopVoice(voice);
+        oscillator.start(now);
+        oscillator.stop(now + duration);
       } catch (error) {
         this.onStatus(`Ton nicht verfügbar: ${error.message}`);
       }
@@ -59,7 +74,10 @@
     stopVoice(voice) {
       if (!this.voices.delete(voice)) return;
       clearTimeout(voice.timer);
-      try { voice.oscillator.disconnect(); voice.gain.disconnect(); } catch {}
+      try {
+        voice.oscillator.disconnect();
+        voice.gain.disconnect();
+      } catch {}
     }
     silence() {
       for (const voice of this.voices) {
@@ -67,8 +85,16 @@
         this.stopVoice(voice);
       }
     }
-    suspend() { this.silence(); if (this.context?.state === "running") this.context.suspend().catch(() => {}); }
-    close() { this.silence(); this.context?.close?.()?.catch?.(() => {}); this.context = null; this.unlocked = false; }
+    suspend() {
+      this.silence();
+      if (this.context?.state === "running") this.context.suspend().catch(() => {});
+    }
+    close() {
+      this.silence();
+      this.context?.close?.()?.catch?.(() => {});
+      this.context = null;
+      this.unlocked = false;
+    }
   }
   const api = Object.freeze({ AudioController });
   (root.Sturzstein ??= {}).Audio = api;

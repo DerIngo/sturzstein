@@ -8,6 +8,13 @@ const Sim = require("../js/simulation");
 const Replay = require("../js/replay");
 const builtin = require("../levels/einstieg.json");
 const custom = () => Levels.validatePack({ ...structuredClone(builtin), id: "zusatz" });
+function reverseKeys(value) {
+  if (Array.isArray(value)) return value.map(reverseKeys);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.keys(value).reverse().map((key) => [key, reverseKeys(value[key])]));
+  }
+  return value;
+}
 function setup() {
   let text = null;
   const disk = { getItem: () => text, setItem: (key, value) => { text = value; } };
@@ -52,6 +59,33 @@ test("Schutz integrierter Packs, Revisionen und Sammlungsgrenzen", () => {
   assert.throws(() => Packs.validateCollection([pack, pack], [builtin]), /Doppelte/);
   assert.throws(() => Packs.validateCollection(Array(21).fill(pack), [builtin]), /20/);
   assert.throws(() => Packs.replacement(pack, {...pack, title:"neu"}), /Packrevision/);
+});
+test("Gleiche Packrevision erlaubt andere Schlüsselfolgen bis in die Levelparameter", () => {
+  const pack = custom();
+  const reordered = reverseKeys(pack);
+  assert.notEqual(JSON.stringify(pack), JSON.stringify(reordered));
+  assert.doesNotThrow(() => Packs.replacement(pack, reordered));
+  reordered.title += " geändert";
+  assert.throws(() => Packs.replacement(pack, reordered), /Packrevision/);
+});
+test("Höhere Packrevision verlangt bei bloß umgeordneten Levelschlüsseln keine Levelrevision", () => {
+  const pack = custom();
+  const reordered = reverseKeys(pack);
+  reordered.revision++;
+  assert.doesNotThrow(() => Packs.replacement(pack, reordered));
+  reordered.levels[0].parameters.amoebaGrowthTicks++;
+  assert.throws(() => Packs.replacement(pack, reordered), /Levelrevision/);
+});
+test("Levelkompatibilität ignoriert Schlüsselfolgen, aber keine Parameter oder Rasterreihenfolgen", () => {
+  const level = custom().levels[0];
+  const reordered = reverseKeys(level);
+  assert.equal(Packs.compatible(level, reordered), true);
+  reordered.parameters.amoebaGrowthTicks++;
+  assert.equal(Packs.compatible(level, reordered), false);
+  const changedMap = reverseKeys(level);
+  changedMap.map.reverse();
+  assert.equal(Packs.compatible(level, changedMap), false);
+  assert.ok(!Packs.compatible(level, undefined));
 });
 test("Speicherfehler lassen Import temporär nutzbar und schützen vorhandene Daten", () => {
   const env = setup(), store = env.load();

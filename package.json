@@ -1,6 +1,6 @@
 {
   "name": "sturzstein",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Eigenständiges Höhlen-Action-Puzzle für den Browser",
   "engines": { "node": ">=24" },

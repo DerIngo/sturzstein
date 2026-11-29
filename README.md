@@ -3,6 +3,17 @@
 Eigenständiges Höhlen-Action-Puzzle für den Browser, inspiriert von klassischen Boulder-Dash-Spielen.
 Eigene Level, Grafiken und Regeln; keine Originalassets oder kopierten Originallevel.
 
+## Versionierung
+
+Der bisher als „Version 1“ bezeichnete Zwischenstand wird einheitlich als **1.0.0** geführt.
+Die frühere Paketangabe `0.1.0` war nicht nachgezogen. Es gilt Semver (`MAJOR.MINOR.PATCH`):
+inkompatible Änderungen erhöhen MAJOR, kompatible Erweiterungen MINOR, kompatible Korrekturen
+und Refactorings PATCH. Die Versionsnummer ist keine Nutzerabnahme.
+Während der zusammengehörigen Review-Nacharbeit bleibt 1.0.0 der Bezugsstand;
+die nächste Anhebung erfolgt erst nach deren Abschluss entsprechend dem Änderungsumfang.
+Level-/Packrevisionen sowie Regel-, Replay- und Speicherformatversionen werden davon unabhängig
+geführt und durch die Vereinheitlichung nicht verändert.
+
 ## Aktueller Umfang
 
 Der spielbare Stand enthält 20 eigene Höhlen mit Graben, Sammeln, Schieben,
@@ -304,5 +315,8 @@ Der technische Prüfstand, Browserumfang und ausstehende Nutzerprüfungen stehen
 | `js/input.js`, `js/gamepad.js` | Einheitliche Aktionen, Tastatur-/Gamepadzustand und Gerätewechsel |
 | `js/renderer.js`, `assets/` | Pixelgenaue Canvas-Darstellung und eigene PNG-Sprites |
 | `js/audio.js` | Nach Nutzerinteraktion erzeugte, nicht simulierende Web-Audio-Effekte |
-| `js/main.js` | Browseranbindung und Spielablauf |
+| `js/screens.js` | Dialoge, Menüfokusziele, Levelauswahl, HUD und Profilanzeige |
+| `js/session.js` | Neue/geladene Partien, aufgezeichnete Simulationsticks und abgeleitete Audioereignisse |
+| `js/settings.js` | Gespeicherte Einstellungen und Anbindung des Audiocontrollers |
+| `js/main.js` | Start, Anwendungszustand, Menüaktionen und Zusammenschalten der Browsermodule |
 | `tools/`, `tests/` | Erzeugungswerkzeuge, Logik- und Browsertests |
