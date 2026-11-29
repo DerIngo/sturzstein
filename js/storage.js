@@ -4,6 +4,7 @@
   const Replay = root.Sturzstein?.Replay ?? require("./replay.js");
   const Packs = root.Sturzstein?.Packs ?? require("./packs.js");
   const Tempo = root.Sturzstein?.Tempo ?? require("./tempo.js");
+  const Content = root.Sturzstein?.LevelContent ?? require("./level-content.js");
   const KEY = "sturzstein.save";
   const limits = Object.freeze({ bytes: 8 * 1024 * 1024, entries: 10000 });
   const fresh = () => ({ formatVersion: 4, settings: { showHints: true, volume: 0.35, muted: false, tempo: Tempo.DEFAULT }, progress: [], bests: [], session: null, importedPacks: [] });
@@ -88,6 +89,8 @@
     if (!pack) fail("Partie", `Levelpack ${replay.packId} ist nicht verfügbar.`);
     const recorder = Replay.Recorder.fromReplay(pack, replay);
     const initial = Simulation.createState(pack, replay.levelId);
+    // Nach geprüfter Äquivalenz bleibt die tatsächlich gespielte Revision erhalten.
+    initial.levelRevision = replay.levelRevision;
     const state = value.state;
     object(state, "Zustand", Object.keys(initial));
     for (const key of ["stateVersion", "packId", "levelId", "levelRevision", "ruleVersion", "width", "height", "exitIndex", "quota"]) {
@@ -183,9 +186,10 @@
     }
   }
   function bestFor(data, pack, level, usedRewind, tempo = data.settings.tempo) {
-    return data.bests.find((entry) => entry.packId === pack.id && entry.levelId === level.id
-      && entry.levelRevision === level.revision && entry.ruleVersion === level.ruleVersion
-      && entry.seed === level.seed && entry.usedRewind === usedRewind && entry.tempo === tempo) || null;
+    return data.bests.filter((entry) => entry.packId === pack.id && entry.levelId === level.id
+      && Content.compatibleRevision(pack.id, level, entry.levelRevision) && entry.ruleVersion === level.ruleVersion
+      && entry.seed === level.seed && entry.usedRewind === usedRewind && entry.tempo === tempo)
+      .sort((a, b) => b.score - a.score || a.ticks - b.ticks)[0] || null;
   }
   class SaveStore {
     constructor(access, packs, onStatus) {
@@ -251,11 +255,12 @@
         this.data.progress.find((entry) => entry.packId === pack.id && entry.levelId === state.levelId).solved = true;
         syncProgress(this.data, pack, this.builtins.some((p) => p.id === pack.id));
         const level = pack.levels.find((entry) => entry.id === state.levelId);
-        const best = bestFor(this.data, pack, level, recorder.replay.usedRewind, runTempo);
-        if (!best) this.data.bests.push({
-          packId: pack.id, levelId: level.id, levelRevision: level.revision, ruleVersion: level.ruleVersion,
+        const result = {
+          packId: pack.id, levelId: level.id, levelRevision: state.levelRevision, ruleVersion: level.ruleVersion,
           seed: level.seed, usedRewind: recorder.replay.usedRewind, score: state.score, ticks: state.tick, tempo: runTempo,
-        });
+        };
+        const best = this.data.bests.find((entry) => bestIdentity(entry) === bestIdentity(result));
+        if (!best) this.data.bests.push(result);
         else if (state.score > best.score || (state.score === best.score && state.tick < best.ticks)) {
           best.score = state.score;
           best.ticks = state.tick;

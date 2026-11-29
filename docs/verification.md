@@ -67,6 +67,26 @@ Regeln, Level-/Replaydaten und Rückspulkapazität in Ticks wurden nicht geände
 Eine menschliche Sicht-/Hör-/Tempoabnahme, ein neuer echter Controller-Test und Edge-Läufe
 sind damit ausdrücklich nicht behauptet.
 
+### Spielinhaltskompatibilität seit S19
+
+Am 29. November 2026 bestanden `npm test` mit **140 Tests**, `npm run check`
+(Syntax, 23 historische Inhalts-/Revisionsbelege und Bundleabgleich),
+`npm run replay` mit **20 Siegen** und `npm run test:browser` mit **104 Tests**
+(3,5 Minuten). Umgebung und Browserversionen entsprechen dem oben angegebenen Stand.
+`npm run bundle` wurde ausgeführt; das Bundle bleibt unverändert, weil weder
+Leveldefinitionen noch Revisionen zurückgesetzt oder geändert wurden.
+
+Elf neue Node-Fälle prüfen kanonische Spielinhalte, Metadatenersetzung mit Profilerhalt,
+Revisionspflicht für sämtliche spielrelevanten Felder, Historienergänzung und echte
+Speicherformat-1-Profile sowie Replays aller drei Höhlen aus `b287998`.
+Sie prüfen Fortsetzung bis zum Sieg, parallele Revision-1-/Revision-2-Bestwerte,
+klassenrichtige Auswahl und Ablehnung geänderter Karten oder beschädigter Zustände.
+Die vier zusätzlichen Browserfälle laden eine echte historische Gegnerpartie in
+Chromium/Firefox über `file://`/HTTP, setzen sie fort, exportieren ein weiter
+prüfbares Revision-1-Replay und laden erneut. Die Fingerabdrücke stimmen mit Node überein.
+Eine menschliche Sicht-/Spielprüfung, Edge- oder echte Controllerprüfungen wurden
+für S19 nicht ausgeführt; die gemeinsame Nutzerabnahme bleibt offen.
+
 ## Große Höhle und Rückspulgrenze
 
 Eine synthetische 128×128-Höhle mit 16.384 belegten Rasterfeldern und vielen beweglichen

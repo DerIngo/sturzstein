@@ -58,7 +58,19 @@ Alle Sekundenangaben dieses Dokuments und des Prüfwerkzeugs sind Höhlensekunde
 Pack-ID, Level-ID, Levelrevision, Regelversion und Anfangsseed müssen zum geprüften Level passen.
 Ein Replay überschreibt den Levelseed nicht. Die Packrevision wird absichtlich nicht gebunden:
 Ergänzungen oder Umsortierungen eines Packs dürfen Replays unveränderter Level nicht entwerten.
-Eine inhaltliche Leveländerung muss daher dessen Revision erhöhen.
+Eine spielrelevante Leveländerung (Karte, Maße, Zeit, Quote, Seed, normalisierte
+Parameter, Regelversion) muss daher dessen Revision erhöhen und bleibt inkompatibel.
+Name, Beschreibung, Schwierigkeit und Packmetadaten entwerten dagegen keine Lösung.
+Seit S19 dürfen abweichende ältere Revisionen nur mit vollständigem Gleichheitsbeleg aus
+der [Revisionshistorie](level-format.md#identität-und-kompatibilität) geladen werden:
+Historischer und aktueller Eintrag sowie das geladene Level müssen exakt denselben
+kanonischen Spielinhalt besitzen. Hashgleichheit allein genügt nicht.
+Damit funktionieren echte Revision-1-Replays aus `b287998` für die ersten drei
+Kampagnenhöhlen wieder neben Revision 2. Unbekannte Revisionen oder veränderte Karten
+bleiben inkompatibel. Zusatzpacks dürfen keine Revisionsäquivalenz selbst behaupten.
+Der Recorder und der nachgespielte Zustand behalten die tatsächlich gespielte Revision,
+auch beim Fortsetzen einer alten Partie und anschließendem Replayexport.
+Format 2 bleibt unverändert; eine Migration oder Umschreibung der Replaydatei ist nicht nötig.
 Replays sind kein kryptografischer Manipulationsschutz.
 `usedRewind` ist Laufmetadatum, kein Teil des rückspulbaren Simulationszustands.
 Version 1 besitzt dieses Feld nicht und stammt aus der Version ohne Rückspulfunktion.

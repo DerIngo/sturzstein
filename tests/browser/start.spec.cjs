@@ -9,9 +9,43 @@ const Tempo = require("../../js/tempo.js");
 const { KEY: storageKey } = require("../../js/storage.js");
 const pack = require("../../levels/einstieg.json");
 const solution = require("../../replays/sturzstein-einstieg/erste-schritte.json");
+const legacy = require("../fixtures/b287998.json");
 const root = path.resolve(__dirname, "../..");
 let server;
 let origin;
+
+for (const protocol of ["file", "http"]) {
+  test(`Revision-1-Partie aus b287998 über ${protocol}: Fortsetzen und Replay bleiben kompatibel`, async ({ page }) => {
+    const { profile } = legacy.cases[1];
+    await page.clock.install({ time: new Date("2030-01-03T00:00:00Z") });
+    await page.clock.pauseAt(new Date("2030-01-03T00:00:01Z"));
+    await page.addInitScript(({ profile, key }) => {
+      if (localStorage.getItem(key) === null) localStorage.setItem(key, JSON.stringify(profile));
+    }, { profile, key: storageKey });
+    await page.goto(protocol === "file" ? pathToFileURL(path.join(root, "index.html")).href : origin);
+    await expect(page.locator("#dialog-title")).toHaveText("Partie fortsetzen?");
+    await expect(page.locator("#best-status")).toContainText(`${profile.bests[0].score}`);
+    expect(await page.evaluate(() => {
+      const { LevelContent, packs, levelHistory } = window.Sturzstein;
+      const level = packs[0].levels[1];
+      return LevelContent.fingerprint(LevelContent.content(level)) === levelHistory.find((entry) =>
+        entry.packId === packs[0].id && entry.levelId === level.id && entry.revision === 1).fingerprint;
+    })).toBe(true);
+    await observeSimulation(page);
+    await page.locator("#primary").click();
+    await advanceTicks(page, 1, profile.session.state.tick);
+    await page.keyboard.press("KeyP");
+    const expected = structuredClone(profile.session.state);
+    Sim.step(expected, { direction: null, grab: false });
+    expect(await page.evaluate(() => window.testState)).toEqual(expected);
+    const replay = await downloadReplay(page);
+    expect(replay.levelRevision).toBe(1);
+    expect(Replay.play(pack, replay, { requireWin: false }).state).toEqual(expected);
+    await page.reload();
+    await expect(page.locator("#dialog-title")).toHaveText("Partie fortsetzen?");
+    expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).session.state, storageKey)).toEqual(expected);
+  });
+}
 
 async function downloadReplay(page, activate = () => page.locator("#replay-export").click()) {
   const pending = page.waitForEvent("download");

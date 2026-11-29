@@ -3,6 +3,7 @@
   const Tempo = root.Sturzstein?.Tempo ?? require("./tempo.js");
 
   const Simulation = root.Sturzstein?.Simulation ?? require("./simulation.js");
+  const Content = root.Sturzstein?.LevelContent ?? require("./level-content.js");
   const limits = Object.freeze({ bytes: 4 * 1024 * 1024, ticks: 36000 });
   const directions = [null, "up", "right", "down", "left"];
 
@@ -83,7 +84,9 @@
       const replay = validateReplay(value);
       if (pack.id !== replay.packId) throw new Error(`Replay: Pack-ID ${replay.packId} passt nicht zu ${pack.id}.`);
       const recorder = new Recorder(pack, replay.levelId);
+      const level = pack.levels.find((entry) => entry.id === replay.levelId);
       for (const key of ["levelRevision", "ruleVersion", "seed"]) {
+        if (key === "levelRevision" && Content.compatibleRevision(pack.id, level, replay.levelRevision)) continue;
         if (replay[key] !== recorder.replay[key]) {
           throw new Error(`Replay: ${key} ist inkompatibel (erwartet ${recorder.replay[key]}, erhalten ${replay[key]}).`);
         }
@@ -129,6 +132,7 @@
   function play(pack, value, { requireWin = true, onTick = () => {} } = {}) {
     const { replay } = Recorder.fromReplay(pack, value);
     const state = Simulation.createState(pack, replay.levelId);
+    state.levelRevision = replay.levelRevision;
     for (const input of replay.inputs) {
       for (let tick = 0; tick < input.ticks; tick++) {
         if (state.status !== "playing") throw new Error(`Replay: Überzählige Eingaben nach ${state.status} bei Tick ${state.tick}.`);

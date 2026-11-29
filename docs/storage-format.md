@@ -38,8 +38,14 @@ Bestwerte sind zusätzlich an Levelrevision, Regelversion, Anfangsseed, Rückspu
 Ein Lauf ersetzt den passenden Bestwert nur bei höherer Punktzahl oder bei gleicher Punktzahl
 und weniger Ticks. Ohne und mit Rückspulen sind je Tempostufe zwei unabhängige Bestwerte.
 Die Anzeige folgt der eingestellten Stufe; andere Klassen bleiben erhalten.
-Alte Revisionen und momentan nicht vorhandene Level bleiben im Profil erhalten, werden aber
+Inkompatible Revisionen und momentan nicht vorhandene Level bleiben im Profil erhalten, werden aber
 nicht als aktuelle kompatible Bestwerte angezeigt. Die Packrevision allein entwertet nichts.
+Seit S19 erkennt die geprüfte [Revisionshistorie](level-format.md#identität-und-kompatibilität)
+exakt gleiche Spielinhalte älterer Revisionen an. Das gilt für Revision 1 und 2 der ersten
+drei Kampagnenhöhlen. Beide Bestwerteinträge bleiben unverändert vorhanden; die Anzeige
+wählt innerhalb gleicher Seed-/Regel-/Rückspul-/Tempoklasse die höchste Punktzahl,
+bei Gleichstand die wenigsten Ticks. Neue Ergebnisse aktualisieren nur ihre tatsächlich
+gespielte Revisionsidentität. Fortschritt bleibt ohnehin über stabile IDs erhalten.
 
 Ein Sieg markiert das Level als gelöst, aktualisiert den passenden Bestwert, schaltet weitere Level
 frei und entfernt die laufende Partie aus `session`. Eine Niederlage markiert kein Level als gelöst.
@@ -53,7 +59,10 @@ Eine Fortsetzung baut den Recorder aus der gesamten bisherigen Eingabefolge wied
 damit weitere Eingaben und spätere Rückspul-Verzweigungen ein gültiges Replay ergeben.
 
 Geladen wird nach Pack-/Level-ID, nicht nach der aktuell ersten Höhle.
-Levelrevision, Regelversion, Seed und Simulationszustandsversion müssen passen.
+Levelrevision (gegebenenfalls historisch belegte Äquivalenz), Regelversion, Seed und
+Simulationszustandsversion müssen passen. Bei Äquivalenz behalten Zustand und Recorder
+die tatsächlich gespielte Revision; Zustand und Replay müssen weiterhin exakt dieselbe
+Revision nennen. Die gespeicherten Zustandsdaten werden nicht repariert oder umetikettiert.
 Die Prüfung umfasst Pflichtfelder, Typen, Rastermaße, Objekt-IDs, Zelltypen, Stahlrand,
 Figur/Ausgang, Schubzustand, Mechanikparameter, Zufallszustand, Zähler und Punkte.
 Restticks müssen zur Levelzeit und Tickzahl passen; die Replaylänge muss genau der Tickzahl entsprechen.
@@ -174,7 +183,10 @@ Das lässt innerhalb der bestehenden Profilgrenze Raum für Partie, Replay und B
 Die tatsächliche Browserquote kann geringer sein.
 
 Ersetzen verlangt eine Bestätigung, sinkende Revisionen werden abgewiesen.
-Inhaltsänderungen bei gleicher Levelrevision sind ungültig. Unveränderte Level behalten Fortschritt,
-Bestwerte und Partie, geänderte oder entfernte Level verlieren ihre zugehörigen Profildaten.
+Spielrelevante Inhaltsänderungen bei gleicher Levelrevision sind ungültig. Reine
+Metadatenpflege darf bei höherer Packrevision dieselbe Levelrevision behalten.
+Spielinhaltlich unveränderte Level derselben Revision behalten Fortschritt, Bestwerte und Partie;
+geänderte Revisionen oder entfernte Level verlieren ihre zugehörigen Profildaten.
+Importierte Packs können keine Gleichwertigkeit anderer Revisionen selbst deklarieren.
 Entfernen eines Packs entfernt nach Bestätigung alle zugehörigen Profildaten.
 Bei Schreibfehlern bleibt die neue Sammlung temporär nutzbar, die vorherigen Browserdaten bleiben erhalten.

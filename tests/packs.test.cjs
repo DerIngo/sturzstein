@@ -87,6 +87,32 @@ test("Levelkompatibilität ignoriert Schlüsselfolgen, aber keine Parameter oder
   assert.equal(Packs.compatible(level, changedMap), false);
   assert.ok(!Packs.compatible(level, undefined));
 });
+test("Metadatenersetzung mit gleicher Levelrevision erhält Partie, Fortschritt und Bestwerte", () => {
+  const env = setup(), store = env.load(), pack = custom();
+  store.importPack(pack);
+  const level = pack.levels[0];
+  const solution = require("../replays/sturzstein-einstieg/erste-schritte.json");
+  const recorder = new Replay.Recorder(pack, level.id);
+  const state = Sim.createState(pack, level.id);
+  for (const input of solution.inputs) for (let tick = 0; tick < input.ticks; tick++) {
+    Sim.step(state, recorder.record(input));
+  }
+  store.capture(pack, state, recorder);
+  store.capture(pack, Sim.createState(pack, level.id), new Replay.Recorder(pack, level.id));
+  const before = structuredClone(store.data);
+  const next = reverseKeys(pack);
+  next.revision++;
+  next.title = "Neuer Packtitel";
+  Object.assign(next.levels[0], { name: "Neuer Höhlenname", description: "Neuer Text", difficulty: 4 });
+  assert.equal(Packs.compatible(level, next.levels[0]), true);
+  store.importPack(next);
+  const loaded = env.load();
+  assert.equal(loaded.blocked, false);
+  assert.deepEqual(loaded.data.progress, before.progress);
+  assert.deepEqual(loaded.data.bests, before.bests);
+  assert.deepEqual(loaded.data.session, before.session);
+  assert.deepEqual(loaded.restored.state, before.session.state);
+});
 test("Speicherfehler lassen Import temporär nutzbar und schützen vorhandene Daten", () => {
   const env = setup(), store = env.load();
   store.persist();

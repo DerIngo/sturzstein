@@ -312,7 +312,16 @@ Visuelle Replay-Wiedergabe im Spiel ist nicht Teil dieses Schritts.
 `levels/einstieg.json` dient als eigene Formatvorlage.
 Das native Format und die bewusst nicht implementierten Fremdformat-Importer sind in
 [docs/level-format.md](docs/level-format.md) beschrieben.
-Neue native JSON-Packs unter `levels/` ablegen, dann `npm run bundle` und die Prüfungen ausführen.
+Neue native JSON-Packs unter `levels/` ablegen, mit
+`node tools/level-history.cjs --update` in die versionierte Inhalts-/Revisionshistorie
+aufnehmen, dann `npm run bundle` und die Prüfungen ausführen.
+Karte, Maße, Zeitlimit, Quote, Seed, normalisierte Parameter und Regelversion erfordern
+bei Änderungen eine höhere Levelrevision; reine Text-/Schwierigkeitskorrekturen nicht.
+Jede Packänderung verlangt weiterhin eine höhere Packrevision. `npm run check` erkennt
+Spielinhaltänderungen ohne Revisionserhöhung; das Historienwerkzeug überschreibt keine
+bestehenden Einträge. Revisionen niemals senken oder historische Inhaltsbelege löschen.
+Die ersten drei Kampagnenhöhlen erkennen ihre nachweislich gleichen Revisionen 1 und 2
+parallel an; Details und Arbeitsfolge stehen im [Levelformat](docs/level-format.md#identität-und-kompatibilität).
 Im Spiel öffnet **Levelauswahl …** die Sammlung. **Levelpack importieren …** liest eine lokale
 JSON-Datei. Als kleine Vorlage dient [examples/meine-hoehlen.json](examples/meine-hoehlen.json).
 Speichere sie als Datei und importiere sie. Der Probegang ist mit zwei Schritten rechts lösbar.
@@ -334,6 +343,7 @@ Der technische Prüfstand, Browserumfang und ausstehende Nutzerprüfungen stehen
 | `index.html`, `css/` | Startseite, HUD, Dialoge und Layout |
 | `js/levels.js`, `levels/` | Gemeinsamer Validator und maßgebliche JSON-Level |
 | `js/level-bundle.js` | Generierte integrierte Leveldaten |
+| `js/level-content.js`, `js/level-history.js` | Kanonischer Spielinhalt, Fingerabdruck und geprüfte Revisionsäquivalenzen |
 | `js/simulation.js` | DOM-unabhängige deterministische Regeln |
 | `js/replay.js`, `replays/` | Tick-Aufzeichnung, Replayformat/-prüfung und mitgelieferte Lösungen |
 | `js/rewind.js` | Begrenzter Zustandsverlauf und tickgenaue Wiederherstellung |

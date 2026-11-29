@@ -70,12 +70,38 @@ Das Echtzeit-Spieltempo ändert weder diese Tickzahlen noch das Packformat.
 Formatversion bezeichnet die Datenstruktur, Regelversion die Simulationssemantik.
 Pack-Revision bezeichnet eine Änderung der Sammlung; Fortschritt hängt nicht von der Listenposition ab.
 Spielstände, Bestwerte und Replays sind an Pack-ID, Level-ID, Levelrevision und Regelversion gebunden.
-Karten-/Parameteränderungen erfordern eine höhere Levelrevision. Nur Umsortieren/Ergänzen ändert die
-Pack-Revision, nicht die unveränderten Levelrevisionen.
-Bei Import derselben Identität mit geändertem Levelinhalt ohne höhere Revision wird das Pack abgewiesen.
-Die Reihenfolge von JSON-Objektschlüsseln ist dabei unerheblich, auch in verschachtelten Parametern.
-Pack- und Levelvergleiche verwenden dafür eine kanonische Serialisierung mit sortierten Schlüsseln;
-die Reihenfolge von Arrays (insbesondere Level und Rasterzeilen) bleibt dagegen bedeutsam.
+**Spielrelevant** sind Karte, Maße, Zeitlimit, Quote, Seed, normalisierte Parameter und Regelversion.
+Jede Änderung daran erfordert eine höhere Levelrevision und bleibt inkompatibel mit alten Daten.
+Name, Beschreibung, Schwierigkeit und Packmetadaten ändern die Spielregeln dagegen nicht:
+Für reine Metadatenpflege bleibt die Levelrevision gleich. Jede Packänderung einschließlich
+Metadaten, Umsortieren oder Ergänzen verlangt weiterhin eine höhere Packrevision.
+Beim bestätigten Ersetzen eines Zusatzpacks erhalten unveränderte Spielinhalte mit gleicher
+Levelrevision ihre Partien und Profildaten. Spielinhaltänderungen ohne höhere Revision
+und sinkende Pack-/Levelrevisionen werden abgewiesen.
+
+`js/level-content.js` verwendet kanonisches JSON mit rekursiv sortierten Objektschlüsseln;
+Arrayreihenfolge (insbesondere Rasterzeilen) bleibt bedeutsam. Fehlende und ausdrücklich
+angegebene Standardparameter sind gleichwertig. Der synchrone FNV-1a-64-Fingerabdruck über
+UTF-8 ist in [Entscheidung 0004](decisions/0004-spielinhalt-und-revisionshistorie.md) definiert.
+Die versionierte Datei `js/level-history.js` enthält je Pack-ID, Level-ID und Revision
+Fingerabdruck **und vollständiges kanonisches Inhaltsabbild**.
+`npm run check` prüft alle mitgelieferten Level dagegen und erkennt Änderungen ohne Revisionserhöhung.
+
+Bewusstes Aktualisieren beim Mitliefern:
+
+1. Bei Spielinhaltänderungen Levelrevision erhöhen, nie senken; Packrevision bei jeder Packänderung erhöhen.
+2. `node tools/level-history.cjs --update` ergänzt neue Level/Revisionen. Bestehende
+   Einträge werden nicht überschrieben; ein Fehler verlangt die korrekte Revision, kein Löschen alter Einträge.
+3. `npm run bundle` erzeugt das Datenbundle; danach Tests, Check und Lösungsreplays prüfen.
+4. Quelldaten, ergänzte Historie, Bundle und passende Replays gemeinsam einchecken.
+
+Nur exakt belegte, spielinhaltlich gleiche ältere Revisionen werden zusätzlich anerkannt:
+Die Historie muss beide Revisionen enthalten, beide Inhaltsabbilder und das aktuelle Level
+müssen vollständig gleich sein. Verglichen wird nicht allein der kollisionsfähige Hash.
+Für die ersten drei Kampagnenhöhlen ist so Revision 1 aus Git-Stand `b287998` gleichwertig
+mit der allein wegen Texten erhöhten Revision 2. Beide Revisionen bleiben nutzbar.
+Keine Revisionssenkung, keine Umbenennung alter gespeicherter Identitäten und kein
+selbst behauptbares Kompatibilitätsfeld in importierten Packs.
 Kein Laden einer inkompatiblen Partie durch stilles Zurücksetzen einzelner Felder.
 
 Speicherformat und Replayformat erhalten bei ihrer Implementierung eigene Versionsnummern.

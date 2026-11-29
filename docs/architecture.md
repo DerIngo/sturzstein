@@ -53,6 +53,7 @@ zusätzlich dieselbe API per CommonJS für Node-Tests. Kein Bundler, keine trans
 | Datei/Bereich | Vertrag |
 |---|---|
 | `js/levels.js` | `parsePack(text, source)`, `validatePack(value, source)` liefern ein normalisiertes Pack oder werfen einen beschreibenden Fehler |
+| `js/level-content.js`, `js/level-history.js` | Kanonischer Spielinhalt, synchroner FNV-1a-64-Fingerabdruck und exakte historisch belegte Revisionsäquivalenz |
 | `js/simulation.js` | `createState(pack, levelId)` erzeugt einen neuen Zustand; `step(state, {direction, grab})` verändert ihn um genau einen Tick |
 | `js/replay.js` | Versionierte Replayvalidierung, `Recorder.record(input)`, `truncate(tick)`, `Recorder.fromReplay(pack, replay)` und `play(pack, replay)` |
 | `js/rewind.js` | `RewindHistory.push(state, input)` speichert Tickgrenzen; `back()` stellt den vorherigen Gesamtzustand wieder her |
@@ -70,7 +71,8 @@ zusätzlich dieselbe API per CommonJS für Node-Tests. Kein Bundler, keine trans
 | `tools/`, `tests/` | Bundle-/Asset-Erzeugung und automatisierte Prüfungen |
 
 Seit S17 ist die Browseranbindung in diese vier klassischen Skripte aufgeteilt.
-`index.html` lädt zuerst `tempo.js`, dann die Daten-/Kernmodule, Eingabe, Audio und Renderer, danach
+`index.html` lädt zuerst `tempo.js`, dann `levels.js`, `level-history.js`, `level-content.js`
+und die übrigen Daten-/Kernmodule, Eingabe, Audio und Renderer, danach
 `screens.js`, `session.js`, `settings.js` und zuletzt `main.js`.
 Die drei Hilfsmodule registrieren `Screens`, `Session` und `SettingsController` unter
 `globalThis.Sturzstein`; nur `main.js` startet die Anwendung. Es gibt keine ES-Module,
@@ -81,11 +83,18 @@ liefert den Vorherzustand für die Darstellung und führt Simulation, Aufzeichnu
 und Verlauf in der bisherigen Reihenfolge aus. Die Syntaxprüfung erfasst alle Dateien
 unter `js/` automatisch; ihre Dateiliste muss nicht ergänzt werden.
 
-Pack- und Levelvergleiche in `Packs.replacement` und `Packs.compatible` serialisieren
-JSON-Objektschlüssel rekursiv sortiert. Die Reihenfolge von Arrays (Level, Rasterzeilen)
-bleibt bedeutsam. Verglichen wird damit weiterhin der vollständige Inhalt einschließlich
-Metadaten; eine neue Regel für spielrelevante Revisionen ist nicht Teil dieses Refactorings.
-Die kanonische Darstellung dient nur dem Vergleich, nicht der Speicherung oder dem Replayexport.
+Seit S19 nutzen Pack- und Levelvergleiche die kanonische Serialisierung aus `LevelContent`
+mit rekursiv sortierten Objektschlüsseln und unveränderter Arrayreihenfolge.
+Packrevisionen vergleichen weiterhin den vollständigen Inhalt, Levelrevisionen nur
+Spielinhalt (Karte, Maße, Zeit, Quote, Seed, normalisierte Parameter und Regeln).
+Metadatenpflege erhält bei gleicher Levelrevision Partien und Profildaten importierter Packs.
+`tools/level-history.cjs --update` ergänzt die versionierte Historie; `npm run check`
+erkennt unversionierte Spielinhaltänderungen und sinkende Revisionen mitgelieferter Level.
+Die Historie hält Fingerabdruck und vollständiges kanonisches Inhaltsabbild je Identität.
+Revisionsäquivalenz verlangt den exakten Gleichheitsbeleg beider Einträge und des aktuellen Levels,
+nicht nur Hashgleichheit. So werden Revision 1 und 2 der ersten drei Höhlen parallel anerkannt.
+Zustand und Recorder behalten die tatsächlich gespielte Revision, alle übrigen Speicherprüfungen bleiben.
+Siehe [Entscheidung 0004](decisions/0004-spielinhalt-und-revisionshistorie.md).
 
 `js/audio.js` erzeugt kurze Töne mit Web Audio nach der ersten Nutzerinteraktion.
 Ereignisse werden nach einem Simulationsschritt aus Vorher-/Nachherzustand abgeleitet;

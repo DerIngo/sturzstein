@@ -127,7 +127,7 @@
     return validatePack(parsed, source);
   }
 
-  const api = Object.freeze({ parsePack, validatePack, limits, symbols });
+  const api = Object.freeze({ parsePack, validatePack, limits, symbols, defaults });
   (root.Sturzstein ??= {}).Levels = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(globalThis);
