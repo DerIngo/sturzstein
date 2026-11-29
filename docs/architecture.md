@@ -99,12 +99,86 @@ Einführungen untereinander anerkannt, nicht jedoch deren nachgestaltete Revisio
 Zustand und Recorder behalten die tatsächlich gespielte Revision, alle übrigen Speicherprüfungen bleiben.
 Siehe [Entscheidung 0004](decisions/0004-spielinhalt-und-revisionshistorie.md).
 
-`js/audio.js` erzeugt kurze Töne mit Web Audio nach der ersten Nutzerinteraktion.
-Ereignisse werden nach einem Simulationsschritt aus Vorher-/Nachherzustand abgeleitet;
-der Audiozweig kann Simulation und Replay nicht verändern. Pause, Rückspulen, Fokusverlust,
-Neustart und Menüwechsel verwerfen aktive Stimmen. Es gibt keine Audioassets oder Downloads.
 Die dauerhafte Packverwaltung ist seit S11 integriert. Spielerische Pause gehört zur Anwendung,
 nicht als Echtzeitquelle in die Simulation. Render-/Soundereignisse sind aus Zustandsänderungen ableitbar.
+
+## Audio (S14)
+
+`js/audio.js` erzeugt ausschließlich eigene prozedurale Web-Audio-Klänge nach der ersten
+Nutzerinteraktion. Es gibt weder Samples fremder Herkunft noch Musikübernahmen, Audioassets
+oder Downloads. Jeder Ton hat eine Hüllkurve: 8 % Attack (linear), bis 35 % Decay auf 40 %
+des Spitzenpegels und bis 100 % Release (exponentiell bis 0,0001). Tonfolgen verwenden einen
+Oszillator mit neu angesetzter Hüllkurve je Note; sie benötigen keine später ausgelösten
+JavaScript-Timer. Notenlängen sind Tickanteile und folgen `Tempo.tickMs`; Tonhöhen bleiben gleich.
+Sieg und Niederlage dauern vier Ticks, die Ausgangsmeldung 1,95 Ticks.
+
+Beim Freigeben entsteht je Audiokontext einmal ein Mono-Rauschpuffer von einer halben Sekunde
+(bei 48 kHz: 24.000 Float32-Werte, rund 94 KiB). Ein eigener fester Xorshift-Seed erzeugt ihn
+deterministisch, ohne `Math.random` oder den Simulationszufall zu nutzen. Explosion und
+Felsaufschlag mischen gefiltertes Rauschen und einen tiefen Ton mit getrennten Hüllkurven.
+Die Gewichte beider Anteile summieren sich zum Ereignispegel; der Rauschanteil beträgt 85 %
+bei Explosionen und 60 % beim Aufschlag. Tiefpassfilter dämpfen scharfe Oberwellen von
+Schieben, Graben, Aufschlag und Explosion; die Umwandlungswand erhält einen Bandpass.
+
+### Relative Pegel und Prioritäten
+
+Die Tabelle beschreibt Spitzenamplituden vor dem gemeinsamen Ausgang: `volume × 0,18`.
+Die gespeicherte Standardlautstärke ist 0,35. Die Werte sind bewusst gewählte technische
+Mischverhältnisse, keine behauptete psychoakustische Lautheitsmessung oder Hörabnahme.
+
+| Ereignis | Relativer Pegel | Priorität | Klang und Begründung |
+|---|---:|---:|---|
+| Graben | 0,30 | 0 | Kurzer, dumpfer Dreieck-Abstieg; häufige Aktion bleibt im Hintergrund |
+| Sammeln | 0,60 | 1 | Heller Sinus-Zweiklang; Fortschritt deutlich über Graben |
+| Schieben | 0,45 | 1 | Tiefer, tiefpassgefilterter Rechteck-Anstieg; schwer und von Sammeln getrennt |
+| Fall-/Abrollbewegung | 0,20 | 0 | Leiser Dreieck-Abstieg; viele bewegte Objekte sollen nicht dominieren |
+| Felsaufschlag | 0,70 | 2 | Tiefer Rauschimpuls; Landung wichtiger als die laufende Bewegung |
+| Explosion | 1,00 | 3 | Tieffrequenter Sägezahn-Abstieg mit Rauschen; unmittelbare Gefahr hat Vorrang |
+| Amöbe | 0,30 | 0 | Weicher Sinus-Dreiklang auf/ab; wiederholtes Wachstum bleibt dezent |
+| Umwandlungswand | 0,50 | 1 | Bandpass-Dreieck mit Grundton, Quinte und Oktave; technische Umwandlung von Amöbe getrennt |
+| Blockierte Wandausgabe | 0,25 | 0 | Dumpfer Rechteck-Zweiklang abwärts; häufige Blockade überdeckt keine Gefahr |
+| Ausgang geöffnet | 0,75 | 2 | Steigender Sinus-Dreiklang; einmalige Quotenrückmeldung |
+| Zeitwarnung | 0,50 | 2 | Kurzer hoher Sinusimpuls; erkennbar, aber unter Explosion und Ergebnis |
+| Sieg | 0,90 | 4 | Steigender Sinus-Vierklang; positives Ergebnis vor laufenden Effekten |
+| Niederlage | 0,85 | 4 | Fallender Dreieck-Vierklang; deutlich, ohne die Explosion zu überhöhen |
+
+Es laufen höchstens vier **Ereignisstimmen**, jede mit höchstens zwei Quellen (Ton/Rauschen).
+Eine neue höher priorisierte Stimme stoppt die älteste Stimme der niedrigsten Priorität.
+Gleich- oder niedriger priorisierte Ereignisse bei voller Belegung entfallen sofort; es gibt
+keine Warteschlange. Je Ereignisart wird höchstens eine Stimme pro Simulationstick angefordert,
+unabhängig von Zellzahl oder Explosionskette. Quellende und ein über `Tempo.audioTailMs`
+abgeleiteter Reservetimer räumen alle Knoten auf. Der Lautstärkeregler wirkt auch auf laufende
+Stimmen; Null und Stummschaltung stoppen sie sofort.
+
+### Ereignisse, Zeitwarnung und Unterbrechungen
+
+`Session.step` sammelt die seit S20 vorhandenen rein additiven Simulationsereignisse:
+Schieben wird nicht mehr aus einer horizontalen Objektbewegung erraten; Amöbenumwandlung
+und jede erfolgreiche Wandausgabe werden auch bei unveränderter Zellzahl beziehungsweise
+bereits aktivierter Wand gemeldet. Die reine Funktion `Audio.eventsForStep` ergänzt anhand
+des Vorher-/Nachherzustands Graben, Sammeln, tatsächliche Felslandung, blockierte Wandausgabe,
+Quotenübergang und Ergebnis. Die Simulation selbst bleibt unverändert. Ausgangsöffnung
+erklingt nur beim Übergang von unterhalb der Quote zu erfüllter Quote, nicht beim Start mit Quote null.
+
+Die Zeitwarnung wird bei verbleibenden 10, 9, …, 1 Höhlensekunden angefordert. Nur ein
+unmittelbarer Vorwärtstick mit genau einem abgezogenen Timer-Tick und neuem angezeigtem
+Sekundenwert zählt. Es gibt keinen Echtzeit-Wecker und keinen nachzuholenden Warnzähler:
+Pause und Rückspulrekonstruktion rufen den Audiopfad gar nicht auf. Nach Rückspulen erklingt
+erst die nächste regulär vorwärts überschrittene Sekundengrenze wieder, niemals eine Serie
+für die übersprungene Zeit. Beim Ablauf kommt nur die Niederlagenfolge, keine Null-Warnung.
+
+Pause, Rückspulen, Fokusverlust, Neustart und Menüwechsel verwerfen aktive Quellen samt
+bereits geplanter Noten. Fokusverlust suspendiert zusätzlich den Audiokontext. Es werden
+keine Audioereignisse gespeichert oder in Replays aufgenommen. Die Ereignisauswertung liest
+den Zustand nur; der komplette Simulations-, Recorder- und Rückspulpfad bleibt unabhängig.
+Fehlendes oder blockiertes Web Audio wird deutsch gemeldet; das Spiel läuft weiter.
+
+`tests/audio.test.cjs` prüft mit einem gemockten Audiokontext Freigabe, Hüllkurven,
+Rauschpuffer, Tonfolgen, Filter, Pegel, Stimmenverdrängung, Aufräumen, Ereigniszuordnung,
+Zeitwarnung und identische Simulations-/Replayzustände. Die Browsermatrix prüft die tatsächliche
+Anbindung einschließlich Quote, Warnung, Pause, Rückspulen, Fokusverlust und Neustart.
+Automatisierte Prüfungen ersetzen keinen echten Hörtest; Klangbalance und Erkennbarkeit
+werden erst im gesammelten Nutzertest beurteilt.
 
 ## Vollständiger Simulationszustand
 

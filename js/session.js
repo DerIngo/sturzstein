@@ -32,25 +32,9 @@
   function step({ state, recorder, history, input, audio }) {
     const previous = structuredClone(state);
     const command = recorder.record(input.sample());
-    const before = previous;
-    app.Simulation.step(state, command);
-    const audioEvents = [];
-    if (state.collected > before.collected) audioEvents.push("gem");
-    if (state.board.some((cell, index) => before.board[index].type === "earth" && cell.type === "empty")) audioEvents.push("dig");
-    if (state.board.some((cell) => cell.type === "explosion" && !before.board.some((old) => old.id === cell.id))) audioEvents.push("explosion");
-    if (state.board.filter((cell) => cell.type === "amoeba").length !== before.board.filter((cell) => cell.type === "amoeba").length) audioEvents.push("amoeba");
-    const movedFallingObject = before.board.flatMap((cell, index) =>
-      ["rock", "gem"].includes(cell.type) ? [{ id: cell.id, index }] : [])
-      .find(({ id, index }) => {
-        const destination = state.board.findIndex((cell) => cell.id === id);
-        return destination >= 0 && destination !== index;
-      });
-    if (movedFallingObject) audioEvents.push(state.board.findIndex((cell) => cell.id === movedFallingObject.id) > movedFallingObject.index ? "fall" : "push");
-    if (state.wallActivatedAt !== before.wallActivatedAt) audioEvents.push("wall");
-    else if (state.board.some((cell, index) => cell.type === "magicWall" && cell.blockedAt !== before.board[index].blockedAt && cell.blockedAt !== null)) audioEvents.push("blocked");
-    if (state.status === "won") audioEvents.push("win");
-    else if (state.status === "lost") audioEvents.push("loss");
-    for (const event of audioEvents) audio.play(event);
+    const emitted = [];
+    app.Simulation.step(state, command, (event) => emitted.push(event));
+    for (const event of app.Audio.eventsForStep(previous, state, emitted, command)) audio.play(event);
     history.push(state, command);
     return previous;
   }

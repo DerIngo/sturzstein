@@ -29,8 +29,12 @@ animierten Gegnern/Explosionen und pulsierendem Ausgang sowie einer weich folgen
 Die vollständigen Produktanforderungen stehen in `PROMPT.md`.
 Arbeitspakete und Abhängigkeiten: `ISSUE_PLAN.md`, aktueller Stand: GitHub-Issues.
 Seit S11 lassen sich native JSON-Levelpacks importieren, auswählen, ersetzen und entfernen.
-Seit S14 begleiten eigene synthetisierte Töne wichtige Ereignisse. Lautstärke und Stummschaltung
-lassen sich einstellen und werden gespeichert. Audio beginnt erst nach einer Eingabe.
+Seit S14 begleiten eigene prozedurale Klänge wichtige Ereignisse, mit Hüllkurven, Rauschimpulsen,
+Ergebnis-/Ausgangstonfolgen und Zeitwarnung in den letzten zehn Höhlensekunden.
+Lautstärke und Stummschaltung lassen sich einstellen und werden gespeichert.
+Audio beginnt erst nach einer Eingabe; Pause und Rückspulen verwerfen laufende Klänge.
+[Klangkonzept, relative Pegel und Stimmenprioritäten](docs/architecture.md#audio-s14)
+sind dokumentiert; der echte Hörtest bleibt Teil des gesammelten Nutzertests.
 Die überarbeiteten 21 Höhlen führen über getrennte Einführungen für Felsfall, Abrollen
 und Schieben zu Gegnern,
 Explosionsketten, Amöbenernte und kurzen Wandfenstern. 13 Höhlen nutzen größere Karten,

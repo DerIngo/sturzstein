@@ -1418,11 +1418,14 @@ for (const protocol of ["file", "http"]) test(`Audioeinstellungen über ${protoc
   await page.addInitScript(() => {
     window.audioContexts = 0;
     window.AudioContext = class {
-      constructor() { window.audioContexts++; this.state = "suspended"; this.currentTime = 0; this.destination = {}; }
+      constructor() { window.audioContexts++; this.state = "suspended"; this.currentTime = 0; this.destination = {}; this.sampleRate = 48000; }
       resume() { this.state = "running"; return Promise.resolve(); }
       suspend() { this.state = "suspended"; return Promise.resolve(); }
       createOscillator() { return { frequency: { setValueAtTime() {} }, connect() {}, disconnect() {}, start() {}, stop() {} }; }
-      createGain() { return { gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {}, disconnect() {} }; }
+      createGain() { return { gain: { setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {}, disconnect() {} }; }
+      createBuffer(_, length) { return { getChannelData: () => new Float32Array(length) }; }
+      createBufferSource() { return { connect() {}, disconnect() {}, start() {}, stop() {} }; }
+      createBiquadFilter() { return { frequency: { setValueAtTime() {} }, Q: { setValueAtTime() {} }, connect() {}, disconnect() {} }; }
     };
   });
   await page.goto(protocol === "file" ? pathToFileURL(path.join(root, "index.html")).href : origin);
@@ -1430,6 +1433,7 @@ for (const protocol of ["file", "http"]) test(`Audioeinstellungen über ${protoc
   expect(await page.evaluate(() => window.audioContexts)).toBe(0);
   await page.locator("#primary").click();
   expect(await page.evaluate(() => window.audioContexts)).toBe(1);
+  await expect(page.locator("#feature-notice")).not.toContainText("Ton nicht verfügbar");
   await page.locator("#pause").click();
   await page.locator("#settings").click();
   await page.locator("#volume").evaluate((input) => { input.value = "0.6"; input.dispatchEvent(new Event("input", { bubbles: true })); });
@@ -1444,6 +1448,74 @@ for (const protocol of ["file", "http"]) test(`Audioeinstellungen über ${protoc
   await page.locator("#settings").click();
   await expect(page.locator("#volume")).toHaveValue("0.6");
   await expect(page.locator("#toggle-audio")).toHaveText("Ton: aus");
+});
+
+for (const protocol of ["file", "http"]) test(`Audiomeldungen über ${protocol}: Quote, Zeitwarnung und keine Altklänge nach Unterbrechungen`, async ({ page }) => {
+  await page.clock.install({ time: new Date("2030-01-01T00:00:00Z") });
+  await page.clock.pauseAt(new Date("2030-01-01T00:00:01Z"));
+  const audioPack = structuredClone(pack);
+  audioPack.levels = [{ ...audioPack.levels[0], width: 7, height: 5, timeLimit: 11, quota: 1,
+    map: ["#######", "#@.*X.#", "#.....#", "#.....#", "#######"] }];
+  await page.addInitScript((pack) => {
+    window.Sturzstein = {};
+    Object.defineProperty(window.Sturzstein, "packs", { get: () => [pack], set() {} });
+  }, audioPack);
+  await page.goto(protocol === "file" ? pathToFileURL(path.join(root, "index.html")).href : origin);
+  await expect(page.locator("#primary")).toBeEnabled();
+  await observeSimulation(page);
+  await page.evaluate(() => {
+    window.heard = [];
+    const prototype = window.Sturzstein.Audio.AudioController.prototype;
+    const play = prototype.play;
+    prototype.play = function (event) {
+      window.testAudio = this;
+      window.heard.push(event);
+      play.call(this, event);
+    };
+  });
+  await page.locator("#primary").click();
+  await page.keyboard.down("ArrowRight");
+  await advanceTicks(page, 2);
+  await page.keyboard.up("ArrowRight");
+  expect(await page.evaluate(() => window.heard)).toEqual(["dig", "gem", "exit"]);
+  expect(await page.evaluate(() => window.testAudio.unlocked)).toBe(true);
+  await expect(page.locator("#feature-notice")).not.toContainText("Ton nicht verfügbar");
+  await advanceTicks(page, 8);
+  const heard = await page.evaluate(() => window.heard);
+  expect(heard.at(-1)).toBe("warning");
+  await page.keyboard.press("KeyP");
+  expect(await page.evaluate(() => window.testAudio.voices.size)).toBe(0);
+  await page.clock.runFor(5000);
+  expect(await page.evaluate(() => window.heard)).toEqual(heard);
+  await page.locator("#primary").click();
+  await advanceTicks(page, 3);
+  expect(await page.evaluate(() => window.heard)).toEqual(heard);
+  await page.keyboard.down("KeyZ");
+  await rewindTicks(page, 5);
+  expect(await page.evaluate(() => window.heard)).toEqual(heard);
+  expect(await page.evaluate(() => window.testAudio.voices.size)).toBe(0);
+  await page.keyboard.up("KeyZ");
+  await page.clock.runFor(16);
+  await advanceTicks(page, 1);
+  expect(await page.evaluate(() => window.heard)).toEqual(heard);
+  await advanceTicks(page, 1);
+  expect(await page.evaluate(() => window.heard)).toEqual([...heard, "warning"]);
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  expect(await page.evaluate(() => window.testAudio.voices.size)).toBe(0);
+  await page.clock.runFor(5000);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await page.locator("#primary").click();
+  await advanceTicks(page, 1);
+  expect(await page.evaluate(() => window.heard)).toEqual([...heard, "warning"]);
+  await page.keyboard.press("KeyR");
+  await page.locator("#primary").click();
+  expect(await page.evaluate(() => window.testAudio.voices.size)).toBe(0);
+  await page.keyboard.down("ArrowRight");
+  await advanceTicks(page, 3);
+  await page.keyboard.up("ArrowRight");
+  await expect(page.locator("#dialog-title")).toHaveText("Ausgang erreicht!");
+  expect(await page.evaluate(() => window.heard.slice(-4))).toEqual(["dig", "gem", "exit", "win"]);
+  await expect(page.locator("#feature-notice")).not.toContainText("Ton nicht verfügbar");
 });
 
 for (const protocol of ["file", "http"]) for (const stage of Tempo.stages) {
