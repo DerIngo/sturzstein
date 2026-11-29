@@ -5,12 +5,12 @@ Eigene Level, Grafiken und Regeln; keine Originalassets oder kopierten Originall
 
 ## Versionierung
 
-Der bisher als „Version 1“ bezeichnete Zwischenstand wird einheitlich als **1.0.0** geführt.
-Die frühere Paketangabe `0.1.0` war nicht nachgezogen. Es gilt Semver (`MAJOR.MINOR.PATCH`):
+Der aktuelle Stand nach der Review-Nacharbeit ist **1.1.0**. Es gilt Semver (`MAJOR.MINOR.PATCH`):
 inkompatible Änderungen erhöhen MAJOR, kompatible Erweiterungen MINOR, kompatible Korrekturen
 und Refactorings PATCH. Die Versionsnummer ist keine Nutzerabnahme.
-Während der zusammengehörigen Review-Nacharbeit bleibt 1.0.0 der Bezugsstand;
-die nächste Anhebung erfolgt erst nach deren Abschluss entsprechend dem Änderungsumfang.
+Gegenüber dem Bezugsstand 1.0.0 rechtfertigen die wählbaren Tempostufen, die überarbeitete
+21-Höhlen-Kampagne und die erweiterten Klänge eine MINOR-Anhebung. Die Formate bleiben kompatibel;
+geänderte Höhlen sind ausdrücklich über ihre eigenen Revisionen abgegrenzt.
 Level-/Packrevisionen sowie Regel-, Replay- und Speicherformatversionen werden davon unabhängig
 geführt und durch die Vereinheitlichung nicht verändert.
 
@@ -45,7 +45,8 @@ Verbindungsflächen. Ihre Lösungen besuchen alle vier Kartenquadranten.
 Jede Höhle hat freie Edelsteinreserve, ein Lernziel und ein für Menschen bemessenes
 Zeitbudget von mindestens 45 Höhlensekunden. Die geprüften Replays nutzen 10,2–29,1 %
 davon; das Finale dauert 75,5 Höhlensekunden bei 260 Sekunden Limit.
-Der gesammelte menschliche Spieltest zu Fairness, Schwierigkeit und Tempo bleibt offen.
+Der gesammelte menschliche Spieltest zu Fairness, Schwierigkeit und Tempo bleibt offen:
+[abhakbare Nutzertest-Checkliste](docs/nutzertest.md).
 
 ## Start
 
@@ -188,22 +189,24 @@ Orthogonaler Gegnerkontakt ist tödlich. Explosionen erfassen auch diagonale Nac
 aber weder Stahl noch Ausgang. Ihre Felder bleiben nach der Entstehung drei vollständige
 Folgeticks gesperrt. Bei gemischten Ketten gewinnt freier Raum über Edelsteine.
 Auch Gegnerrichtungen und laufende Explosionen werden zurückgespult und gespeichert.
-Beide neuen Höhlen haben geprüfte Lösungen mit je 21 Ticks und 87,9 Sekunden Restzeit.
+Die aktuellen Lösungen benötigen 48 Ticks mit 40,2 Höhlensekunden Restzeit im Glutkäfer-Tor
+und 51 Ticks mit 44,9 Höhlensekunden Restzeit in der Kristallkette.
 Der Nutzer hat den S09-Zwischenstand unter Windows 11 / Edge mit dem Competition Pro am
 27. November 2026 mit „hat funktioniert“ bestätigt. Damit ist S09 abgenommen.
 
 ## Amöbe und Umwandlungswand ausprobieren
 
-Die Kampagne hält jeweils die ersten drei ungelösten Höhlen offen. Nach dem ersten gelösten Level
-erscheint **Die grüne Kammer** beim Durchwechseln mit „Nächste Höhle“, nach dem zweiten auch
-**Die drei Schächte**. Bereits gespeicherte Siege zählen mit. Bestätige den Wechsel, um die Höhle zu betreten.
+Die Kampagne hält jeweils die ersten drei ungelösten Höhlen offen. **Die grüne Kammer** ist die
+siebte, **Die drei Schächte** die achte Höhle: Bei einem frischen Profil werden sie nach vier
+beziehungsweise fünf vorherigen Siegen erreichbar. Bereits gespeicherte Freigaben bleiben erhalten.
+Wähle die freigeschaltete Höhle über die Levelauswahl oder „Nächste Höhle“ und bestätige den Wechsel.
 
 - **Die grüne Kammer.** Gehe vom Start vier Felder nach rechts und bleibe zwischen den beiden Mauersteinen
-  stehen. Die Amöbe wächst einmal pro Sekunde. Nach sechs Wachstumsschritten füllt sie die Kammer und
+  stehen. Die Amöbe wächst einmal pro Höhlensekunde. Nach sechs Wachstumsschritten füllt sie die Kammer und
   wird zu sieben Edelsteinen. Sammle drei und gehe durch den unteren Gang zum Ausgang. Lässt du den
   Zugang offen, versteinert die Masse mit der achten Zelle. Spule zurück, um beide Verwandlungen auszuprobieren.
 - **Die drei Schächte.** Gehe im oberen Gang unter allen drei Steinen nach rechts. Beim ersten Treffer
-  leuchten die Wände für 3,5 Sekunden violett. Links fällt ein Edelstein heraus, in der Mitte ein Fels.
+  leuchten die Wände für 3,5 Höhlensekunden violett. Links fällt ein Edelstein heraus, in der Mitte ein Fels.
   Am verschlossenen rechten Auslass blinkt ein rotes Kreuz. Nach Ablauf zeigt die Wand einen grauen Strich.
   Steige ganz rechts hinab und sammle aus dem unteren Gang den Edelstein mit Aktion + oben.
   Der Ausgang liegt unten links.
@@ -343,7 +346,7 @@ Visuelle Replay-Wiedergabe im Spiel ist nicht Teil dieses Schritts.
 `levels/einstieg.json` dient als eigene Formatvorlage.
 Das native Format und die bewusst nicht implementierten Fremdformat-Importer sind in
 [docs/level-format.md](docs/level-format.md) beschrieben.
-Neue native JSON-Packs unter `levels/` ablegen, mit
+Neue dauerhaft mitgelieferte JSON-Packs unter `levels/` ablegen, mit
 `node tools/level-history.cjs --update` in die versionierte Inhalts-/Revisionshistorie
 aufnehmen, dann `npm run bundle` und die Prüfungen ausführen.
 Karte, Maße, Zeitlimit, Quote, Seed, normalisierte Parameter und Regelversion erfordern
@@ -364,6 +367,28 @@ Speichere sie als Datei und importiere sie. Der Probegang ist mit zwei Schritten
 Zusatzhöhlen sind direkt anwählbar und als „Lösbarkeit ungeprüft“ gekennzeichnet.
 Eine gleiche Pack-ID verlangt bestätigtes Ersetzen. Entfernen benennt die betroffenen lokalen Daten
 und verlangt ebenfalls Bestätigung. Speicherfehler kennzeichnen Änderungen als temporär.
+
+### Eigenes Pack Schritt für Schritt
+
+1. [examples/meine-hoehlen.json](examples/meine-hoehlen.json) als UTF-8-JSON kopieren.
+   Eine eigene stabile Pack-ID und Level-ID, Titel, Autor, Herkunft und einen geklärten Lizenzhinweis eintragen.
+2. Karte und Metadaten bearbeiten: gleich lange Zeilen, passende Breite/Höhe (5–128),
+   geschlossener `#`-Rand, genau ein `@` und ein `X`. Quote, Zeitlimit, Schwierigkeit,
+   Lernziel und festen Seed angeben. Symbole, optionale Parameter und Grenzen stehen
+   im [Levelformat](docs/level-format.md).
+3. Im Spiel **Levelauswahl … → Levelpack importieren …**, Datei wählen und **Übernehmen**.
+   Fehler zuerst korrigieren; ein strukturell gültiges Pack ist noch kein Lösbarkeitsnachweis.
+   Die neue Höhle ist sofort auswählbar. Neuladen prüft die lokale Persistenz.
+4. Höhle spielen und im Siegdialog **Replay herunterladen**. Mit
+   `node tools/replay.cjs MEIN-PACK.json MEIN-REPLAY.json` die Lösung prüfen.
+   Für ein nur lokal importiertes Pack ist kein Bundle oder Entwicklungswerkzeug nötig.
+5. Zum dauerhaften Mitliefern die Packdatei unter `levels/` ablegen und für jedes Level
+   die Lösung als `replays/<packId>/<levelId>.json` hinzufügen.
+   Bei späteren Änderungen die oben beschriebenen Pack-/Levelrevisionen erhöhen.
+   `node tools/level-history.cjs --update`, `npm run bundle`, `npm test`,
+   `npm run check` und `npm run replay` ausführen; Quellen, Historie, Bundle und Replays
+   gemeinsam versionieren. Die strikten Kampagnenregeln gelten für die Einstiegskampagne,
+   nicht pauschal für kleine Zusatzpacks.
 
 [Architektur](docs/architecture.md), [Regeln](docs/rules.md) und
 [Entscheidungen](docs/decisions/) dokumentieren die technischen Verträge.

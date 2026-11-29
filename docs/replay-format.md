@@ -17,7 +17,7 @@ Das vollständige Lösungsbeispiel liegt unter
   "formatVersion": 2,
   "packId": "sturzstein-einstieg",
   "levelId": "erste-schritte",
-  "levelRevision": 3,
+  "levelRevision": 4,
   "ruleVersion": 1,
   "seed": 137,
   "usedRewind": false,

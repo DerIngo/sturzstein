@@ -74,8 +74,9 @@ Neue Mechaniken müssen diesen Zustandsvalidator zusammen mit ihrer Speicher-/Ve
 Seit S09 sind `beetle`/`butterfly` mit einer gültigen `direction` und `explosion` mit ganzzahligem
 `remainingTicks` von 0 bis 3 sowie `result: "empty"` oder `"gem"` zugelassen. Explosionen können nicht
 bei Tick 0 vorkommen; nach Explosionstod darf die gespeicherte Spielerzelle eine Explosion enthalten.
-Die zusätzlichen Zellvarianten ändern keine bisher gültigen Zustände, daher bleiben Speicherformat
-und Simulationszustandsversion 1. Ketten werden vollständig innerhalb eines Ticks abgewickelt;
+Bei Einführung von S09 änderten die zusätzlichen Zellvarianten keine bisher gültigen Zustände;
+Speicherformat und Simulationszustandsversion blieben damals 1.
+Ketten werden vollständig innerhalb eines Ticks abgewickelt;
 es gibt keine persistente, versteckte Explosionswarteschlange.
 
 S10 nutzt für das Wachstum die `amoeba`-Zellen, `tick`, `rngState` und die Levelparameter.
@@ -86,7 +87,9 @@ liegen und darf dem gespeicherten Tick höchstens entsprechen. Abgelaufene Wänd
 Werte für die eindeutige Wiederherstellung. Der Validator prüft auch Anfangsbestand und
 Größengrenze der Amöbe an den Tickgrenzen.
 
-Speicherformat, `stateVersion` und Regelversion bleiben auf 1. Die neuen Felder gehören
+Bei Einführung von S10 blieben Speicherformat, `stateVersion` und Regelversion auf 1.
+Das aktuelle Speicherformat ist 4 (siehe oben); `stateVersion` und Regelversion sind weiterhin 1.
+Die neuen Felder gehören
 ausschließlich zu bisher abgewiesenen Karten mit `M`. Alle zuvor gültigen Level behalten
 ihre Zustandsform. Ein fehlender Timer in einer Wandhöhle oder ein zusätzlicher Timer in einer
 wandlosen Höhle löst den regulären Ladefehler mit Schreibsperre aus. Für das Replay genügen
@@ -185,7 +188,7 @@ Historisch verwendete S11 Format 1 ohne Zusatzpacks; der erste Import wechselte 
 Format 2 mit dem Pflichtfeld `importedPacks`. Entfernen des letzten Zusatzpacks behielt
 Version 2 und eine leere Liste. Seit S18 wird stets Format 4 geschrieben.
 Diese Erweiterung ist für alte Programme inkompatibel und wird dort als unbekannte Version
-sichtbar abgewiesen. Der neue Leser unterstützt beide Versionen ohne Verlust alter Einträge.
+sichtbar abgewiesen. Der aktuelle Leser unterstützt Formate 1–4 ohne Verlust alter Einträge.
 
 Die normalisierten Packs und das Profil werden unter demselben Schlüssel in einem Schreibvorgang
 gesichert. Alle Packs werden vor Wiederaufnahme einer Partie vollständig validiert. Doppelte IDs,

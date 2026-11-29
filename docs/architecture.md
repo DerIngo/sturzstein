@@ -6,13 +6,17 @@ Dies ist der in S01 festgelegte Entwurf. Implementiert sind seit S02 Levelvalida
 Datenbundle-Werkzeug, Browser-Startgerüst und Testwerkzeuge. Seit S03 ist die DOM-unabhängige
 Kernsimulation mit Grundelementen, Timer, Wertung und terminalen Zuständen implementiert.
 Seit S04 sind Canvas-Darstellung, Tick-Akkumulator, Tastatureingabe und der vollständige kleine
-Browser-Spielablauf implementiert. Die späteren Mechaniken und Komfortmodule bleiben geplant.
+Browser-Spielablauf implementiert.
 S05 ergänzt Standard-Gamepads, ein Competition-Pro-Profil, Gerätewechsel und einheitliche Menü-/Spielaktionen.
 S06 ergänzt tickgenaue Browseraufzeichnung, JSON-Export und eine DOM-unabhängige Replay-Lösungsprüfung.
 S07 ergänzt begrenzten Rückspulverlauf, Wiederherstellung nach Niederlage und verzweigte Replays.
 S08 ergänzt versionierte lokale Speicherung mit bewusster Wiederaufnahme, Fortschritt und getrennten Bestwerten.
 S09 ergänzt Wandfolge-Gegner, Explosionsketten, eigene animierte Sprites und zwei weitere Beispielhöhlen.
 S10 ergänzt die Amöbe und die zeitgesteuerte Umwandlungswand.
+S11–S15 vervollständigen Packverwaltung, Menüs, Grafik, Audio und Kampagne.
+S17–S21 ergänzen Modulaufteilung, Tempo, Inhaltsidentität, Kampagnenprüfung und Rendercache.
+Der aktuelle technische Stand ist implementiert; ausstehende menschliche Abnahmen stehen
+im [Prüfstand](verification.md) und in der [Nutzertest-Checkliste](nutzertest.md).
 Die konkreten Regeln stehen in [rules.md](rules.md), die Datenverträge in [level-format.md](level-format.md).
 Verifizierte Aufrufe stehen in der README und in den Projekt-Instructions.
 Der aktuelle Bearbeitungsstatus gehört in die GitHub-Issues, nicht in eine zweite Aufgabenliste hier.
@@ -261,13 +265,14 @@ gilt die [Kompatibilitätsentscheidung im Speicherformat](storage-format.md#voll
 
 Node.js 24 LTS ist die Entwicklungsbasis; `node:test` und `node:assert/strict` benötigen keine Pakete.
 Node-Werkzeuge erzeugen Bundle und PNG-Assets, Letztere mit Standardbibliotheken statt Grafikdownloads.
-JavaScript bleibt bewusst klein und untranspiliert; syntaktische Prüfungen und Tests werden in S02 eingerichtet.
-Ein Browser-Automationstool darf als reine Entwicklungsabhängigkeit hinzukommen, falls es für reale
-`file://`-/HTTP-Prüfungen benötigt wird; keine Auswirkung auf die ausgelieferten Laufzeitdateien.
+JavaScript bleibt bewusst untranspiliert. Syntax-, Bundle-, Historien- und strikte Kampagnenprüfung
+sind über `npm run check` eingerichtet. Playwright ist ausschließlich Entwicklungsabhängigkeit
+für tatsächliche `file://`-/HTTP-Prüfungen in Chromium und Firefox; keine Auswirkung auf
+die ausgelieferten Laufzeitdateien.
 
 Die Simulation wird mit kleinen Rasterfällen geprüft. Die Anwendung wird über tatsächliche Browserstarts
 geprüft, nicht allein über eine HTTP-Antwort. Browser-/Controllerstände und Einschränkungen werden
-im zugehörigen Issue festgehalten. Testbefehle werden erst nach Einrichtung als vorhanden dokumentiert.
+im [Prüfstand](verification.md) und im zugehörigen Issue festgehalten.
 
 ## Browserdarstellung und Zeitquelle (S04)
 
@@ -390,18 +395,13 @@ Hundert vollständige Rasterkopien wurden zugunsten von elf Snapshots plus Einga
 Der Verlauf ist durch Anzahl und die maximalen Levelabmessungen begrenzt; er wächst nicht mit der
 Partiedauer. Der Recorder für die gesamte Partie bleibt separat auf maximal 36.000 Ticks begrenzt.
 
-Gemessen am 27. November 2026 unter Node.js 24.13.1 auf Linux: jeweils 109 neutrale Vorwärtsticks,
-danach 100 einzelne Rückwärtsschritte. Die große Testkarte bestand aus 128×128 Feldern mit Stahlrand,
-Start/Ausgang und sonst Felsen. Das sind Prüfdaten, kein mitgeliefertes Kampagnenlevel.
-
-| Karte | Snapshot-/Eingabe-Nutzdaten als UTF-16 | Rückschritt im Mittel / Maximum |
-|---|---:|---:|
-| Erste Höhle, 20×12 | 0,15 MiB | 0,09 / 1,04 ms |
-| Felsgefüllte Maximalkarte, 128×128 | 14,40 MiB | 9,84 / 23,42 ms |
-
-Die Nutzdatenmessung zählt zwei Bytes je gespeichertem JSON-Zeichen, nicht den gesamten JavaScript-Heap.
-Zusätzlicher Verwaltungs-/Parser-/Simulationsspeicher und kurzlebige Rekonstruktionszustände kommen hinzu.
-Die Zeitmessung ist keine Browser-/Hardwareabnahme und keine Zusicherung von 60 FPS auf jeder Karte.
+`npm run perf` prüft die Grenze von elf Checkpoints sowie 100 erfolgreiche Rückschritte
+auf einer reproduzierbaren 128×128-Messkarte und einer eigenen 48×32-Packhöhle.
+Die aktuellen Browserzeiten und Messgrenzen stehen ausschließlich im
+[Prüfstand](verification.md#große-höhlen-seit-s21). Anzahlbegrenzung und Kartenlimits
+begrenzen die Nutzdaten, nicht den gesamten JavaScript-Heap: Parser, Verwaltung und
+kurzlebige Rekonstruktionszustände kommen hinzu. Es gibt keine 60-FPS-Zusicherung
+für jede Karte oder Hardware.
 
 ## Lokale Speicherung (S08)
 

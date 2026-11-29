@@ -118,8 +118,8 @@ unverändert. Unbekannte oder beschädigte Partien behalten den Schreibschutz.
 Freigabeplätze entfernter erreichter IDs bleiben für neue Höhlen verfügbar; neue IDs
 gelten dadurch nicht als gelöst. Details: [Kampagnenfortschritt](campaign.md#fortschritt-und-revisionen).
 
-Speicherformat und Replayformat erhalten bei ihrer Implementierung eigene Versionsnummern.
-Ihr Kernvertrag ist bereits fest: kompletter Zustand bzw. Anfangsidentität/Seed und diskrete Tick-Aktionen.
+Speicherformat 4 und Replayformat 2 besitzen eigene Versionsnummern.
+Ihr Kernvertrag ist der komplette Zustand beziehungsweise Anfangsidentität/Seed und diskrete Tick-Aktionen.
 Unbekannte Versionen erfordern eine ausdrückliche Fehlermeldung, nicht eine bestmögliche Interpretation.
 
 ## Fremdformate

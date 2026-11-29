@@ -2,323 +2,218 @@
 
 ## Versionsstand
 
-Der bisherige Version-1-Zwischenstand heißt seit der Vereinheitlichung in S17 **1.0.0**
-(auch in `package.json` und Lockdatei). Semver trennt inkompatible Änderungen (MAJOR),
-kompatible Erweiterungen (MINOR) sowie kompatible Korrekturen/Refactorings (PATCH).
-1.0.0 bleibt der Bezugsstand während der Review-Nacharbeit; erst nach deren gesamtem Abschluss
-wird die nächste Version entsprechend dem Umfang festgelegt. Diese Benennung ist keine
-Abnahme oder Releasefreigabe. Datenformatversionen und Level-/Packrevisionen bleiben unabhängig
-und werden durch S17 nicht erhöht. Siehe auch [Versionierung](../README.md#versionierung).
+**1.1.0**, geprüft am **29. November 2026** nach der zusammenhängenden Review-Nacharbeit.
+Die kompatiblen Erweiterungen gegenüber 1.0.0 (wählbares Tempo, neue Kampagne und
+ausgebautes Klangbild) begründen MINOR gemäß Semver; keine bloße PATCH-Korrektur.
+`package.json`, Lockdatei und sichtbare Versionsangabe stimmen überein.
+Dies ist weder Nutzerabnahme noch GitHub-Releasefreigabe.
 
-## Automatisierte Prüfungen
+Packrevision **6**, fünf behaltene Levelrevisionen **4**, 16 neue Levelrevisionen **2**;
+**65** historische Inhaltsbelege. Regel-/Simulationszustandsversion **1**,
+Replayformat **2**, Speicherformat **4** bleiben unabhängig von der Programmversion.
+Alte Speicherformate 1–3 werden gelesen; geänderte Höhlen werden nicht als gleichwertig
+ausgegeben. Siehe [Levelformat](level-format.md#identität-und-kompatibilität).
 
-Der Zwischenstand 1.0.0 wird mit Node.js 24 geprüft:
+## Umgebung und tatsächlich ausgeführte Prüfungen
 
-```sh
-npm test
-npm run check
-npm run replay
-npm run test:browser
-```
+Linux **5.15.153.1-microsoft-standard-WSL2**, x86_64, Intel Core i7-11850H @ 2,50 GHz,
+Node.js **24.13.1**, npm **11.19.0**, Playwright **1.65.1**.
+Headless-Browser mit frischen Testkontexten, ein Playwright-Worker.
+Browser-/Leistungsprüfungen laufen nicht parallel zueinander.
 
-Die DOM-unabhängigen Tests decken Simulation, Eingaben, Gegner, Amöbe, Umwandlungswand,
-Rückspulen, Speicherung, Import, Audiosteuerung und Kampagnenmetadaten ab. `npm run replay`
-spielt sämtliche 21 mitgelieferten Level bis zum Sieg; bei Schwierigkeit 1–2 bleiben mindestens
-65 Prozent, sonst mindestens 50 Prozent und immer zusätzlich 20 Höhlensekunden übrig.
-Die Playwright-Suite startet Chromium und Firefox jeweils
-über `file://` und HTTP. Sie prüft Tastatur, simulierte Gamepads beider Profile, Fokusverlust,
-Canvas-Skalierung, Import, Fortsetzen, Replays und Audioeinstellungen. Der zusammenhängende
-Zusatzlauf umfasst frischen Start, Rückspulen, Fortsetzen nach Neuladen und Packimport.
-
-Erfasster Laufstand nach S17 am 29. November 2026: `npm test` mit 118 bestandenen Tests;
-`npm run check` sauber; `npm run replay`
-mit 20 Siegen; Playwright mit 84 bestandenen Tests. Node.js 24.13.1, Playwright 1.65.1,
-Chromium 159.0.8154.6 und Firefox 159.0.
-Umgebung: x86_64, WSL2/Linux, Intel Core i7-11850H, Geräte-Pixeldichte 1. Eine Installation
-von Microsoft Edge ist in dieser Umgebung nicht vorhanden. Die Browsertests verwenden für
-Gamepads simulierte Geräte; ein realer Competition Pro war hier nicht angeschlossen.
-Der frühere Edge-/Competition-Pro-Test deckt die zuvor abgenommenen Eingabe-, Rückspul- und
-Game-Over-Abläufe ab, aber nicht die neu hinzugefügten Audiotöne oder die gesamte 20-Level-Kampagne.
-
-Die drei neuen Packvergleichstests schlugen vor der Korrektur erwartungsgemäß fehl und bestehen
-mit der kanonischen Serialisierung. Sie prüfen umgeordnete Pack-/Levelschlüssel einschließlich
-verschachtelter Parameter sowie weiterhin erkannte Inhalts- und Rasteränderungen.
-Die bestehenden 84 Browserprüfungen wurden unverändert ausgeführt (2,9 Minuten);
-Simulation, Leveldaten, Replaydateien und Speicherformat blieben bei S17 unverändert.
-
-### Spieltempo seit S18
-
-Am 29. November 2026 bestanden `npm test` mit **129 Tests**, `npm run check`
-(JavaScript-Syntax und Bundleabgleich), `npm run replay` mit **20 Siegen** und
-`npm run test:browser` mit **100 Tests** (3,5 Minuten).
-Die Umgebung und Browserversionen entsprechen dem oben angegebenen S17-Laufstand.
-Die 16 zusätzlichen Browserfälle prüfen jede Stufe in beiden Browsern über beide Protokolle:
-Maus-/Tastatur-/simulierte Gamepadbedienung, Speicherung, Tickgrenzen, Interpolation,
-Rückspulen und identische Siegzustände sowie angehaltenen Tempowechsel, frische
-Akkumulatoren und die beständige langsamste Laufklasse beim Laden.
-Der ergänzte Startnachweis nach Neuladen jeder gespeicherten Tempostufe bestand zusätzlich
-in allen 16 gezielten Fällen.
-
-Die Node-Prüfung steuert alle 20 Lösungsreplays in jeder der drei Stufen über `FixedClock`
-und vergleicht **jeden vollständigen Tickzustand**, nicht nur Sieg/Punktzahl.
-Weitere neue Fälle prüfen relative Sprunggrenzen, Audiohüllkurven und Aufräumzeiten,
-Migration der Speicherformate 1–3 mit vollständiger Partie/Bestwerten/Zusatzpacks,
-sechs getrennte Tempo-/Rückspulklassen und den Schutz vor ungültigen Tempoangaben.
-Regeln, Level-/Replaydaten und Rückspulkapazität in Ticks wurden nicht geändert.
-Eine menschliche Sicht-/Hör-/Tempoabnahme, ein neuer echter Controller-Test und Edge-Läufe
-sind damit ausdrücklich nicht behauptet.
-
-### Spielinhaltskompatibilität seit S19
-
-Am 29. November 2026 bestanden `npm test` mit **140 Tests**, `npm run check`
-(Syntax, 23 historische Inhalts-/Revisionsbelege und Bundleabgleich),
-`npm run replay` mit **20 Siegen** und `npm run test:browser` mit **104 Tests**
-(3,5 Minuten). Umgebung und Browserversionen entsprechen dem oben angegebenen Stand.
-`npm run bundle` wurde ausgeführt; das Bundle bleibt unverändert, weil weder
-Leveldefinitionen noch Revisionen zurückgesetzt oder geändert wurden.
-
-Elf neue Node-Fälle prüfen kanonische Spielinhalte, Metadatenersetzung mit Profilerhalt,
-Revisionspflicht für sämtliche spielrelevanten Felder, Historienergänzung und echte
-Speicherformat-1-Profile sowie Replays aller drei Höhlen aus `b287998`.
-Sie prüfen Fortsetzung bis zum Sieg, parallele Revision-1-/Revision-2-Bestwerte,
-klassenrichtige Auswahl und Ablehnung geänderter Karten oder beschädigter Zustände.
-Die vier zusätzlichen Browserfälle laden eine echte historische Gegnerpartie in
-Chromium/Firefox über `file://`/HTTP, setzen sie fort, exportieren ein weiter
-prüfbares Revision-1-Replay und laden erneut. Die Fingerabdrücke stimmen mit Node überein.
-Eine menschliche Sicht-/Spielprüfung, Edge- oder echte Controllerprüfungen wurden
-für S19 nicht ausgeführt; die gemeinsame Nutzerabnahme bleibt offen.
-
-### Kampagnenneugestaltung und Zeit-/Dichtenachkalibrierung seit S15
-
-Am 29. November 2026 geprüft, Node.js **24.13.1**, Chromium **159.0.8154.6** und
-Firefox **159.0**, gleiche Linux-/WSL2-Umgebung wie oben:
-
-| Prüfung | Tatsächliches Ergebnis |
+| Prüfung | Aktueller vollständiger Lauf |
 |---|---|
-| `npm test` | **179/179** bestanden; einschließlich Zeit-/Dichtegrenzen, 30 neutraler Startticks aller 21 Höhlen, Ersatzfreigaben, historischer Partien und sicherer Routenwahl |
-| `npm run check` | bestanden: Syntax, **65** historische Inhaltsbelege, Bundleabgleich und verpflichtende strikte Kampagnenprüfung |
-| `npm run replay` | **21/21 Siege**, zusammen **5.477 Ticks / 547,7 Höhlensekunden**, ohne Rückspulen |
-| `npm run campaign` / `-- --strict` | **0 Verstöße** gegen die ausdrücklich nachkalibrierten und erweiterten Regeln, keine Ausnahmen |
-| `npm run test:browser` | **116/116** bestanden, Chromium/Firefox jeweils `file://` und HTTP, **4,1 Minuten** |
-| `npm run perf` | erfolgreich gemessen; Messwerte unten |
+| `npm test` | **187/187 bestanden**, 0 Fehler/übersprungen, 16,4 s |
+| `npm run check` | bestanden: JavaScript-Syntax, 65 Inhaltsbelege, kanonischer Bundleabgleich und strikte Kampagnenregeln |
+| `npm run replay` | **21/21 Siege**, ohne Rückspulen, insgesamt **5.477 Ticks / 547,7 Höhlensekunden** |
+| `npm run campaign` | **0 Regelverstöße**, keine Ausnahmen |
+| `npm run test:browser` | **120/120 bestanden**, Chromium/Firefox jeweils `file://` und HTTP, **4,4 Minuten** |
+| `npm run perf` | bestanden; größtes Render-p95 Chromium **0,7 ms**, Firefox **2 ms**; Einzelwerte unten |
 
-Die Kampagne enthält 20 Startkarten mit Felsen, sechs mit Amöbe, sieben mit Umwandlungswand
-und 13 größer als 20×12. Alle großen Lösungen besuchen vier Quadranten; die
-Startobjektdichte beträgt dort 13,3–27,8 % der Innenzellen. Das 64×32-Finale enthält
-168 Felsen und 171 Anfangsedelsteine und hat die längste Lösung: **755 Ticks / 75,5 s**.
-Die zweite Hälfte benötigt im Mittel 425,8 statt 79,3 Ticks, Faktor 5,37.
-Zeitlimits 45–260 Höhlensekunden, Nutzung 10,2–29,1 %, kleinste Restzeit 40,0 s.
-Die erste Höhle gewinnt nach 50 Ticks mit 40,0 s Rest und 70 Punkten.
-Alle Einzelwerte, Quoten, Definitionen und Kalibrierungsgründe stehen
-in [campaign.md](campaign.md#höhlen-und-messwerte).
+Nach der letzten Korrektur der statischen Oberflächentexte bestanden zusätzlich
+die **vier gezielten Startfälle** (beide Browser/Protokolle) und nochmals `npm run check`.
+Keine automatisierte Prüfung schlug fehl; es waren keine Mechanikkorrekturen nötig.
 
-Die zusätzlichen vier Browserfälle spielen das **echte Kampagnenfinale** über die
-Oberfläche bis zum Sieg, vergleichen den vollständigen Zustand mit dem Replay und
-prüfen Folgen in beiden Kameraachsen sowie Kartenrandgrenzen. Vorhandene S21-Fälle
-prüfen weiterhin Glättung, Rückspulen, Laden, Neustart und kleine Höhlen.
-Bestehende Gegner-/Amöben-/Tempoabläufe wurden für die neue Reihenfolge und Route angepasst.
-Die S19-Äquivalenztests benutzen ausdrücklich das historische Pack; neue Inhalte sind
-nicht mit alten Revisionen gleichgesetzt.
+Die aktuelle Kampagne hat **21 Höhlen**, davon **13 größer als 20×12**, bis **64×32**.
+20 Startkarten enthalten Felsen, sechs Amöbe, sieben Umwandlungswände.
+Zeitlimits **45–260 Höhlensekunden**, Replaynutzung **10,2–29,1 %**, kleinste Restreserve
+**40,0 s**; große Karten **13,3–27,8 % Objektdichte** und vier besuchte Quadranten.
+Finale: **755 Ticks / 75,5 Höhlensekunden**, Quote **169**.
+Alle Quoten, Limits und Metrikdefinitionen: [Kampagnenbericht](campaign.md).
+Die alten 20-Level-Prüfläufe und überholten Renderzahlen sind kein aktueller Nachweis mehr.
 
-Der Migrationsfall umfasst ein Profil mit allen 20 alten Siegen sowie gültige alte
-Partien der ersetzten/behaltenen Höhlen. Alle neuen IDs bleiben anwählbar, erhalten
-aber keine erfundenen Siege; inkompatible Bestwerte werden nicht angezeigt.
-Defekte historische Zustände und unbekannte Revisionen bleiben schreibgeschützt.
-Zusätzlich wurden gültige Partien der ersten und letzten Höhle aus dem unmittelbar
-vorherigen 21-Höhlen-Stand geprüft: keine Profilsperre, alle erreichten IDs erhalten,
-sichtbarer Hinweis und keine Änderung des ursprünglichen Speichertextes beim Lesen.
+### Browsermatrix und Grenzen
 
-**Bildprüfung dieser Nachkalibrierung:** Sechs lokale Canvas-PNGs von fünf Höhlen wurden
-unter Chromium über `file://` erzeugt und angesehen: Abrollnische (Tick 12), Felsgarten (80),
-Zwillingsbruch (130), Gegenlicht (330) und Tiefenakkord (0/430).
-Damit vier große Höhlen einschließlich Finale. Fels-/Edelsteinpaare, Erdrippen,
-Mauerabsätze, Figur und Gegner waren unterscheidbar; die dicht gesetzten Terrassen
-und freien Patrouillenräume sind sichtbar. Das Startbild wurde nach dem ersten
-Zeichenbild statt vor dem Rendern aufgenommen. Die lokalen Bilder und
-Hilfsdateien wurden vor dem Commit gelöscht.
+| Browser | Lokale `index.html` (`file://`) | Lokaler HTTP-Server | Echte Hardware / menschliches Spiel |
+|---|---|---|---|
+| Playwright-Chromium **159.0.8154.6** | automatisierte Suite | automatisierte Suite | nicht geprüft |
+| Playwright-Firefox **159.0** | automatisierte Suite | automatisierte Suite | nicht geprüft |
+| Google Chrome (Markenbrowser) | nicht geprüft | nicht geprüft | offen |
+| Microsoft Edge | nicht verfügbar / offen | nicht verfügbar / offen | offen |
 
-**Leistungsnachprüfung**, unverändertes reproduzierbares S21-Verfahren, Headless/DPR 1:
+Die Suite prüft Start ohne externe Anfragen, Tastatursieg/Tod/Neustart,
+Pause/Fokusverlust, beide simulierten Gamepadprofile, zehn Sekunden Rückspulen
+einschließlich Niederlage und Replayverzweigung, zustandsgleiches Fortsetzen ohne
+Offlinezeitabzug, Packimport/Ersetzen/Entfernen und Persistenz über Neuladen.
+Hinzu kommen Fehler-/Größenfälle, 200 Zusatzhöhlen, Fenstergrößen/Pixeldichten,
+echte Finalroute und Kameraränder, alle Tempostufen sowie Audioereignisse.
+Der zusammenhängende Ablauf vom frischen Start über Rückspulen und Fortsetzen
+bis zum Import wird durch diese Browserfälle abgedeckt.
 
-| Browser / Karte | Render-p95 je Block (ms) | größtes Rückspul-p95 (ms) | größtes Lade-p95 (ms) |
-|---|---|---:|---:|
-| Chromium / 128×128 | 0,7 / 0,7 / 0,5 / 0,5 / 0,6 | 6,6 | 32,9 |
-| Chromium / 48×32 | 0,6 / 0,4 / 0,6 / 0,6 / 0,6 | 0,9 | 3,1 |
-| Firefox / 128×128 | 2 / 2 / 2 / 2 / 2 | 13 | 46 |
-| Firefox / 48×32 | 2 / 2 / 2 / 2 / 2 | 2 | 4 |
+Eine historische Revision-1-Partie aus `b287998` wird gegen den damaligen
+inhaltlich gleichen Revision-2-Stand fortgesetzt und wieder exportiert, **nicht**
+gegen die heute geänderte Revision 4. Speicherprüfungen erhalten alte Freigaben
+und Bestwerte, sondern gültige inkompatible Kampagnenpartien mit Hinweis aus und
+sperren weiterhin beschädigte/unbekannte Daten. Das ist keine Garantie, dass alte
+Bestwerte in einem geänderten Level angezeigt oder alte Partien dort geladen werden.
 
-Das ist eine CPU-/Canvas-Aufrufmessung synthetischer Prüfkarten, keine garantierte
-60-FPS-Präsentation der Kampagne auf beliebiger Hardware. Keine neue Prüfung in Edge,
-kein echter Controller-/Hardwaretest und **kein menschlicher Kampagnendurchgang**.
-Die gemeinsame Nutzerabnahme zu Schwierigkeit, Fairness, Tempo und Spielgefühl bleibt offen.
+Kein neuer Edge-/Competition-Pro-Lauf und kein echter Hör- oder menschlicher
+Kampagnentest wurden hier durchgeführt. Die früheren Nutzerabnahmen unter
+Windows 11 / Edge mit echtem Competition Pro vom 27. November betreffen frühere
+Zwischenstände, nicht pauschal 1.1.0. API-Simulation ist kein Hardwaretest.
+Die [Nutzertest-Checkliste](nutzertest.md) enthält die vollständige manuelle Matrix
+mit Chrome/Edge/Firefox jeweils `file://` und Pages.
 
-## Große Höhle und Rückspulgrenze
+## Große Höhlen seit S21
 
-Eine synthetische 128×128-Höhle mit 16.384 belegten Rasterfeldern und vielen beweglichen
-Felsen/Edelsteinen wurde 130 Ticks lang in Chromium simuliert. Messung mit `performance.now()`:
-median 0,6 ms pro Simulationstick, 95. Perzentil 2,0 ms, Maximum 6,1 ms.
-Der Rückspulverlauf blieb bei 11 vollständigen Checkpoints und 100 Eingaben (zehn Sekunden)
-begrenzt; die gespeicherten JSON-Snapshots belegten zusammen etwa 5,3 MiB.
-
-Für die Canvasmessung lief ein 1080×576-Pixel-Canvas bei Pixeldichte 1 mit einer 25×14-Kachel-
-Ansicht über derselben Höhle. Der Median eines `Renderer.draw`-Aufrufs lag bei 0,4–0,5 ms.
-Fünf Messblöcke mit je 240 Aufrufen ergaben p95-Werte von 20,8, 20,6, 17,1, 16,1 und 17,0 ms;
-Maxima lagen zwischen 17,3 und 24,9 ms. Damit lag der Median deutlich unter 16,7 ms, aber
-einzelne p95-/Spitzenwerte überschritten das 60-FPS-Budget in dieser Headless-WSL2-Messung.
-Das ist ein messbarer Grenzfall; eine flüssige 60-FPS-Darstellung auf anderen Geräten wird
-damit nicht behauptet.
-
-### Große Höhlen seit S21
-
-Am 29. November 2026 bestanden `npm test` mit **167 Tests**, `npm run check`
-(Syntax, Inhalts-/Revisionshistorie und Bundleabgleich), `npm run replay` mit **20 Siegen**
-und `npm run test:browser` mit **112 Tests** (2,8 Minuten). Acht neue Browserfälle
-prüfen eine importierte, eigene 48×32-Packhöhle und den Renderer in Chromium und Firefox,
-jeweils über `file://` und HTTP:
-
-- ruhiges Folgen gemäß `Tempo.cameraMs`, alle drei Tempostufen einschließlich ausgelassenem
-  Renderframe, Klemmung oben/links und rechts/unten;
-- sofortige Zielkamera beim ersten Bild nach Neustart, Rückspulschritt, Neuladen/Fortsetzen
-  und Levelwechsel; zusätzlich Rücksprung über 72 Ticks im Renderer;
-- tatsächliche zentrierte Zeichenkoordinaten der kleinen 10×8-Gegenhöhle;
-- begrenzte Rasterzugriffe/Zeichenaufrufe, kein unsichtbarer Ausgang, unveränderte Zustände
-  und Interpolation nur bei freiem Ausgangspunkt.
-
-Der große Ausschnitt wurde als PNG erzeugt und angesehen: pixelgenaue, scharfe Kacheln,
-lesbare Figur und getrennte Kammern. Die PNG und übrigen lokalen Messartefakte wurden danach
-entfernt. Dies ist keine menschliche Sicht-/Spielabnahme.
-Bei S21 blieb die Kampagne unverändert; die echten großen Kampagnenhöhlen sind nun
-mit der oben dokumentierten S15-Nacharbeit enthalten.
-
-#### Reproduzierbares Messverfahren
+Reproduzierbarer Aufruf:
 
 ```sh
 npm run perf
-# Optionaler lokaler Messbericht und Screenshot:
+# Optional nur lokale Messartefakte erzeugen:
 npm run perf -- --output=messung.json --screenshot=grosse-hoehle.png
-# Separater CPU-Profillauf (Chromium; verändert die Zeitmessung):
+# Separater Chromium-Profillauf, beeinflusst die Zeitmessung:
 npm run perf -- --profile
 ```
 
-Umgebung wie zuvor: Node.js 24.13.1, Playwright 1.65.1, Chromium 159.0.8154.6,
-Firefox 159.0, Intel Core i7-11850H, WSL2/Linux 5.15.153.1, Headless, DPR 1,
-Canvas **1080×576**. Bei der aktuellen ganzzahligen Skalierungsformel ergibt das
-48-Pixel-Kacheln, also **22,5×12 sichtbare Kacheln plus Zeichenrand**.
-Die ältere Angabe „25×14“ oben beschreibt nicht diesen aktuellen Ausschnitt.
+Gemessen wird mit dem echten Atlas, Renderer, Simulation, Rückspul- und Speichermodul
+per `file://`, bei angehaltener rAF-Anwendungsschleife, DPR **1**, Canvas **1080×576**.
+Ganzzahlige Skalierung: 48-Pixel-Kacheln, **22,5×12 sichtbare Kacheln** plus Zeichenrand.
+Prüfkarten sind die fest erzeugte synthetische **128×128**-Messkarte und die eigene
+**48×32**-Ringhöhle aus `tests/fixtures/grosse-hoehle.json`, keine Zusatzkampagne.
 
-Das Skript lädt das Spiel per `file://`, hält dessen rAF-Schleife für die isolierte Messung an
-und benutzt den echten Atlas und dieselben Renderer-/Simulations-/Speichermodule.
-Es erzeugt eine fest definierte 128×128-Karte mit Stahlrand und regelmäßigen Fall-/Erdreihen.
-Die ursprüngliche S16-Messkarte war nicht als Fixture gespeichert; die neue Karte ist deshalb
-kein behaupteter bitidentischer Nachbau. Hinzu kommt `tests/fixtures/grosse-hoehle.json`
-mit 48×32 Feldern, Erd-Ringgang und getrennten Fall-, Gegner-, Amöben- und Wandkammern.
-Beide sind ausschließlich Prüfdaten, nicht zusätzliche Kampagnenlevel.
+Pro Karte ein Aufwärmblock, danach **fünf Blöcke à 240** synchrone Zeichenaufrufe.
+Alle sechs Bilder erfolgt ein echter Vorwärtstick samt Vorherkopie außerhalb des
+Zeichenzeitfensters. Jeder Block startet frisch. p95 ist Rang `ceil(0,95 × n)`;
+Firefox liefert hier ganzzahlige Millisekunden. Das Skript meldet Median/p95/Maximum
+je Block und schlägt bei einem Chromium-Zeichen-p95 **≥1000/60 ms** fehl.
 
-Pro Karte: ein Aufwärmblock, danach fünf Blöcke mit je 240 synchron aufeinanderfolgenden
-`Renderer.draw`-Aufrufen; alle sechs Bilder wird ein echter Vorwärtstick samt Vorherkopie
-**außerhalb** des Zeichenzeitfensters ausgeführt. Jeder Block beginnt am Levelstart.
-Gemessen wird mit `performance.now()`, p95 als nächster Rang `ceil(0,95 × n)`.
-Firefox liefert hier ganzzahlige Millisekunden. Das Skript meldet Median, p95 und Maximum
-für **jeden** Block und schlägt fehl, sobald ein Chromium-Zeichenblock p95 ≥ 1000/60 ms hat.
-Es misst CPU-Aufrufzeiten einschließlich gelegentlichen Canvas-Rückstaus, nicht vollständige
-Bildpräsentation oder garantierte 60 FPS. Es gibt keine künstliche GPU-Synchronisation.
+Zusätzlich je ein Aufwärmblock und **drei Blöcke mit 130 Vorwärtsticks und
+100 einzeln gemessenen Rückschritten** bis Tick 30 sowie jeweils **20 Ladevorgängen**
+aus echtem LocalStorage: Profil-/Pack-/Zustandsvalidierung, Recorder,
+initialer Verlauf und Vorherkopie. Der Verlauf bleibt bei **elf Checkpoints**;
+die Node-Suite prüft zusätzlich dauerhaft höchstens 109 Eingaben und mindestens
+100 verfügbare Ticks nach genügend Vorlauf. Die Begrenzung wächst nicht mit der Partiedauer.
 
-Für den fairen Altvergleich wurde nur der Renderer aus `1a2684e` zusätzlich geladen:
+### Aktuelle Zeichenzeiten
 
-```sh
-git show 1a2684e:js/renderer.js > perf-renderer-before.js
-npm run perf -- --renderer=perf-renderer-before.js
-# Exitcode 1 ist beim alten Renderer wegen des p95-Budgets erwartet.
-rm perf-renderer-before.js
-```
+Je Zelle **Median / p95 / Maximum**, Millisekunden:
 
-Beide Vergleichsläufe waren ohne CPU-Profiler. Ein separater ursprünglicher Profillauf
-zeigte `drawImage` mit rund 7,17 s kumulierter Stichproben-Selbstzeit als größten Kostenblock;
-der Renderer selbst lag bei rund 0,22 s. Die Zeichenschleife war schon ausschnittsbegrenzt.
-Wichtigste Änderung ist deshalb der einmal vorab pixelgenau skalierte Atlas samt
-Gegnerorientierungen und der Hintergrund als gekachelte Fläche statt vieler skalierter
-Einzelbilder. Der zusätzliche rasterweite Positionsindex entfällt ebenfalls.
-
-#### Zeichenzeit vorher/nachher
-
-Vorheriger Renderer mit neuem Messskript; Spannweiten über fünf Blöcke, jeweils Millisekunden:
-
-| Browser / Karte | Median | p95 | Maximum |
-|---|---:|---:|---:|
-| Chromium, 128×128 | 0,3 | 16,8–17,7 | 18,5–23,6 |
-| Chromium, Ringhöhle | 0,3 | 16,7–16,9 | 18,3–25,5 |
-| Firefox, 128×128 | 2 | 3–4 | 5–7 |
-| Firefox, Ringhöhle | 2 | 3 | 4–8 |
-
-Bestätigter Abschlusslauf nach Optimierung, **Median / p95 / Maximum** in ms je Block:
-
-| Block | Chromium 128×128 | Chromium Ringhöhle | Firefox 128×128 | Firefox Ringhöhle |
+| Block | Chromium 128×128 | Chromium 48×32 | Firefox 128×128 | Firefox 48×32 |
 |---|---:|---:|---:|---:|
-| 1 | 0,2 / 0,4 / 18,6 | 0,2 / 0,3 / 21,4 | 1 / 2 / 4 | 1 / 2 / 3 |
-| 2 | 0,2 / 0,3 / 23,6 | 0,2 / 0,3 / 19,3 | 1 / 2 / 3 | 1 / 2 / 3 |
-| 3 | 0,2 / 0,5 / 29,5 | 0,2 / 0,3 / 18,4 | 1 / 1 / 2 | 1 / 2 / 2 |
-| 4 | 0,2 / 0,3 / 22,5 | 0,2 / 0,4 / 18,3 | 1 / 1 / 2 | 1 / 1 / 2 |
-| 5 | 0,2 / 0,3 / 22,0 | 0,2 / 0,4 / 19,8 | 1 / 1 / 2 | 1 / 2 / 3 |
+| 1 | 0,2 / 0,7 / 21,1 | 0,2 / 0,5 / 24,5 | 1 / 2 / 3 | 1 / 2 / 2 |
+| 2 | 0,2 / 0,5 / 27,6 | 0,2 / 0,6 / 26,9 | 1 / 2 / 3 | 1 / 2 / 2 |
+| 3 | 0,2 / 0,5 / 21,4 | 0,2 / 0,5 / 20,7 | 1 / 2 / 3 | 1 / 2 / 2 |
+| 4 | 0,2 / 0,6 / 21,0 | 0,2 / 0,6 / 20,1 | 1 / 2 / 3 | 1 / 2 / 2 |
+| 5 | 0,2 / 0,5 / 20,5 | 0,2 / 0,5 / 20,0 | 1 / 2 / 2 | 1 / 2 / 3 |
 
-Damit ist das **p95-Ziel** in dieser Umgebung erfüllt; der historische S16-Befund
-lag bei 16,1–20,8 ms. Ein erster optimierter Lauf lag bei Chromium-p95 0,4–0,7 ms
-(128×128) bzw. 0,5–0,6 ms (Ringhöhle), Maximum 24,7 ms.
-Seltene Chromium-Spitzen bis **29,5 ms** im Abschlusslauf bestehen im synchronen
-Zeichen-Burst weiterhin. Das ist ausdrücklich keine Garantie für jedes Einzelbild,
-vollständige Spiel-Frames oder andere Rechner/Grafiktreiber.
+Alle Chromium-p95-Blöcke erfüllen das 16,7-ms-Ziel. Einzelspitzen bis **27,6 ms**
+überschreiten weiterhin das Budget eines 60-Hz-Bildes; keine allgemeine FPS-Garantie.
 
-#### Rückspulen und Laden
+### Aktuelle Rückspul- und Ladezeiten
 
-Je Karte ein Aufwärmblock und danach drei Blöcke: 130 echte Vorwärtsticks, dann
-100 einzeln gemessene `RewindHistory.back()`-Aufrufe; Tick 30 muss wiederhergestellt werden.
-Je Block außerdem 20 vollständige Ladevorgänge der bei Tick 130 gespeicherten Partie aus
-dem echten LocalStorage eines frischen Browserprofils: Profil parsen/validieren,
-Importpack validieren, Zustand und Recorder wiederherstellen, initialen Verlauf und
-Vorherkopie anlegen. Nicht enthalten sind Browserstart, Seitennavigation, Bilddekodierung
-und erster Zeichenaufruf; es ist warmer LocalStorage, keine Messung kalter Datenträger.
-Die Speichertexte enthalten auch das Pack und belegen als UTF-16-Nutzdaten rund
-962 KiB bzw. 86 KiB. Der Verlauf bleibt bei elf Checkpoints.
-
-Werte jeweils **Median / p95 / Maximum** in ms:
+Je Zelle **Median / p95 / Maximum**, Millisekunden:
 
 | Browser / Karte | Block | Rückschritt | Laden |
 |---|---:|---:|---:|
-| Chromium, 128×128 | 1 | 3,5 / 6,7 / 10,4 | 26,0 / 29,1 / 30,2 |
-| | 2 | 3,5 / 6,2 / 7,7 | 25,7 / 28,5 / 29,0 |
-| | 3 | 3,4 / 6,1 / 7,8 | 26,3 / 30,7 / 36,7 |
-| Chromium, Ringhöhle | 1 | 0,3 / 0,5 / 1,1 | 2,4 / 2,9 / 3,1 |
-| | 2 | 0,3 / 0,5 / 0,9 | 2,2 / 2,5 / 3,4 |
-| | 3 | 0,3 / 0,5 / 2,3 | 2,2 / 2,4 / 2,7 |
-| Firefox, 128×128 | 1 | 7 / 12 / 13 | 31 / 32 / 33 |
-| | 2 | 7 / 13 / 20 | 31 / 33 / 34 |
-| | 3 | 7 / 12 / 18 | 32 / 34 / 34 |
-| Firefox, Ringhöhle | 1 | 1 / 1 / 2 | 3 / 4 / 5 |
+| Chromium 128×128 | 1 | 3,5 / 6,7 / 16,0 | 26,4 / 29,4 / 30,4 |
+| | 2 | 3,5 / 6,5 / 7,6 | 26,9 / 28,6 / 29,1 |
+| | 3 | 3,5 / 6,3 / 7,5 | 26,1 / 30,0 / 31,0 |
+| Chromium 48×32 | 1 | 0,3 / 0,5 / 1,5 | 2,5 / 3,3 / 4,6 |
+| | 2 | 0,3 / 0,5 / 1,9 | 2,3 / 3,2 / 3,2 |
+| | 3 | 0,3 / 0,6 / 1,8 | 2,2 / 2,8 / 2,9 |
+| Firefox 128×128 | 1 | 7 / 12 / 13 | 32 / 35 / 37 |
+| | 2 | 8 / 14 / 22 | 33 / 35 / 40 |
+| | 3 | 7 / 12 / 16 | 34 / 37 / 38 |
+| Firefox 48×32 | 1 | 1 / 2 / 2 | 3 / 4 / 4 |
 | | 2 | 1 / 1 / 2 | 3 / 4 / 4 |
-| | 3 | 1 / 1 / 2 | 3 / 4 / 6 |
+| | 3 | 1 / 1 / 2 | 4 / 5 / 5 |
 
-Alle gemessenen Rückschritte liegen unter einer Tickdauer (mindestens 100 ms).
-Das größte Laden benötigt hier 36,7 ms einmalig; es ist keine Arbeit je Tick.
-Die vollständige Datei-/HTTP-Browsermatrix prüft Fortsetzen zusätzlich im echten UI-Ablauf.
-Simulation, Rückspulalgorithmus und Speicherformat wurden nicht geändert; aus den
-geringfügigen Zeitunterschieden dieser Pfade wird keine Optimierung behauptet.
-Ein spürbarer Stau wurde damit nicht durch Menschen ausgeschlossen. Messungen zu
-CPU-Zeichenzeit, Rekonstruktion und Laden sind kein End-to-End-Profil aller
-Tick-/Audio-/HUD-/Speicherarbeit auf beliebigen importierten Maximalkarten.
-Edge, echte Controllerhardware und menschliche Spiel-/Kameraabnahme wurden in S21 nicht geprüft.
+Größtes Rückschritt-p95 **14 ms**, größter einzelner Rückschritt **22 ms**,
+also unter der kürzesten Tickdauer von 100 ms. Größtes Lade-p95 **37 ms**,
+größtes einzelnes Laden **40 ms**, einmalig und nicht je Tick.
+Gespeicherte Profiltexte einschließlich Pack: **985.182 / 88.150 Bytes**
+UTF-16-Nutzdaten (128×128 / 48×32), in beiden Browsern gleich.
 
-## Bewusst ausstehende Nutzerprüfung
+**Messgrenzen:** CPU-/Canvas-Aufrufzeiten im synchronen Burst sind keine gemessenen
+Bildpräsentations-FPS. Simulation, HUD, Audio und periodisches Speichern sind nicht
+im Zeichenzeitfenster enthalten. Ladezeiten betreffen warmen Browserspeicher ohne
+Navigation, Bilddekodierung oder ersten Frame. Speichertextgrößen sind UTF-16-Nutzdaten,
+nicht gesamter Heap oder Rückspularchiv. Messschwankungen belegen keine Optimierung
+unveränderter Speicher-/Rückspulpfade. Keine 60-FPS-Garantie für jedes Bild, andere
+Treiber/Hardware oder beliebige importierte Maximalkarten; menschlicher Kameratest bleibt offen.
 
-- Die Web-Audio-Ausgabe wurde automatisiert auf erste Nutzerinteraktion, Ereigniserzeugung,
-  Begrenzung gleichzeitig aktiver Töne, sofortiges Stillsetzen und gespeicherte Einstellungen
-  geprüft. Ein Mensch muss die tatsächliche Lautstärke und Klangwirkung noch hören.
-- Die 21 Level haben erfolgreiche Replays, eindeutige Seeds und dokumentierte Lernziele,
-  Schwierigkeitswerte und Zeitbudgets. Verständlichkeit, Schwierigkeit und Fairness brauchen
-  noch den angekündigten menschlichen Kampagnendurchgang.
-- Edge-Datei-/HTTP-Läufe mit Tastatur und Competition Pro sowie die abschließende lokale
-  Nutzerabnahme der Gesamtversion stehen noch aus.
-- Seit S18 stehen Schnell (100 ms), Normal (130 ms) und Ruhig (160 ms) zur Verfügung.
-  Vorläufiger Standard bleibt Schnell, um das bisherige Verhalten nicht still zu ändern.
-  Stufen, Standard und Spielgefühl müssen beim gemeinsamen Endtest noch menschlich
-  beurteilt werden. Automatisierte Clock-/Replaytests sind keine solche Abnahme.
+## Erneuter vollständiger PROMPT-Abgleich
 
-Der Stand wird über GitHub Pages aus `main` veröffentlicht. Ein GitHub-Release wurde nicht
-angelegt; dafür wäre eine zusätzliche Freigabe erforderlich.
+Grundlage: `PROMPT.md` vollständig, aktueller Code, Dokumente, Tests und Issues
+#14–#21 am 29. November 2026. **Erfüllt** bedeutet mit den genannten technischen
+Nachweisen umgesetzt, nicht pauschal menschlich abgenommen. **Teilweise** benennt
+ausstehende Nachweise ausdrücklich. Kein Pflichtumfang wird still reduziert.
+
+| Abschnitt / Anforderungsgruppe aus PROMPT.md | Status | Nachweis und verbleibende Grenze |
+|---|---|---|
+| Projektauftrag: eigenes vollständiges Echtzeit-Höhlenspiel, Name/Figur | Erfüllt | `index.html`, `js/simulation.js`, `assets/tiles.png`, 21 Lösungen; kein Originalnachbau |
+| Rahmenbedingungen: offline, HTML/CSS/JS, kein Spiel-Build, keine Laufzeitdienste/-downloads, keine lokalen Module/Fetch | Erfüllt | klassische Skripte in `index.html`, `js/level-bundle.js`; Browserstart über beide Protokolle ohne externe Anfragen |
+| Rahmenbedingungen: aktuelle Chrome/Chromium-, Edge-, Firefox-Zielmatrix, Deutsch | Teilweise | Chromium/Firefox automatisiert, deutsche Oberfläche/Doku; Marken-Chrome/Edge und menschliche Matrix offen in [#16](https://github.com/DerIngo/sturzstein/issues/16) |
+| Eigenständigkeit und Quellen: eigene Umsetzung/Kampagne/PNG/Klänge, keine Original-ROMs/-musik/-level, Rechte und Referenzen | Erfüllt | `tools/sprites.cjs`, `js/audio.js`, `levels/einstieg.json` (Herkunft/Lizenz), Recherchelinks in `PROMPT.md`, Regeln/ADRs; keine fremden Inhalte übernommen |
+| Grafik und Atmosphäre: PNG-Erzeugung, unterscheidbare Formen, geforderte Animationen, pixelgenaue Skalierung | Teilweise | `assets/tiles.png`, `tools/sprites.cjs`, `js/renderer.js`, DPR-/Animations-Browserfälle; menschliches Urteil zu Atmosphäre/Lesbarkeit und Effekten offen in [#16](https://github.com/DerIngo/sturzstein/issues/16) |
+| Grafik: große Höhlen, ruhige begrenzte Kamera, sichtbare Gefahrenzone | Teilweise | echte 64×32-Finalroute, S21-Kameratests, `npm run perf`; menschlicher Blick auf Gefahren und Kameragefühl offen in [#21](https://github.com/DerIngo/sturzstein/issues/21) |
+| Gameplay: Echtzeit, vier Richtungen, Erde/Edelsteine, Quote/Ausgang, Limit, unbegrenzte Neustarts | Erfüllt | `js/simulation.js`, `tests/simulation.test.cjs`, Browser-Sieg/Tod/Neustart; Welt tickt ohne Eingabe |
+| Gameplay: Fallen/Abrollen, ruhend/fallend, feste horizontale Schubverzögerung, benachbarte Aktion | Erfüllt | Rasterfälle in `tests/simulation.test.cjs`, keine Mehrfachverarbeitung; `docs/rules.md` |
+| Gameplay: zwei Wandfolgen, Kontakt, 3×3-Explosionen, Mauern/Stahl, Ketten und Ergebnisse | Erfüllt | `js/simulation.js`, Gegner-/Ketten-/Grenz-/Prioritätstests, passende Kampagnenreplays |
+| Gameplay: Amöbenwachstum/Einschließung/Übergröße, zeitliche Umwandlungswand/Blockade | Erfüllt | Simulationstests und `tests/storage.test.cjs` mit Zustandsvergleichen an Tickgrenzen, Replaylösungen |
+| Gameplay: Regeln vor Implementierung, Tick-/Kollisions-/Abroll-/Abschlussprioritäten | Erfüllt | `docs/rules.md`, ADR 0002/0003, explizite Scanfolgen- und Gleichzeitigkeitstests |
+| Komfort: Neustart/Pause/Auswahl, Einführung, mindestens zehn Sekunden Rückspulen inkl. Niederlage und vollständigem Zustand | Erfüllt | `js/screens.js`, `js/rewind.js`, `tests/rewind.test.cjs`, Browserfälle; begrenzte Snapshots, Zukunft verworfen, Rückspulklasse bleibt |
+| Komfort: versionierter LocalStorage, Fortsetzen ohne Offlinezeit, getrennte Bestwerte, sichtbare Fehler, Fokusverlust | Erfüllt | `js/storage.js`, `tests/storage.test.cjs`, `tests/legacy-compatibility.test.cjs`, Browser-Neuladen/neuer Tab/Fehler/Fokus; Formatspezifikation |
+| Leveldesign: ≥20 eigene handgestaltete Höhlen, Mechanikfolge/Kombinationen, Lernziele, Schwierigkeit, Seed, Zeitreserve, Lösungsreplay | Erfüllt | 21 Quelldefinitionen und passende Replays, `npm run campaign` strikt ohne Verstöße, `docs/campaign.md`, 30 neutrale Startticks je Höhle |
+| Leveldesign: abwechslungsreiche Planungs-/Geschicklichkeitsaufgaben, faire Kurve, kein Auswendiglernen/Grind | Teilweise | automatische Lösbarkeit, Startschutz und Metriken vorhanden; menschlicher Gesamtdurchgang offen in [#15](https://github.com/DerIngo/sturzstein/issues/15); Wiederholungsmuster und Quoten 128/169 ausdrücklich prüfen |
+| Erweiterbares Levelsystem / natives Textformat: Metadaten, IDs/Revisionen, Regeln, Symbolrichtungen, Parameter/Einheiten/Standards, Formatvorlage | Erfüllt | `js/levels.js`, `docs/level-format.md`, `examples/meine-hoehlen.json`, `tests/levels.test.cjs` |
+| Laden: Skriptbundle aus JSON, Werkzeug und Gleichheitsprüfung, File-API, nur Daten ohne Code/HTML/Netzwerk | Erfüllt | `tools/bundle.cjs`, `js/main.js`, `js/screens.js` (`textContent`), vollständige Packvalidierung; Browser-Importtests |
+| Laden: Fehlerkontext, Versions-/ID-/Raster-/Rand-/Parameter-/Größenprüfung, hohe Quoten nicht pauschal ablehnen | Erfüllt | `js/levels.js`, `tests/levels.test.cjs`, `tests/packs.test.cjs`; dokumentierte Datei-/Sammlungsgrenzen |
+| Laden: ungeprüfte Packs spielbar, Persistenz/temporärer Import, Ersetzen/Entfernen mit Bestätigung, integrierter Schutz, scrollbare variable Auswahl | Erfüllt | `js/packs.js`, `js/main.js`, `tests/packs.test.cjs`, Browserfälle inkl. 200 Höhlen, Neuladen unter `file://` und HTTP |
+| Laden: ID-basierter Fortschritt, revisions-/regelgebundene Partien/Replays/Bestwerte, Ergänzung/Umsortierung/Änderungen | Erfüllt | Inhaltsabbild und Historie, `tests/level-content.test.cjs`, `tests/legacy-compatibility.test.cjs`, Speicher-/Packtests; ADR 0004/0005, keine behauptete Äquivalenz geänderter Level |
+| Externe Formate und Kompatibilität | Erfüllt | `docs/level-format.md` grenzt C-Text/BDCFF, Wasser/Verfolger und Konstruktionsanweisungen ab; keine Fremdformatunterstützung oder Nutzungsrechte behauptet |
+| Steuerung: gesamte Tastaturbelegung, Maus, Standard-/Competition-Pro-Profil, Hotplugging/Deadzone/Richtungen, Gerätehinweise/API-Grenzen, Scrollschutz | Teilweise | `js/input.js`, `js/gamepad.js`, Eingabe-/Gamepadtests und simulierte Browserprofile; aktueller echter Competition-Pro-/Browserlauf offen in [#16](https://github.com/DerIngo/sturzstein/issues/16) |
+| Technik: Canvas/60-FPS-Ziel, Modultrennung, fester deterministischer Tick, expliziter RNG, Interpolation, Sprungschutz, DOM-freie Tests | Erfüllt | `js/renderer.js`, `js/clock.js`, `js/tempo.js`, `js/simulation.js`; vollständige Tickvergleiche aller Lösungen in drei Tempostufen, Render-/Kameratests; Messgrenzen oben |
+| Technik: eigene WebAudio-Effekte, Freigabe erst nach Eingabe, Lautstärke/Stumm | Teilweise | `js/audio.js`, elf Audiotests und Browseranbindung inkl. Zeitwarnung; echter Klang-/Balance-Hörtest offen in [#14](https://github.com/DerIngo/sturzstein/issues/14) |
+| Benutzeroberfläche: Titelmenü, Fortsetzen/Auswahl/Hilfe/Einstellungen, HUD/Quote/Ausgang, Pause/Sieg/Niederlage/Ursache, Rückspulfeedback | Erfüllt | `index.html`, `js/screens.js`, `js/main.js`, Menü-/HUD-/Niederlagen-Browserfälle; keine Sokoban-Zähler |
+| Qualität und Abnahme: Mechanik-/Zustands-/Import-/Bundle-/Replaytests, wartbare Struktur, deutsche Start-/Pack-/Architekturdoku, Quellen, keine Pflicht-TODOs | Erfüllt | oben genannte vollständige Prüfungen; README samt Pack-Schrittfolge, `docs/`, klassische modulare Skripte; keine neuen Pflichtfunktionslücken gefunden |
+| Qualität und Abnahme: ehrliche Browser-/Hardware-/menschliche Gesamtprüfung | Teilweise | technische Nachweise vorhanden; Edge, aktueller echter Controller, Hör-/Spiel-/Kameraurteil und Tempo-Standardwahl offen, [Checkliste](nutzertest.md), [#16](https://github.com/DerIngo/sturzstein/issues/16), [#18](https://github.com/DerIngo/sturzstein/issues/18) |
+| Recherchehinweis zur Vorlage: Referenzen und Lizenzgrenzen beachten | Erfüllt | `PROMPT.md`, `docs/rules.md`, `docs/level-format.md`; keine Übernahme aus den genannten Repositories oder Kartensammlungen |
+
+**Ergebnis:** 28 Gruppen abgeglichen, davon **21 erfüllt / 7 teilweise / 0 ungeprüft**.
+„0 ungeprüft“ heißt nicht „vollständig abgenommen“: Die sieben teilweisen Gruppen
+bleiben durch die verlinkten offenen Issues abgedeckt. Es wurde keine zusätzliche
+unabgedeckte Pflichtfunktionslücke festgestellt, daher **kein neues Issue** angelegt.
+Bei späteren Nutzertest-Mängeln sind Korrektur oder eigene verlinkte Issues erforderlich.
+
+Bei diesem Abgleich korrigiert: veraltete Freischaltungshinweise in Oberfläche/README,
+alte Gegner-Replayzahlen, Replay-Beispielrevision, widersprüchliche historische
+Speicherformat-/Planungsformulierungen und Versionsangaben. Die README enthält jetzt
+eine ausdrückliche Schrittfolge zum Erstellen, Importieren und dauerhaften Mitliefern
+eigener Packs. Keine Simulationsregeln, Levelinhalte oder Datenformatversionen geändert.
+
+## Veröffentlichung und ausstehende Abnahme
+
+GitHub Pages veröffentlicht `main` aus `/` unter https://deringo.github.io/sturzstein/.
+Deployment und frischer öffentlicher Playwright-Kurztest werden nach dem Push im
+[#16-Kommentar](https://github.com/DerIngo/sturzstein/issues/16) mit Commit/Run nachgewiesen:
+Laden, 21 Höhlen, Tempoeinstellung und startbare Höhle.
+Keine eigenen Workflows, Releases oder zusätzlichen Repository-Einstellungen.
+
+**Noch offen:** vollständige manuelle Browsermatrix (insbesondere Edge), echter
+Competition Pro, Hörtest, menschlicher Kampagnendurchgang mit Fairness-/Schwierigkeits-/
+Zeitlimit-/Grindurteil, Kameragefühl und Entscheidung über das Standardtempo.
+Die [abhakbare Nutzertest-Checkliste](nutzertest.md) enthält erwartete Ergebnisse und
+Issue-Zuordnung. #14–#21 bleiben bis zur jeweiligen Nutzerabnahme offen;
+#16 bleibt ausdrücklich **needs-feedback**, das Browsermatrix-Kriterium unabgehakt.

@@ -424,8 +424,21 @@ Die genauen Abnahmekriterien stehen in den Issues #17 bis #21 sowie in den Nacha
 - [x] Formatbeispiel, Parameter, Versionsregeln, Speicherfehlerverhalten und Gamepad-Webserveralternative sind erklärt.
 - [x] Quellen, eigene Asset-Erzeugung, etwaige Fremdlizenzen und bewusste Regelabweichungen sind dokumentiert.
   Keine ungeklärten Originalinhalte und keine TODO-Platzhalter für Pflichtfunktionen.
-- [ ] Alle Prompt-Anforderungen sind gegen das Ergebnis geprüft; verbleibende Abweichungen werden als
+- [x] Alle Prompt-Anforderungen sind gegen das Ergebnis geprüft; verbleibende Abweichungen werden als
   offene Arbeit behandelt oder vom Nutzer ausdrücklich als Umfangsänderung bestätigt.
+
+**Nacharbeit zu #16, Stand 29. November 2026**
+
+- [x] Alle sechs automatisierten Prüfaufrufe erneut ausgeführt und bestanden;
+  aktuelle Zahlen, Browser-/Werkzeugversionen, Umgebung und Messgrenzen stehen im
+  [Prüfstand](docs/verification.md).
+- [x] Vollständiger erneuter [Prompt-Abgleich](docs/verification.md#erneuter-vollständiger-prompt-abgleich):
+  28 Gruppen, 21 technisch erfüllt und sieben teilweise; offene Abnahmen bleiben als solche benannt.
+- [x] [Gesammelte Nutzertest-Checkliste](docs/nutzertest.md) mit erwarteten Ergebnissen
+  und Issue-Zuordnung liegt vor und ist aus der README verlinkt.
+- [ ] Ergebnisse des gesammelten Nutzertests dokumentieren; Mängel beheben oder als
+  verlinkte Issues erfassen. Insbesondere Edge-/Controllerlauf, Hörtest, Tempoentscheidung,
+  Kampagnenfairness einschließlich Wiederholungsmustern und hohen Quoten bleiben offen.
 
 **Prüfung:** Zusammenhängender Ablauf vom frischen Start über Kampagne, Rückspulen und Fortsetzen
 bis zum Import eines zusätzlichen Packs; abschließende lokale Nutzerabnahme.
