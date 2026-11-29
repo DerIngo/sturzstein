@@ -1,60 +1,70 @@
 {
   "formatVersion": 2,
   "packId": "sturzstein-einstieg",
-  "levelId": "vier-ecken",
+  "levelId": "wechselkurs",
   "levelRevision": 1,
   "ruleVersion": 1,
-  "seed": 1342,
+  "seed": 2671,
   "usedRewind": false,
   "inputs": [
     {
-      "ticks": 4,
+      "ticks": 6,
       "direction": "right",
       "grab": false
     },
     {
-      "ticks": 2,
-      "direction": "down",
+      "ticks": 1,
+      "direction": null,
       "grab": false
     },
     {
-      "ticks": 3,
-      "direction": "left",
-      "grab": false
-    },
-    {
-      "ticks": 3,
-      "direction": "down",
-      "grab": false
-    },
-    {
-      "ticks": 4,
+      "ticks": 7,
       "direction": "right",
       "grab": false
     },
     {
-      "ticks": 2,
-      "direction": "up",
+      "ticks": 1,
+      "direction": null,
+      "grab": false
+    },
+    {
+      "ticks": 7,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": null,
+      "grab": false
+    },
+    {
+      "ticks": 8,
+      "direction": "right",
       "grab": false
     },
     {
       "ticks": 5,
-      "direction": "right",
-      "grab": false
-    },
-    {
-      "ticks": 3,
-      "direction": "up",
-      "grab": false
-    },
-    {
-      "ticks": 2,
-      "direction": "right",
-      "grab": false
-    },
-    {
-      "ticks": 6,
       "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 19,
+      "direction": "left",
+      "grab": false
+    },
+    {
+      "ticks": 17,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 7,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 22,
+      "direction": "left",
       "grab": false
     }
   ]

@@ -7,7 +7,7 @@ const Storage = require("../js/storage.js");
 const Content = require("../js/level-content.js");
 const { RewindHistory } = require("../js/rewind.js");
 const fixture = require("./fixtures/b287998.json");
-const pack = require("../levels/einstieg.json");
+const pack = { ...fixture.pack, levels: fixture.pack.levels.map((level) => ({ ...level, revision: 2 })) };
 
 function disk(profile) {
   return {

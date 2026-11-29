@@ -1,10 +1,10 @@
 {
   "formatVersion": 2,
   "packId": "sturzstein-einstieg",
-  "levelId": "labyrinthkern",
+  "levelId": "kaeferbogen",
   "levelRevision": 1,
   "ruleVersion": 1,
-  "seed": 1453,
+  "seed": 1031,
   "usedRewind": false,
   "inputs": [
     {
@@ -13,43 +13,33 @@
       "grab": false
     },
     {
-      "ticks": 3,
+      "ticks": 1,
       "direction": "down",
       "grab": false
     },
     {
-      "ticks": 2,
-      "direction": "left",
-      "grab": false
-    },
-    {
-      "ticks": 2,
-      "direction": "down",
-      "grab": false
-    },
-    {
-      "ticks": 5,
+      "ticks": 11,
       "direction": "right",
       "grab": false
     },
     {
-      "ticks": 4,
+      "ticks": 7,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 12,
+      "direction": "left",
+      "grab": false
+    },
+    {
+      "ticks": 1,
       "direction": "up",
       "grab": false
     },
     {
-      "ticks": 4,
+      "ticks": 11,
       "direction": "right",
-      "grab": false
-    },
-    {
-      "ticks": 3,
-      "direction": "down",
-      "grab": false
-    },
-    {
-      "ticks": 6,
-      "direction": "left",
       "grab": false
     },
     {
@@ -58,8 +48,23 @@
       "grab": false
     },
     {
-      "ticks": 8,
+      "ticks": 2,
+      "direction": "left",
+      "grab": false
+    },
+    {
+      "ticks": 2,
+      "direction": "up",
+      "grab": false
+    },
+    {
+      "ticks": 6,
       "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "down",
       "grab": false
     }
   ]

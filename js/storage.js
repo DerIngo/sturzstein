@@ -5,6 +5,7 @@
   const Packs = root.Sturzstein?.Packs ?? require("./packs.js");
   const Tempo = root.Sturzstein?.Tempo ?? require("./tempo.js");
   const Content = root.Sturzstein?.LevelContent ?? require("./level-content.js");
+  const levelHistory = root.Sturzstein?.levelHistory ?? require("./level-history.js");
   const KEY = "sturzstein.save";
   const limits = Object.freeze({ bytes: 8 * 1024 * 1024, entries: 10000 });
   const fresh = () => ({ formatVersion: 4, settings: { showHints: true, volume: 0.35, muted: false, tempo: Tempo.DEFAULT }, progress: [], bests: [], session: null, importedPacks: [] });
@@ -174,7 +175,10 @@
     return { pack, state: structuredClone(state), recorder, tempo: runTempo };
   }
   function syncProgress(data, pack, campaign = true) {
-    let slots = 3;
+    const currentIds = new Set(pack.levels.map((level) => level.id));
+    // Entfernte, bereits erreichte Höhlen geben Plätze für ihre Nachfolger frei, keine Siege.
+    let slots = 3 + (campaign ? data.progress.filter((entry) =>
+      entry.packId === pack.id && entry.unlocked && !currentIds.has(entry.levelId)).length : 0);
     for (const level of pack.levels) {
       let entry = data.progress.find((item) => item.packId === pack.id && item.levelId === level.id);
       if (!entry) {
@@ -184,6 +188,24 @@
       if (entry.solved) entry.unlocked = true;
       else if (!campaign || slots-- > 0) entry.unlocked = true;
     }
+  }
+  function isRetiredSession(session, builtins) {
+    const replay = Replay.validateReplay(session.replay);
+    const pack = builtins.find((entry) => entry.id === replay.packId);
+    if (!pack) return false;
+    const current = pack.levels.find((entry) => entry.id === replay.levelId);
+    if (current && Content.compatibleRevision(pack.id, current, replay.levelRevision)) return false;
+    if (current && (current.revision <= replay.levelRevision || !levelHistory.some((entry) =>
+      entry.packId === pack.id && entry.levelId === current.id && entry.revision === current.revision
+      && entry.content === Content.content(current)))) return false;
+    const historical = levelHistory.find((entry) => entry.packId === pack.id
+      && entry.levelId === replay.levelId && entry.revision === replay.levelRevision);
+    if (!historical) return false;
+    // Nur eine vollständig valide historische Partie darf ausgesondert werden, kein defektes Profil.
+    restoreSession(session, [{ ...pack, levels: [{ ...JSON.parse(historical.content),
+      id: replay.levelId, revision: replay.levelRevision, name: "Frühere Höhle",
+      description: "Historische Kampagnenpartie", difficulty: 1 }] }]);
+    return true;
   }
   function bestFor(data, pack, level, usedRewind, tempo = data.settings.tempo) {
     return data.bests.filter((entry) => entry.packId === pack.id && entry.levelId === level.id
@@ -203,6 +225,7 @@
       this.storage = null;
       this.lastText = null;
       this.message = null;
+      let retired = false;
       try {
         this.storage = access();
         const text = this.storage.getItem(KEY);
@@ -211,9 +234,17 @@
           if (text.length > limits.bytes || new TextEncoder().encode(text).length > limits.bytes) fail("Datei", "Größer als 8 MiB.");
           this.data = validateData(JSON.parse(text));
           this.packs = [...packs, ...Packs.validateCollection(this.data.importedPacks ?? [], packs)];
-          if (this.data.session !== null) this.restored = restoreSession(this.data.session, this.packs);
+          if (this.data.session !== null) {
+            try { this.restored = restoreSession(this.data.session, this.packs); }
+            catch (error) {
+              if (!isRetiredSession(this.data.session, this.builtins)) throw error;
+              this.data.session = null;
+              retired = true;
+            }
+          }
         }
-        this.report(this.restored ? "Partie geladen. Erst bewusst fortsetzen; Offlinezeit wird nicht abgezogen." : "Lokaler Speicher bereit. Gespeichert wird nur in diesem Browser.");
+        this.report(retired ? "Die frühere Kampagnenpartie passt nicht mehr zur überarbeiteten Höhle und kann nicht fortgesetzt werden. Fortschritt und frühere Bestwerte bleiben erhalten; bitte eine Höhle neu beginnen."
+          : this.restored ? "Partie geladen. Erst bewusst fortsetzen; Offlinezeit wird nicht abgezogen." : "Lokaler Speicher bereit. Gespeichert wird nur in diesem Browser.");
       } catch (error) {
         this.blocked = true;
         this.report(`Speicher nicht geladen (${error.name}): ${error.message} Browserdaten bleiben unverändert; vorerst nur temporäres Spielen.`, error);

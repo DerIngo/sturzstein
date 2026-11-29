@@ -2,7 +2,7 @@
   "formatVersion": 2,
   "packId": "sturzstein-einstieg",
   "levelId": "kristallkette",
-  "levelRevision": 2,
+  "levelRevision": 3,
   "ruleVersion": 1,
   "seed": 389,
   "usedRewind": false,
@@ -50,6 +50,26 @@
     {
       "ticks": 3,
       "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 2,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 7,
+      "direction": "left",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 4,
+      "direction": "left",
       "grab": false
     }
   ]

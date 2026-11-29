@@ -23,7 +23,7 @@ npm run test:browser
 
 Die DOM-unabhängigen Tests decken Simulation, Eingaben, Gegner, Amöbe, Umwandlungswand,
 Rückspulen, Speicherung, Import, Audiosteuerung und Kampagnenmetadaten ab. `npm run replay`
-spielt sämtliche 20 mitgelieferten Level bis zum Sieg; jedes lässt mindestens 30 Prozent und
+spielt sämtliche 21 mitgelieferten Level bis zum Sieg; jedes lässt mindestens 30 Prozent und
 10 Höhlensekunden des Zeitlimits übrig. Die Playwright-Suite startet Chromium und Firefox jeweils
 über `file://` und HTTP. Sie prüft Tastatur, simulierte Gamepads beider Profile, Fokusverlust,
 Canvas-Skalierung, Import, Fortsetzen, Replays und Audioeinstellungen. Der zusammenhängende
@@ -87,6 +87,61 @@ prüfbares Revision-1-Replay und laden erneut. Die Fingerabdrücke stimmen mit N
 Eine menschliche Sicht-/Spielprüfung, Edge- oder echte Controllerprüfungen wurden
 für S19 nicht ausgeführt; die gemeinsame Nutzerabnahme bleibt offen.
 
+### Kampagnenneugestaltung seit S15-Nacharbeit
+
+Am 29. November 2026 geprüft, Node.js **24.13.1**, Chromium **159.0.8154.6** und
+Firefox **159.0**, gleiche Linux-/WSL2-Umgebung wie oben:
+
+| Prüfung | Tatsächliches Ergebnis |
+|---|---|
+| `npm test` | **171/171** bestanden; einschließlich 30 neutraler Startticks aller 21 Höhlen, Ersatzfreigaben, historischer Partien und Routenwerkzeug |
+| `npm run check` | bestanden: Syntax, **44** historische Inhaltsbelege, Bundleabgleich und erstmals verpflichtende strikte Kampagnenprüfung |
+| `npm run replay` | **21/21 Siege**, zusammen **2.090 Ticks / 209,0 Höhlensekunden**, ohne Rückspulen |
+| `npm run campaign` / `-- --strict` | **0 Verstöße**, keine Ausnahmen oder abgeschwächten Schwellen |
+| `npm run test:browser` | **116/116** bestanden, Chromium/Firefox jeweils `file://` und HTTP, **3,4 Minuten** |
+| `npm run perf` | erfolgreich gemessen; Messwerte unten |
+
+Die Kampagne enthält 20 Startkarten mit Felsen, sechs mit Amöbe, sieben mit Umwandlungswand
+und 13 größer als 20×12. Das 64×32-Finale hat die längste Lösung (303 Ticks);
+die zweite Hälfte benötigt im Mittel 138,7 statt 56,4 Ticks, Faktor 2,46.
+Zeitnutzung 25,0–38,3 %, kleinste Restzeit 10,2 s. Die erste Höhle gewinnt jetzt nach
+50 Ticks mit 11,0 s Rest und 41 Punkten. Alle Einzelwerte, Quoten und Begründungen stehen
+in [campaign.md](campaign.md#höhlen-und-messwerte).
+
+Die zusätzlichen vier Browserfälle spielen das **echte Kampagnenfinale** über die
+Oberfläche bis zum Sieg, vergleichen den vollständigen Zustand mit dem Replay und
+prüfen Folgen in beiden Kameraachsen sowie Kartenrandgrenzen. Vorhandene S21-Fälle
+prüfen weiterhin Glättung, Rückspulen, Laden, Neustart und kleine Höhlen.
+Bestehende Gegner-/Amöben-/Tempoabläufe wurden für die neue Reihenfolge und Route angepasst.
+Die S19-Äquivalenztests benutzen ausdrücklich das historische Pack; neue Inhalte sind
+nicht mit alten Revisionen gleichgesetzt.
+
+Der Migrationsfall umfasst ein Profil mit allen 20 alten Siegen sowie gültige alte
+Partien der ersetzten/behaltenen Höhlen. Alle neuen IDs bleiben anwählbar, erhalten
+aber keine erfundenen Siege; inkompatible Bestwerte werden nicht angezeigt.
+Defekte historische Zustände und unbekannte Revisionen bleiben schreibgeschützt.
+
+**Bildprüfung:** Neun lokale Canvas-PNGs von sieben Höhlen wurden unter Chromium über
+`file://` erzeugt und angesehen: erste Schritte, Abrollnische, Rollsteg, Kristallkette, grüne Kammer,
+Zeitader und Tiefenakkord; die letzten beiden jeweils am Start und unterwegs.
+Figur, Erdstützen, Felsgruben, 3×3-Explosionsabstand und Amöbenverschlüsse waren lesbar;
+die großen Unterwegsbilder zeigen andere Kameraausschnitte. Die lokalen Bilder und
+Hilfsdateien wurden vor dem Commit gelöscht.
+
+**Leistungsnachprüfung**, unverändertes reproduzierbares S21-Verfahren, Headless/DPR 1:
+
+| Browser / Karte | Render-p95 je Block (ms) | größtes Rückspul-p95 (ms) | größtes Lade-p95 (ms) |
+|---|---|---:|---:|
+| Chromium / 128×128 | 0,3 / 0,3 / 0,4 / 0,3 / 0,4 | 6 | 29,7 |
+| Chromium / 48×32 | 0,7 / 0,4 / 0,4 / 0,7 / 0,4 | 0,5 | 3,1 |
+| Firefox / 128×128 | 2 / 2 / 1 / 2 / 2 | 13 | 36 |
+| Firefox / 48×32 | 2 / 2 / 2 / 2 / 2 | 1 | 4 |
+
+Das ist eine CPU-/Canvas-Aufrufmessung synthetischer Prüfkarten, keine garantierte
+60-FPS-Präsentation der Kampagne auf beliebiger Hardware. Keine neue Prüfung in Edge,
+kein echter Controller-/Hardwaretest und **kein menschlicher Kampagnendurchgang**.
+Die gemeinsame Nutzerabnahme zu Schwierigkeit, Fairness, Tempo und Spielgefühl bleibt offen.
+
 ## Große Höhle und Rückspulgrenze
 
 Eine synthetische 128×128-Höhle mit 16.384 belegten Rasterfeldern und vielen beweglichen
@@ -122,7 +177,8 @@ jeweils über `file://` und HTTP:
 Der große Ausschnitt wurde als PNG erzeugt und angesehen: pixelgenaue, scharfe Kacheln,
 lesbare Figur und getrennte Kammern. Die PNG und übrigen lokalen Messartefakte wurden danach
 entfernt. Dies ist keine menschliche Sicht-/Spielabnahme.
-Die Kampagne bleibt unverändert; echte große Kampagnenhöhlen folgen erst in #15.
+Bei S21 blieb die Kampagne unverändert; die echten großen Kampagnenhöhlen sind nun
+mit der oben dokumentierten S15-Nacharbeit enthalten.
 
 #### Reproduzierbares Messverfahren
 
@@ -245,7 +301,7 @@ Edge, echte Controllerhardware und menschliche Spiel-/Kameraabnahme wurden in S2
 - Die Web-Audio-Ausgabe wurde automatisiert auf erste Nutzerinteraktion, Ereigniserzeugung,
   Begrenzung gleichzeitig aktiver Töne, sofortiges Stillsetzen und gespeicherte Einstellungen
   geprüft. Ein Mensch muss die tatsächliche Lautstärke und Klangwirkung noch hören.
-- Die 20 Level haben erfolgreiche Replays, eindeutige Seeds und dokumentierte Lernziele,
+- Die 21 Level haben erfolgreiche Replays, eindeutige Seeds und dokumentierte Lernziele,
   Schwierigkeitswerte und Zeitbudgets. Verständlichkeit, Schwierigkeit und Fairness brauchen
   noch den angekündigten menschlichen Kampagnendurchgang.
 - Edge-Datei-/HTTP-Läufe mit Tastatur und Competition Pro sowie die abschließende lokale

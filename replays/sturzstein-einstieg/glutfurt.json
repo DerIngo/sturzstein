@@ -1,0 +1,96 @@
+{
+  "formatVersion": 2,
+  "packId": "sturzstein-einstieg",
+  "levelId": "glutfurt",
+  "levelRevision": 1,
+  "ruleVersion": 1,
+  "seed": 2909,
+  "usedRewind": false,
+  "inputs": [
+    {
+      "ticks": 3,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 20,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 11,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 7,
+      "direction": "left",
+      "grab": false
+    },
+    {
+      "ticks": 4,
+      "direction": "up",
+      "grab": false
+    },
+    {
+      "ticks": 2,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 7,
+      "direction": "left",
+      "grab": false
+    },
+    {
+      "ticks": 2,
+      "direction": "up",
+      "grab": false
+    },
+    {
+      "ticks": 4,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 7,
+      "direction": "left",
+      "grab": false
+    },
+    {
+      "ticks": 2,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 2,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 2,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": null,
+      "grab": false
+    },
+    {
+      "ticks": 20,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 2,
+      "direction": "down",
+      "grab": false
+    }
+  ]
+}

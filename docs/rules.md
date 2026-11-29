@@ -28,8 +28,12 @@ Der Standard Schnell und die Stufenwahl stehen zur gemeinsamen Endabnahme, siehe
 [Entscheidung 0003](decisions/0003-spieltempo-und-bestwerte.md).
 
 Die Hauptkampagne lässt gelöste Level sowie die ersten drei ungelösten Level in Pack-Reihenfolge zu.
-Zusatzpacks lassen alle Level zu. Ein Kampagnenlevel muss mindestens 30 % und mindestens 10 Sekunden
-mehr Zeit bieten als der erfolgreiche Lösungsreplay benötigt (größere Reserve gilt).
+Bereits erreichte Freigaben bleiben erhalten; jede freigeschaltete, inzwischen entfernte ID
+ergänzt einen Platz für die neue Reihenfolge, ohne einen neuen Sieg zu erzeugen.
+Zusatzpacks lassen alle Level zu. Ein Kampagnenreplay nutzt 25–70 % des Zeitlimits;
+mindestens 30 % und zusätzlich mindestens 10 Sekunden müssen übrig bleiben (größere Reserve gilt).
+Begründete, revisionsgebundene Unterschreitungen der 25 % regelt ausschließlich
+[die Kampagnenprüfung](campaign.md#ereignisse-und-zeitausnahmen); aktuell gibt es keine.
 Das ersetzt nicht den menschlichen Fairness-/Schwierigkeitstest.
 
 ## Tick-Reihenfolge

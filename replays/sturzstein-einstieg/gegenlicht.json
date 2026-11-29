@@ -1,0 +1,156 @@
+{
+  "formatVersion": 2,
+  "packId": "sturzstein-einstieg",
+  "levelId": "gegenlicht",
+  "levelRevision": 1,
+  "ruleVersion": 1,
+  "seed": 4591,
+  "usedRewind": false,
+  "inputs": [
+    {
+      "ticks": 4,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": true
+    },
+    {
+      "ticks": 6,
+      "direction": null,
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 2,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 3,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "left",
+      "grab": false
+    },
+    {
+      "ticks": 4,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 2,
+      "direction": "up",
+      "grab": false
+    },
+    {
+      "ticks": 23,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "up",
+      "grab": false
+    },
+    {
+      "ticks": 7,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": null,
+      "grab": false
+    },
+    {
+      "ticks": 9,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": null,
+      "grab": false
+    },
+    {
+      "ticks": 4,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 5,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 11,
+      "direction": "left",
+      "grab": false
+    },
+    {
+      "ticks": 8,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 16,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 34,
+      "direction": "left",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "up",
+      "grab": false
+    },
+    {
+      "ticks": 2,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 8,
+      "direction": "left",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 7,
+      "direction": "left",
+      "grab": false
+    }
+  ]
+}

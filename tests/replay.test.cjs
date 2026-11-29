@@ -3,7 +3,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const Sim = require("../js/simulation.js");
@@ -15,13 +14,13 @@ const root = path.join(__dirname, "..");
 test("Beispielreplay erreicht den Sieg mit berichteten Ticks und Restzeit", () => {
   const { state, ticks, remainingSeconds } = Replay.play(pack, solution);
   assert.equal(state.status, "won");
-  assert.equal(ticks, 38);
-  assert.equal(remainingSeconds, 116.2);
+  assert.equal(ticks, 50);
+  assert.equal(remainingSeconds, 11);
   assert.equal(state.collected, 3);
 });
 
-test("Kampagne hat 20 gestaffelte Level mit festen Seeds, Lernzielen und geprüfter Zeitreserve", () => {
-  assert.equal(pack.levels.length, 20);
+test("Kampagne hat mindestens 20 gestaffelte Level mit festen Seeds, Lernzielen und geprüfter Zeitreserve", () => {
+  assert.ok(pack.levels.length >= 20);
   const seeds = new Set();
   let previousDifficulty = 0;
   for (const level of pack.levels) {
@@ -36,6 +35,18 @@ test("Kampagne hat 20 gestaffelte Level mit festen Seeds, Lernzielen und geprüf
     const result = Replay.play(pack, replay);
     assert.equal(result.state.status, "won", level.id);
     assert.ok(result.remainingSeconds >= Math.max(10, level.timeLimit * 0.3), `${level.id}: zu wenig Zeitreserve`);
+    const available = result.state.collected + result.state.board.filter((cell) => cell.type === "gem").length;
+    assert.ok(level.quota < available, `${level.id}: keine freie Edelsteinreserve`);
+  }
+});
+
+test("Alle Kampagnenhöhlen bleiben die ersten 30 Ticks ohne Eingabe frei von Starttreffern", () => {
+  for (const level of pack.levels) {
+    const state = Sim.createState(pack, level.id);
+    for (let tick = 0; tick < 30; tick++) {
+      Sim.step(state, { direction: null, grab: false });
+      assert.equal(state.status, "playing", `${level.id}, Tick ${state.tick}: ${state.reason}`);
+    }
   }
 });
 
@@ -72,12 +83,14 @@ test("Pack-/Levelidentität, Revision, Regelversion und Anfangsseed werden nicht
   for (const [field, value, message] of [
     ["packId", "anderes-pack", /Pack-ID/],
     ["levelId", "fehlt", /Unbekanntes Level/],
-    ["levelRevision", 3, /levelRevision.*inkompatibel/],
+    ["levelRevision", solution.levelRevision + 1, /levelRevision.*inkompatibel/],
     ["ruleVersion", 2, /ruleVersion.*Version/],
     ["formatVersion", 3, /formatVersion.*Version/],
     ["seed", 0, /seed.*inkompatibel/],
   ]) {
-    assert.throws(() => Replay.play(pack, { ...solution, [field]: value }), message);
+    const candidate = { ...solution, [field]: value };
+    if (field === "formatVersion") delete candidate.usedRewind;
+    assert.throws(() => Replay.play(pack, candidate), message);
   }
   const extended = structuredClone(pack);
   extended.revision++;
@@ -104,7 +117,7 @@ test("Ungültige Replaydaten und übergroße Eingaben liefern genaue Fehler", ()
   const recorder = new Replay.Recorder(pack, solution.levelId);
   assert.throws(() => recorder.record({ direction: "diagonal", grab: false }), /Tick-Eingabe/);
   assert.equal(recorder.ticks, 0);
-  for (let tick = 0; tick < 1200; tick++) recorder.record({ direction: null, grab: false });
+  for (let tick = 0; tick < pack.levels[0].timeLimit * 10; tick++) recorder.record({ direction: null, grab: false });
   assert.throws(() => recorder.record({ direction: null, grab: false }), /Maximale Tickzahl/);
 });
 
@@ -112,8 +125,8 @@ test("Abbruch, Niederlage, Zeitablauf und Eingaben nach Spielende sind keine gü
   const idle = (ticks) => ({ ...solution, inputs: [{ ticks, direction: null, grab: false }] });
   assert.throws(() => Replay.play(pack, { ...solution, inputs: [] }), /Kein Sieg.*0 Ticks/);
   assert.throws(() => Replay.play(pack, idle(1)), /Kein Sieg.*Eingaben enden/);
-  assert.throws(() => Replay.play(pack, idle(1200)), /Zeit ist abgelaufen/);
-  assert.throws(() => Replay.play(pack, idle(1201)), /Levelzeitlimit/);
+  assert.throws(() => Replay.play(pack, idle(pack.levels[0].timeLimit * 10)), /Zeit ist abgelaufen/);
+  assert.throws(() => Replay.play(pack, idle(pack.levels[0].timeLimit * 10 + 1)), /Levelzeitlimit/);
   const loss = { ...solution, inputs: [
     { ticks: 1, direction: "right", grab: false }, { ticks: 4, direction: "down", grab: false },
     { ticks: 1, direction: "right", grab: false }, { ticks: 1, direction: "down", grab: false },
@@ -128,13 +141,13 @@ test("Abbruch, Niederlage, Zeitablauf und Eingaben nach Spielende sind keine gü
 });
 
 test("CLI prüft alle Beispiele oder ein Dateipaar; Fehler ergeben Exitstatus 1", (t) => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "sturzstein-replay-"));
+  const directory = fs.mkdtempSync(path.join(root, ".test-replay-"));
   const filename = path.join(directory, "test.json");
   t.after(() => { fs.rmSync(filename, { force: true }); fs.rmdirSync(directory); });
   const run = (args) => spawnSync(process.execPath, ["tools/replay.cjs", ...args], { cwd: root, encoding: "utf8", timeout: 10000 });
   const all = run([]);
   assert.equal(all.status, 0, all.stderr);
-  assert.match(all.stdout, /SIEG.*38 Ticks.*116\.2 Sekunden Restzeit/);
+  assert.match(all.stdout, /SIEG.*50 Ticks.*11\.0 Sekunden Restzeit/);
   fs.writeFileSync(filename, JSON.stringify(solution));
   assert.equal(run(["levels/einstieg.json", filename]).status, 0);
   for (const value of [
@@ -155,11 +168,15 @@ test("CLI prüft alle Beispiele oder ein Dateipaar; Fehler ergeben Exitstatus 1"
 });
 
 test("Replayformat 2 kennzeichnet Rückspulen; Format 1 wird ohne Rückspulen übernommen", () => {
-  const legacy = Replay.validateReplay(solution);
+  const version1 = { ...solution, formatVersion: 1 };
+  delete version1.usedRewind;
+  const legacy = Replay.validateReplay(version1);
   assert.equal(legacy.formatVersion, 2);
   assert.equal(legacy.usedRewind, false);
   assert.deepEqual(Replay.play(pack, legacy), Replay.play(pack, solution));
-  assert.throws(() => Replay.validateReplay({ ...solution, formatVersion: 2 }), /usedRewind.*Pflichtfeld/);
+  const missing = { ...solution, formatVersion: 2 };
+  delete missing.usedRewind;
+  assert.throws(() => Replay.validateReplay(missing), /usedRewind.*Pflichtfeld/);
   assert.throws(() => Replay.validateReplay({ ...legacy, usedRewind: "false" }), /usedRewind.*Boolescher/);
   const assisted = { ...legacy, usedRewind: true };
   assert.equal(Replay.play(pack, assisted).usedRewind, true);

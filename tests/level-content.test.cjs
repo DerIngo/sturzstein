@@ -56,7 +56,8 @@ test("Historie weist geänderte Fingerabdrücke, Inhalte und doppelte Identität
 });
 
 test("Äquivalenz verlangt beide belegten Revisionen und exakten Spielinhalt, nicht nur IDs", () => {
-  const level = structuredClone(pack.levels[0]);
+  const entry = history.find((item) => item.packId === pack.id && item.levelId === "erste-schritte" && item.revision === 2);
+  const level = { ...JSON.parse(entry.content), id: entry.levelId, revision: 2 };
   assert.equal(Content.compatibleRevision(pack.id, level, 1), true);
   assert.equal(Content.compatibleRevision("anderes-pack", level, 1), false);
   assert.equal(Content.compatibleRevision(pack.id, { ...level, revision: 3 }, 1), false);

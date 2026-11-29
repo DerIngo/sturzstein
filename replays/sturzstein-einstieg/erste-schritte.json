@@ -1,11 +1,37 @@
 {
-  "formatVersion": 1,
+  "formatVersion": 2,
   "packId": "sturzstein-einstieg",
   "levelId": "erste-schritte",
-  "levelRevision": 2,
+  "levelRevision": 3,
   "ruleVersion": 1,
   "seed": 137,
+  "usedRewind": false,
   "inputs": [
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 4,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 2,
+      "direction": "left",
+      "grab": false
+    },
+    {
+      "ticks": 4,
+      "direction": "up",
+      "grab": false
+    },
     {
       "ticks": 3,
       "direction": "right",

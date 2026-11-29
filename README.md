@@ -16,7 +16,7 @@ geführt und durch die Vereinheitlichung nicht verändert.
 
 ## Aktueller Umfang
 
-Der spielbare Stand enthält 20 eigene Höhlen mit Graben, Sammeln, Schieben,
+Der spielbare Stand enthält 21 eigene Höhlen mit Graben, Sammeln, Schieben,
 Fall-/Abrollphysik, Zeitlimit, Sieg/Niederlage, Pause und Neustart.
 Seit S05 sind Standard-Gamepads und der Competition Pro (040b:6533) sowie geräteabhängige Bedienhinweise integriert.
 Seit S06 werden Partien als tickgenaue Replays aufgezeichnet und können heruntergeladen und geprüft werden.
@@ -31,9 +31,13 @@ Arbeitspakete und Abhängigkeiten: `ISSUE_PLAN.md`, aktueller Stand: GitHub-Issu
 Seit S11 lassen sich native JSON-Levelpacks importieren, auswählen, ersetzen und entfernen.
 Seit S14 begleiten eigene synthetisierte Töne wichtige Ereignisse. Lautstärke und Stummschaltung
 lassen sich einstellen und werden gespeichert. Audio beginnt erst nach einer Eingabe.
-Die 20 Höhlen führen von Graben und Sammeln über Gegner, Amöben und Umwandlungswände
-zu längeren Wegplanungsaufgaben. Zu jedem Level gehören ein Lernziel, ein begründetes Zeitbudget
-und ein geprüftes Lösungsreplay; der Spieltest zum Spielgefühl wird nach der technischen Fertigstellung ergänzt.
+Die überarbeiteten 21 Höhlen führen über getrennte Einführungen für Felsfall, Abrollen
+und Schieben zu Gegnern,
+Explosionsketten, Amöbenernte und kurzen Wandfenstern. 13 Höhlen nutzen größere Karten,
+das Finale misst 64×32 Felder. Später verlangen getrennte Werkstätten, Patrouillen und
+Rückwege gemeinsame Planung. Jede Höhle hat freie Edelsteinreserve, ein Lernziel,
+ein begründetes Zeitbudget und ein geprüftes Lösungsreplay (25–38,3 % Zeitnutzung).
+Der gesammelte menschliche Spieltest zu Fairness, Schwierigkeit und Tempo bleibt offen.
 
 ## Start
 
@@ -262,11 +266,12 @@ node tools/sprites.cjs
 
 `npm run bundle` wird nur nach Änderungen an `levels/*.json` benötigt.
 Die JSON-Dateien sind maßgeblich; `js/level-bundle.js` wird generiert und mitgeliefert.
-`npm run check` prüft JavaScript-Syntax sowie Übereinstimmung von Bundle und Quellen.
+`npm run check` prüft JavaScript-Syntax, Revisionshistorie, Übereinstimmung von Bundle und
+Quellen sowie alle strikten Kampagnenregeln.
 `npm run campaign` berichtet Inhalte, Lösungsdauer, Zeitnutzung, Größe und tatsächliche
 Replayereignisse der Einstiegskampagne sowie ihre Regelverstöße. Mit `npm run campaign -- --strict`
-führen Verstöße zu Exitcode 1; ohne Schalter bleibt die noch zu überarbeitende Kampagne prüfbar.
-Regeln, Schwellen, Zeitausnahmen, eigene Packs und die Pflichtaktivierung in #15:
+führen Verstöße zu Exitcode 1; diese Pflichtprüfung ist auch Teil von `npm run check`.
+Regeln, Schwellen, Zeitausnahmen, eigene Packs und die vollständige Höhlentabelle:
 [Kampagnenqualität](docs/campaign.md#automatische-kampagnenprüfung-s20).
 `tools/sprites.cjs` erzeugt die eigenen 16×16-Pixel-Grafiken in `assets/tiles.png` ausschließlich
 mit der Node-Standardbibliothek. Die fertige PNG liegt bei; keine Grafikwerkzeuge zum Spielen nötig.
@@ -318,10 +323,11 @@ node tools/replay.cjs levels/einstieg.json /pfad/zum/heruntergeladenen.replay.js
 
 Der Prüfer meldet Sieg, benötigte Ticks und Restzeit; fehlerhafte, inkompatible oder erfolglose
 Replays führen zu einem Fehlerstatus. Die erste Höhle ist mit dem mitgelieferten Replay in
-38 Ticks mit 116,2 Sekunden Restzeit lösbar. Format und Grenzen: [Replayformat](docs/replay-format.md).
+50 Ticks mit 11,0 Höhlensekunden Restzeit lösbar. Format und Grenzen: [Replayformat](docs/replay-format.md).
 Der Exportdialog ist in Chromium/Firefox automatisiert geprüft und wurde am 27. November 2026
 vom Nutzer unter Windows 11 / Edge abgenommen. Der heruntergeladene Nutzerlauf wurde erfolgreich
-bis zum Sieg abgespielt: 91 Ticks, 110,9 Sekunden Restzeit und 140 Punkte.
+bis zum Sieg abgespielt: 91 Ticks, 110,9 Sekunden Restzeit und 140 Punkte im damaligen
+Levelstand. Das ist keine Abnahme der jetzt neu gestalteten Kampagne.
 Visuelle Replay-Wiedergabe im Spiel ist nicht Teil dieses Schritts.
 
 ## Leveldaten und Architektur
@@ -337,8 +343,13 @@ bei Änderungen eine höhere Levelrevision; reine Text-/Schwierigkeitskorrekture
 Jede Packänderung verlangt weiterhin eine höhere Packrevision. `npm run check` erkennt
 Spielinhaltänderungen ohne Revisionserhöhung; das Historienwerkzeug überschreibt keine
 bestehenden Einträge. Revisionen niemals senken oder historische Inhaltsbelege löschen.
-Die ersten drei Kampagnenhöhlen erkennen ihre nachweislich gleichen Revisionen 1 und 2
-parallel an; Details und Arbeitsfolge stehen im [Levelformat](docs/level-format.md#identität-und-kompatibilität).
+Die früheren Revisionen 1 und 2 der ersten drei Einführungen sind historisch gleichwertig,
+die jetzige Revision 3 wegen geänderter Inhalte ausdrücklich nicht. Alte Fortschritte
+bleiben erhalten; entfernte, bereits erreichte Höhlen geben Plätze für die neuen IDs frei.
+Eine gültige, historisch belegte alte Kampagnenpartie wird mit sichtbarer Erklärung nicht
+fortgesetzt, ohne übrige Profildaten zu sperren. Details stehen im
+[Levelformat](docs/level-format.md#identität-und-kompatibilität) und
+[Kampagnenbericht](docs/campaign.md#fortschritt-und-revisionen).
 Im Spiel öffnet **Levelauswahl …** die Sammlung. **Levelpack importieren …** liest eine lokale
 JSON-Datei. Als kleine Vorlage dient [examples/meine-hoehlen.json](examples/meine-hoehlen.json).
 Speichere sie als Datei und importiere sie. Der Probegang ist mit zwei Schritten rechts lösbar.
@@ -350,7 +361,7 @@ und verlangt ebenfalls Bestätigung. Speicherfehler kennzeichnen Änderungen als
 [Entscheidungen](docs/decisions/) dokumentieren die technischen Verträge.
 Historische Referenzen und deren Lizenzgrenzen stehen im Rechercheabschnitt von `PROMPT.md`.
 Der technische Prüfstand, Browserumfang und ausstehende Nutzerprüfungen stehen in
-[docs/verification.md](docs/verification.md); die Reihenfolge der 20 Höhlen steht in
+[docs/verification.md](docs/verification.md); die Reihenfolge der 21 Höhlen steht in
 [docs/campaign.md](docs/campaign.md).
 
 ## Projektstruktur

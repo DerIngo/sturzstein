@@ -70,6 +70,7 @@ zusätzlich dieselbe API per CommonJS für Node-Tests. Kein Bundler, keine trans
 | `levels/*.json`, `js/level-bundle.js` | Maßgebliche Textdaten und generiertes, mitgeliefertes Bundle |
 | `tools/`, `tests/` | Bundle-/Asset-Erzeugung und automatisierte Prüfungen |
 | `tools/campaign.cjs`, `tools/campaign-rules.cjs` | Reine Kampagnenanalyse, zentrale Qualitätsschwellen und revisionsgebundene Zeitausnahmen; CLI-Bericht oder strikte Pflichtprüfung |
+| `tools/route.cjs` | Entwicklungswerkzeug: explizite Wegpunkte/Eingaben über sichere BFS-Schritte und dieselbe Simulation zu einem validierten Sieg-Replay |
 
 Seit S17 ist die Browseranbindung in diese vier klassischen Skripte aufgeteilt.
 `index.html` lädt zuerst `tempo.js`, dann `levels.js`, `level-history.js`, `level-content.js`
@@ -93,7 +94,8 @@ Metadatenpflege erhält bei gleicher Levelrevision Partien und Profildaten impor
 erkennt unversionierte Spielinhaltänderungen und sinkende Revisionen mitgelieferter Level.
 Die Historie hält Fingerabdruck und vollständiges kanonisches Inhaltsabbild je Identität.
 Revisionsäquivalenz verlangt den exakten Gleichheitsbeleg beider Einträge und des aktuellen Levels,
-nicht nur Hashgleichheit. So werden Revision 1 und 2 der ersten drei Höhlen parallel anerkannt.
+nicht nur Hashgleichheit. So werden die historischen Revisionen 1 und 2 der ersten drei
+Einführungen untereinander anerkannt, nicht jedoch deren nachgestaltete Revision 3.
 Zustand und Recorder behalten die tatsächlich gespielte Revision, alle übrigen Speicherprüfungen bleiben.
 Siehe [Entscheidung 0004](decisions/0004-spielinhalt-und-revisionshistorie.md).
 
@@ -335,6 +337,18 @@ Das versionierte Dokument verbindet Einstellungen, ID-basierten Fortschritt, rev
 Bestwerte je Rückspulklasse und maximal eine Partie aus vollständigem Zustand plus Replay.
 Bekannte und aktuell unbekannte Fortschritts-/Bestwerteinträge bleiben erhalten.
 Die initial drei ungelösten Kampagnenfreigaben werden ergänzt, bestehende Freigaben nicht zurückgenommen.
+Seit der S15-Neugestaltung geben früher freigeschaltete, entfernte IDs zusätzliche
+Freigabeplätze für Ersatzhöhlen, ohne deren Sieg vorzutäuschen. Die fünf behaltenen
+Einführungen erhalten Revision 3, 16 neue IDs ersetzen die bisherigen Labyrinth-/Schlusslevel
+und trennen Felsfall, Abrollen und Schieben in eigene Einführungen.
+`check` enthält nun die strikte Kampagnenprüfung; Schwellen bleiben unverändert.
+Das Pack bleibt reine Datenquelle, ohne neue Engine-/Renderer-/Menü-Sonderfälle.
+
+Eine inkompatible integrierte Partie wird nur dann ohne Profilschreibsperre ausgesondert,
+wenn ihr gesamter Zustand gegen einen vertrauenswürdigen historischen Inhalt gültig ist
+und die aktuelle Revision nachweislich geändert oder die ID entfernt wurde. Die Oberfläche
+meldet den Verlust der Fortsetzbarkeit ausdrücklich; Fortschritt und Bestwerte bleiben erhalten,
+Lesen überschreibt keine Daten. Defekte/unbekannte Partien und Zusatzpacks bleiben geschützt.
 
 `restoreSession` validiert Identität, Struktur und Zustandsinvarianten gegen die passende Leveldefinition.
 `Recorder.fromReplay` stellt Eingabeverlauf, Tickzähler, Seedbindung und Laufkennzeichnung wieder her.

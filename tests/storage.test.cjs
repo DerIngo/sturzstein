@@ -29,6 +29,65 @@ function run(source = pack, inputs = [{ ticks: 2, direction: "right", grab: fals
   return { state, recorder };
 }
 
+test("Alte Kampagnenfortschritte entsperren Ersatzhöhlen, ohne neue Siege oder kompatible Bestwerte zu erfinden", () => {
+  const removed = ["funkensteg", "knickwerk", "hohlweg", "zwei-kammern", "kreuzgang", "stufenpfad",
+    "schleifenring", "stillwasser", "wendeltreppe", "vier-ecken", "abzweigkammer", "gegenlauf",
+    "labyrinthkern", "lange-runde", "tiefenplan"];
+  const retained = ["erste-schritte", "glutkaefer-tor", "kristallkette", "gruene-kammer", "drei-schaechte"];
+  const oldIds = [...retained, ...removed];
+  const history = require("../js/level-history.js");
+  const oldPack = { ...pack, levels: oldIds.map((id) => {
+    const entry = history.filter((entry) => entry.packId === pack.id && entry.levelId === id)
+      .sort((a, b) => a.revision - b.revision)[0];
+    return { ...JSON.parse(entry.content), id, revision: entry.revision, name: id, description: id, difficulty: 1 };
+  }) };
+  for (const sessionId of [null, ...oldIds]) {
+    const data = store(memory()).save.data;
+    data.progress = oldIds.map((levelId) => ({ packId: pack.id, levelId, solved: true, unlocked: true }));
+    data.bests = require("./fixtures/b287998.json").cases[0].profile.bests.map((best) => ({ ...best, tempo: "fast" }));
+    if (sessionId) {
+      const state = Sim.createState(oldPack, sessionId);
+      const recorder = new Replay.Recorder(oldPack, sessionId);
+      Sim.step(state, recorder.record({ direction: null, grab: false }));
+      data.session = { state, replay: recorder.replay, tempo: "fast" };
+    }
+    const disk = memory(JSON.stringify(data)), before = disk.text;
+    const loaded = store(disk).save;
+    assert.equal(loaded.blocked, false);
+    assert.equal(disk.text, before);
+    assert.equal(loaded.restored, null);
+    assert.equal(loaded.data.session, null);
+    if (sessionId) assert.match(loaded.message, /frühere Kampagnenpartie/);
+    for (const level of pack.levels) {
+      const progress = loaded.data.progress.find((entry) => entry.levelId === level.id);
+      assert.equal(progress.unlocked, true, level.id);
+      assert.equal(progress.solved, retained.includes(level.id), level.id);
+    }
+    assert.deepEqual(loaded.data.bests, data.bests);
+    assert.equal(Storage.bestFor(loaded.data, pack, pack.levels[0], false), null);
+    assert.equal(loaded.persist(), true);
+    assert.equal(store(disk).save.blocked, false);
+  }
+});
+
+test("Teilfortschritt und Neuordnung erhalten erreichte IDs; defekte historische Partien bleiben geschützt", (t) => {
+  t.mock.method(console, "warn", () => {});
+  const data = store(memory()).save.data;
+  data.progress = ["erste-schritte", "glutkaefer-tor", "funkensteg"].map((levelId) =>
+    ({ packId: pack.id, levelId, unlocked: true, solved: true }));
+  Storage.syncProgress(data, pack);
+  assert.ok(data.progress.find((entry) => entry.levelId === "kristallkette").unlocked);
+  assert.equal(data.progress.find((entry) => entry.levelId === "tiefenakkord").unlocked, false);
+  const old = require("./fixtures/b287998.json").cases[0].profile;
+  const corrupt = structuredClone(old);
+  corrupt.session.state.remainingTicks--;
+  const disk = memory(JSON.stringify(corrupt)), before = disk.text;
+  const loaded = store(disk).save;
+  assert.equal(loaded.blocked, true);
+  assert.equal(loaded.persist(), false);
+  assert.equal(disk.text, before);
+});
+
 test("Partie wird vollständig geladen; Schubzustand, Seed 0 und Replay laufen identisch weiter", () => {
   const source = structuredClone(pack);
   Object.assign(source.levels[0], { width: 7, height: 5, seed: 0,
@@ -144,7 +203,7 @@ test("Rückspulkennzeichnung überlebt Laden und weiteres Rückspulen", () => {
   const loaded = store(disk).save.restored;
   assert.equal(loaded.recorder.replay.usedRewind, true);
   assert.deepEqual(loaded.state, restored);
-  assert.equal(loaded.state.remainingTicks, 1198);
+  assert.equal(loaded.state.remainingTicks, pack.levels[0].timeLimit * 10 - 2);
 });
 
 test("Gelöste Level und getrennte Bestwerte bleiben stabil; schlechtere Läufe ersetzen nichts", () => {

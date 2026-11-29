@@ -278,14 +278,32 @@ test("Optionale Ereignisausgabe lässt alle aktuellen Lösungen vollständig unv
   }
 });
 
-test("CLI berichtet die mangelhafte Kampagne, scheitert nur strikt und akzeptiert keine unbekannten Optionen", () => {
+test("CLI bestätigt die Kampagne auch strikt und akzeptiert keine unbekannten Optionen", () => {
   const run = (...args) => spawnSync(process.execPath, ["tools/campaign.cjs", ...args], { encoding: "utf8" });
   const report = run();
   assert.equal(report.status, 0, report.stderr);
   assert.match(report.stdout, /Regelverstöße/);
-  assert.equal(run("--strict").status, 1);
+  assert.equal(run("--strict").status, 0);
   const json = run("levels/einstieg.json", "--json");
   assert.equal(json.status, 0);
-  assert.equal(JSON.parse(json.stdout).rows.length, 20);
+  assert.equal(JSON.parse(json.stdout).rows.length, sourcePack.levels.length);
+  assert.deepEqual(JSON.parse(json.stdout).violations, []);
   assert.equal(run("--strcit").status, 1);
+});
+
+test("Routenwerkzeug verbindet sichere Wegpunkte erst nach explizitem Zwei-Tick-Schub zu einem Sieg", () => {
+  const { runner } = require("../tools/route.cjs");
+  const pack = { ...sourcePack, levels: [{ ...sourcePack.levels[0], width: 8, height: 5, quota: 0,
+    map: ["########", "#@O   X#", "#.. ...#", "#......#", "########"] }] };
+  const blocked = runner(pack, pack.levels[0].id);
+  assert.throws(() => blocked.go(2, 1), /Kein sicherer Weg/);
+  assert.equal(blocked.state.tick, 0);
+  const route = runner(pack, pack.levels[0].id);
+  const replay = route.run([
+    { direction: "right", ticks: 2 },
+    { direction: null, ticks: 1 },
+    [6, 1],
+  ]);
+  assert.equal(Replay.play(pack, replay).state.status, "won");
+  assert.deepEqual(Replay.play(pack, replay).state, route.state);
 });

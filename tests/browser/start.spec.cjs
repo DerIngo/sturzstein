@@ -10,6 +10,7 @@ const { KEY: storageKey } = require("../../js/storage.js");
 const pack = require("../../levels/einstieg.json");
 const solution = require("../../replays/sturzstein-einstieg/erste-schritte.json");
 const legacy = require("../fixtures/b287998.json");
+const historicalPack = { ...legacy.pack, levels: legacy.pack.levels.map((level) => ({ ...level, revision: 2 })) };
 const largePack = require("../fixtures/grosse-hoehle.json");
 const root = path.resolve(__dirname, "../..");
 let server;
@@ -20,9 +21,11 @@ for (const protocol of ["file", "http"]) {
     const { profile } = legacy.cases[1];
     await page.clock.install({ time: new Date("2030-01-03T00:00:00Z") });
     await page.clock.pauseAt(new Date("2030-01-03T00:00:01Z"));
-    await page.addInitScript(({ profile, key }) => {
+    await page.addInitScript(({ profile, key, historicalPack }) => {
+      window.Sturzstein = {};
+      Object.defineProperty(window.Sturzstein, "packs", { get: () => [historicalPack], set() {} });
       if (localStorage.getItem(key) === null) localStorage.setItem(key, JSON.stringify(profile));
-    }, { profile, key: storageKey });
+    }, { profile, key: storageKey, historicalPack });
     await page.goto(protocol === "file" ? pathToFileURL(path.join(root, "index.html")).href : origin);
     await expect(page.locator("#dialog-title")).toHaveText("Partie fortsetzen?");
     await expect(page.locator("#best-status")).toContainText(`${profile.bests[0].score}`);
@@ -41,7 +44,7 @@ for (const protocol of ["file", "http"]) {
     expect(await page.evaluate(() => window.testState)).toEqual(expected);
     const replay = await downloadReplay(page);
     expect(replay.levelRevision).toBe(1);
-    expect(Replay.play(pack, replay, { requireWin: false }).state).toEqual(expected);
+    expect(Replay.play(historicalPack, replay, { requireWin: false }).state).toEqual(expected);
     await page.reload();
     await expect(page.locator("#dialog-title")).toHaveText("Partie fortsetzen?");
     expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).session.state, storageKey)).toEqual(expected);
@@ -237,7 +240,7 @@ for (const protocol of ["file", "http"]) {
     await expect(page.locator("#overlay")).toBeVisible();
     await page.keyboard.press("Enter");
     await ticks(null, 1);
-    expect(await page.evaluate(() => window.testState.remainingTicks)).toBe(1199);
+    expect(await page.evaluate(() => window.testState.remainingTicks)).toBe(pack.levels[0].timeLimit * 10 - 1);
     expect(errors).toEqual([]);
   });
 
@@ -310,6 +313,12 @@ for (const protocol of ["file", "http"]) {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.clock.install({ time: new Date("2030-01-01T00:00:00Z") });
     await page.clock.pauseAt(new Date("2030-01-01T00:00:01Z"));
+    await page.addInitScript(({ pack, key }) => {
+      if (localStorage.getItem(key) === null) localStorage.setItem(key, JSON.stringify({
+        formatVersion: 1, settings: { showHints: true }, bests: [], session: null,
+        progress: pack.levels.map((level) => ({ packId: pack.id, levelId: level.id, unlocked: true, solved: false })),
+      }));
+    }, { pack, key: storageKey });
     await page.goto(protocol === "file" ? pathToFileURL(path.join(root, "index.html")).href : origin);
     await expect(page.locator("#primary")).toBeEnabled();
     await observeSimulation(page);
@@ -325,7 +334,8 @@ for (const protocol of ["file", "http"]) {
         direction: block.direction, grab: block.grab,
       })));
       const level = pack.levels.find((entry) => entry.id === levelId);
-      await page.locator("#next-level").click();
+      await page.locator("#manage-packs").click();
+      await page.locator("#pack-list button").filter({ hasText: level.name }).click();
       await expect(page.locator("#dialog-text")).toContainText(level.description);
       await page.locator("#primary").click();
       await expect(page.locator("#level-name")).toContainText(level.name);
@@ -388,7 +398,7 @@ for (const protocol of ["file", "http"]) {
     const oldLevel = "kristallkette";
     const profile = {
       formatVersion: 1, settings: { showHints: true }, bests: [],
-      progress: pack.levels.slice(0, 3).map((l, i) => ({ packId: pack.id, levelId: l.id, solved: i === 0, unlocked: true })),
+      progress: pack.levels.slice(0, 7).map((l, i) => ({ packId: pack.id, levelId: l.id, solved: i < 4, unlocked: true })),
       session: { state: Sim.createState(pack, oldLevel), replay: new Replay.Recorder(pack, oldLevel).replay },
     };
     await page.clock.install({ time: new Date("2030-01-01T00:00:00Z") });
@@ -398,7 +408,7 @@ for (const protocol of ["file", "http"]) {
     }, { key: storageKey, profile });
     await page.goto(protocol === "file" ? pathToFileURL(path.join(root, "index.html")).href : origin);
     await expect(page.locator("#dialog-title")).toHaveText("Partie fortsetzen?");
-    await expect(page.locator("#progress-status")).toContainText("4 freigeschaltet");
+    await expect(page.locator("#progress-status")).toContainText("7 freigeschaltet");
     await observeSimulation(page);
 
     async function playBlock({ ticks, direction, grab }) {
@@ -428,8 +438,9 @@ for (const protocol of ["file", "http"]) {
       await expect(page.locator("#dialog-title")).toHaveText("Partie fortsetzen?");
       expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).session.state, storageKey)).toEqual(before);
       await observeSimulation(page);
+      await page.evaluate((state) => { window.testState = state; }, before);
       await page.locator("#primary").click();
-      await advanceTicks(page, 1, before.tick);
+      await playBlock({ ...wait, ticks: 1 });
       const expected = structuredClone(before);
       Sim.step(expected, wait);
       expect(await page.evaluate(() => window.testState)).toEqual(expected);
@@ -445,7 +456,7 @@ for (const protocol of ["file", "http"]) {
       expect(replay).toEqual({ ...solution, usedRewind: true });
       expect(Replay.play(pack, replay).state).toEqual(await page.evaluate(() => window.testState));
     }
-    await expect(page.locator("#progress-status")).toContainText("6 freigeschaltet");
+    await expect(page.locator("#progress-status")).toContainText("9 freigeschaltet");
     expect(errors).toEqual([]);
   });
 
@@ -705,7 +716,7 @@ for (const mode of ["blocked", "quota", "corrupt", "incompatible"]) {
     const text = mode === "corrupt" ? "{" : JSON.stringify({
       formatVersion: 1, settings: { showHints: true }, progress: [], bests: [],
       session: { state: Sim.createState(pack, solution.levelId),
-        replay: { ...new Replay.Recorder(pack, solution.levelId).replay, levelRevision: 3 } },
+        replay: { ...new Replay.Recorder(pack, solution.levelId).replay, levelRevision: pack.levels[0].revision + 1 } },
     });
     await page.clock.install({ time: new Date("2030-01-01T00:00:00Z") });
     await page.clock.pauseAt(new Date("2030-01-01T00:00:01Z"));
@@ -813,6 +824,58 @@ test("Canvas skaliert auf Pixeldichte und zeichnet große Höhlen ohne Zustands�
 });
 
 for (const protocol of ["file", "http"]) {
+  test(`Kampagnenfinale über ${protocol}: echte 64×32-Höhle folgt der Lösungsroute mit begrenzter Kamera`, async ({ page }) => {
+    const level = pack.levels.at(-1);
+    const replay = require(`../../replays/${pack.id}/${level.id}.json`);
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.clock.install({ time: new Date("2030-01-01T00:00:00Z") });
+    await page.clock.pauseAt(new Date("2030-01-01T00:00:01Z"));
+    await page.addInitScript(({ pack, key }) => {
+      localStorage.setItem(key, JSON.stringify({
+        formatVersion: 1, settings: { showHints: true }, bests: [], session: null,
+        progress: pack.levels.map((level) => ({ packId: pack.id, levelId: level.id, unlocked: true, solved: false })),
+      }));
+      window.campaignFrames = [];
+      window.addEventListener("load", () => {
+        const proto = window.Sturzstein.Renderer.prototype, draw = proto.draw;
+        proto.draw = function (state, ...args) {
+          const result = draw.call(this, state, ...args);
+          if (state.width >= 64) window.campaignFrames.push({
+            x: this.camera.x, y: this.camera.y,
+            maxX: state.width * this.scale * 16 - this.canvas.width,
+            maxY: state.height * this.scale * 16 - this.canvas.height,
+          });
+          return result;
+        };
+      });
+    }, { pack, key: storageKey });
+    await page.goto(protocol === "file" ? pathToFileURL(path.join(root, "index.html")).href : origin);
+    await expect(page.locator("#primary")).toBeEnabled();
+    await observeSimulation(page);
+    await page.locator("#manage-packs").click();
+    await page.locator("#pack-list button").filter({ hasText: level.name }).click();
+    await page.locator("#primary").click();
+    for (const { direction, ticks, grab } of replay.inputs) {
+      const key = { right: "ArrowRight", left: "ArrowLeft", down: "ArrowDown", up: "ArrowUp" }[direction];
+      if (grab) await page.keyboard.down("Space");
+      if (key) await page.keyboard.down(key);
+      await advanceTicks(page, ticks);
+      if (key) await page.keyboard.up(key);
+      if (grab) await page.keyboard.up("Space");
+    }
+    await expect(page.locator("#dialog-title")).toHaveText("Ausgang erreicht!");
+    expect(await page.evaluate(() => window.testState)).toEqual(Replay.play(pack, replay).state);
+    const frames = await page.evaluate(() => window.campaignFrames);
+    expect(frames[0].x).toBe(0);
+    expect(frames[0].y).toBe(0);
+    expect(Math.max(...frames.map((frame) => frame.x))).toBeGreaterThan(0);
+    expect(Math.max(...frames.map((frame) => frame.y))).toBeGreaterThan(0);
+    expect(frames.every((frame) => frame.x >= 0 && frame.x <= Math.max(0, frame.maxX)
+      && frame.y >= 0 && frame.y <= Math.max(0, frame.maxY))).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
   test(`Große Packhöhle über ${protocol}: Kamerafahrt, Ränder, Laden, Rückspulen, Neustart und kleine Höhle`, async ({ page }) => {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -1249,7 +1312,8 @@ for (const protocol of ["file", "http"]) {
     })), { imports, key: storageKey });
     await page.goto(protocol === "file" ? pathToFileURL(path.join(root, "index.html")).href : origin);
     await page.locator("#manage-packs").click();
-    await expect(page.locator("#pack-list button")).toHaveCount(222);
+    await expect(page.locator("#pack-list button")).toHaveCount(
+      pack.levels.length + imports.reduce((total, entry) => total + entry.levels.length + 1, 0));
     const locked = page.locator("#pack-list button").filter({ hasText: "Die grüne Kammer" });
     await expect(locked).toBeDisabled();
     await expect(locked).toContainText("gesperrt");
@@ -1468,15 +1532,19 @@ for (const protocol of ["file", "http"]) for (const stage of Tempo.stages) {
 }
 
 for (const protocol of ["file", "http"]) test(`Tempowechsel über ${protocol}: Pause ohne Tickstau und langsamste Laufklasse übersteht Neuladen`, async ({ page }) => {
+  const commands = solution.inputs.flatMap(({ ticks, ...input }) => Array.from({ length: ticks }, () => input));
   await page.clock.install({ time: new Date("2030-01-01T00:00:00Z") });
   await page.clock.pauseAt(new Date("2030-01-01T00:00:01Z"));
   await page.goto(protocol === "file" ? pathToFileURL(path.join(root, "index.html")).href : origin);
   await expect(page.locator("#primary")).toBeEnabled();
   await observeSimulation(page);
   await page.locator("#primary").click();
-  await page.keyboard.down("ArrowRight");
-  await advanceTicks(page, 2);
-  await page.keyboard.up("ArrowRight");
+  for (const command of commands.slice(0, 2)) {
+    const key = { right: "ArrowRight", down: "ArrowDown", left: "ArrowLeft", up: "ArrowUp" }[command.direction];
+    if (key) await page.keyboard.down(key);
+    await advanceTicks(page, 1);
+    if (key) await page.keyboard.up(key);
+  }
   // Ein angebrochener Tick darf nach einem Wechsel nicht nachgeholt werden.
   await page.clock.runFor(48);
   await page.keyboard.press("KeyP");
@@ -1499,15 +1567,14 @@ for (const protocol of ["file", "http"]) test(`Tempowechsel über ${protocol}: P
   saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), storageKey);
   expect(saved.session.state).toEqual(before);
   await expect(page.locator("#tempo-status")).toContainText("Bestwertklasse dieses Laufs: Ruhig");
-  for (const [index, block] of solution.inputs.entries()) {
-    const count = index === 0 ? block.ticks - before.tick : block.ticks;
+  for (const [index, block] of commands.slice(before.tick).entries()) {
     const key = { right: "ArrowRight", down: "ArrowDown", left: "ArrowLeft", up: "ArrowUp" }[block.direction];
     if (key) await page.keyboard.down(key);
     // Nach den 64 ms oben erst eine volle Tickgrenze abwarten, dann exakt weiter.
     if (index === 0) {
       await page.clock.runFor(48);
       expect(await page.evaluate(() => window.testState.tick)).toBe(before.tick + 1);
-    } else await advanceTicks(page, count);
+    } else await advanceTicks(page, 1);
     if (key) await page.keyboard.up(key);
   }
   await expect(page.locator("#dialog-title")).toHaveText("Ausgang erreicht!");

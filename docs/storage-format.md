@@ -31,6 +31,9 @@ Fortschritt ist an Pack-ID und Level-ID gebunden, nicht an Listenposition oder P
 Gelöste Level bleiben gelöst, auch wenn sie in einer Pack-Aktualisierung verschoben werden.
 Gelöste sowie die ersten drei ungelösten Kampagnenlevel werden freigeschaltet;
 bereits gespeicherte Freischaltungen werden beim Umsortieren nicht zurückgenommen.
+Seit der S15-Nacharbeit gibt jede inzwischen entfernte, früher freigeschaltete Kampagnen-ID
+einen zusätzlichen Platz für neue Höhlen frei. Alte Siege bleiben erhalten, neue IDs werden
+nicht als gelöst markiert. Wer alle 20 alten Höhlen geschafft hat, kann alle neuen anwählen.
 Seit S09 berücksichtigt ein vorläufiger zyklischer Höhlenwechsel diese Freigaben.
 Seit S12 bietet die scrollbare Levelauswahl direkten Zugriff auf freigeschaltete Höhlen.
 
@@ -41,8 +44,9 @@ Die Anzeige folgt der eingestellten Stufe; andere Klassen bleiben erhalten.
 Inkompatible Revisionen und momentan nicht vorhandene Level bleiben im Profil erhalten, werden aber
 nicht als aktuelle kompatible Bestwerte angezeigt. Die Packrevision allein entwertet nichts.
 Seit S19 erkennt die geprüfte [Revisionshistorie](level-format.md#identität-und-kompatibilität)
-exakt gleiche Spielinhalte älterer Revisionen an. Das gilt für Revision 1 und 2 der ersten
-drei Kampagnenhöhlen. Beide Bestwerteinträge bleiben unverändert vorhanden; die Anzeige
+exakt gleiche Spielinhalte älterer Revisionen an. Das gilt für die damaligen Revisionen 1
+und 2 der ersten drei Einführungen, nicht für ihre spielinhaltlich geänderte Revision 3.
+Beide historischen Bestwerteinträge bleiben unverändert vorhanden; die Anzeige
 wählt innerhalb gleicher Seed-/Regel-/Rückspul-/Tempoklasse die höchste Punktzahl,
 bei Gleichstand die wenigsten Ticks. Neue Ergebnisse aktualisieren nur ihre tatsächlich
 gespielte Revisionsidentität. Fortschritt bleibt ohnehin über stabile IDs erhalten.
@@ -144,6 +148,14 @@ Das Spiel bleibt mit Daten im Arbeitsspeicher nutzbar.
 Nach einem Lesefehler oder inkompatiblen Spielstand sind automatische Schreibvorgänge gesperrt:
 Die ursprünglichen Browserdaten werden weder gelöscht noch durch Standardwerte ersetzt.
 Soweit das Profil lesbar war, bleiben Einstellungen und Fortschritt in der Sitzung verfügbar.
+Eine eng begrenzte Ausnahme sind nachweislich ersetzte/entfernte **integrierte** Höhlen:
+Eine solche Partie wird vollständig gegen ihren alten Inhalt in `level-history.js` geprüft.
+Nur bei gültigem Zustand und vertrauenswürdig belegter Änderung wird die Partie mit
+sichtbarem Hinweis nicht übernommen, statt das übrige Profil zu sperren. Kein einzelnes
+Zustandsfeld wird repariert und keine alte Partie in ein neues Level geladen.
+Lesen verändert den ursprünglichen Speichertext nicht; reguläres Speichern schreibt
+später das weiterhin gültige Profil ohne die ausgesonderte Partie. Unbekannte Revisionen,
+defekte historische Zustände und Zusatzpacks unterliegen unverändert dem Schreibschutz.
 Bei einem reinen Schreibfehler wird an den folgenden Speicherzeitpunkten erneut versucht.
 Vor jedem gewöhnlichen Schreiben wird außerdem geprüft, ob der Schlüssel gegenüber dem zuletzt
 gelesenen/geschriebenen Stand geändert wurde, etwa durch eine andere Registerkarte.

@@ -1,165 +1,194 @@
 # Kampagne „Die erste Tiefe“
 
-**Stand nach dem Review vom 29. November 2026:** Die vorhandenen 20 Höhlen sind lösbar,
-erfüllen aber noch nicht die unten festgelegten Qualitätsregeln. Insbesondere sind Höhlen
-6–19 reine kleine Labyrinthe; eine ansteigende spielerische Schwierigkeit ist nicht belegt.
-Die Neugestaltung gehört zu #15, nicht zur Werkzeugaufgabe #20. Die ersten fünf Höhlen
-enthalten Beispiele für Schwerkraft, Gegner, Explosionen, Amöbe und Umwandlungswand.
-Die letzte Höhle verbindet einen sicheren Weg zum Ausgang mit der Umwandlungswand:
-Ein fallender Fels erzeugt den Edelstein, der unterwegs einzusammeln ist.
-Die Schwierigkeitszahl steigt monoton; die Levelbeschreibungen nennen das jeweilige Lernziel
-und erläutern das bisher viel zu großzügige Zeitbudget. Die 90/120 Höhlensekunden bleiben je zehn Ticks lang.
-Schnell/Normal/Ruhig geben dafür 100/130/160 ms Echtzeit pro Tick; die folgenden
-Zeit- und Restzeitangaben sind Höhlenzeit, unabhängig von der Tempoeinstellung.
+Stand: Nacharbeit zu #15 vom 29. November 2026, Packrevision **5**.
+21 eigene, handgesetzte Höhlen; keine übernommenen oder nachgezeichneten Fremdlevel.
+Die fünf bisherigen Mechanikeinführungen bleiben über ihre IDs erhalten, bekommen wegen
+geänderter Spielinhalte Revision **3**. Drei neue Grundlagenhöhlen rücken davor:
+Felsfall → Abrollen → Schieben → Glutkäfer ohne Explosion → kontrollierte Explosion →
+Kristallfalter/Kette → Amöbe → Umwandlungswand. Die alten 15 Labyrinth-/Schlusslevel
+samt aktuellen Lösungsdateien sind durch 16 neue IDs ersetzt, nicht umetikettiert.
+Die zusätzliche Abrollnische trennt auch Felsfall, Abrollen und Schieben in eigene Höhlen.
+Ihre historischen Inhaltsbelege bleiben unverändert erhalten.
+
+## Aufbau und Spielziele
+
+Höhlen 1–8 lehren jeweils ein neues Konzept in überschaubaren Situationen.
+Höhlen 9–11 üben Gegenrichtungen, Übergröße und die Vorbereitung eines Wandtimers.
+Höhlen 12–16 verbinden Sammelentscheidungen mit Patrouillen, Erntehöhen und Felsverschlüssen.
+Höhlen 17–21 sind Expeditionen mit mehreren Arbeitsplätzen, Rückwegen und Ressourcenplanung.
+Die Schwierigkeitszahlen sind eine Designhypothese, keine menschlich bestätigte Bewertung.
+Nicht jede folgende Höhle muss länger oder hektischer sein.
+
+Alle Zeitangaben sind **Höhlensekunden à zehn Ticks**, nicht reale Sekunden bei jedem Tempo.
+Schnell/Normal/Ruhig benötigen 100/130/160 ms je Tick; die Regeln und Lösungen bleiben gleich.
+Die Replays sind nachvollziehbare Sammelrouten, keine Optimalitätsbeweise. Gewartet wird
+auf Wachstum, Steinschlag, Explosion oder ein sichtbares Patrouillenfenster, nicht zum
+künstlichen Verlängern der Zeitnutzung. Unterwegs bleiben bewusst zusätzliche Edelsteine
+und alternative Erntewege verfügbar.
+
+### Höhlen und Messwerte
+
+Mechaniken: **F** Felsfall/Stützen, **R** Abrollen, **S** Schieben, **G** Glutkäfer,
+**K** Kristallfalter, **E** Explosion/Kette, **A→E/F** Amöbe zu Edelsteinen/Felsen,
+**W** Umwandlungswand. Graben/Sammeln sind überall vorhanden.
+„Verfügbar“ zählt die auf der nachgewiesenen Route gesammelten **plus am Sieg noch
+liegenden** Edelsteine, einschließlich erzeugter, aber ohne bereits in Felsen
+umgewandelte Steine. Es ist eine belegte Vorratszahl, kein theoretisches Maximum
+weiterer möglicher Sprengungen. Die Quote liegt in jeder Höhle darunter.
+
+| Stabile ID (Packreihenfolge) | Höhle und Lernziel | Mechaniken | Größe | Quote/verfügbar | Zeitbudget und Begründung | Lösungsticks / Nutzung | Schwierigkeit |
+|---|---|---|---|---|---|---|---|
+| `erste-schritte` | **Ein Funkeln im Dunkeln:** Stütze entfernen, seitlich weggehen, anschließend sammeln | F | 20×12 | 3/4 | 16 s: kurzer Fallversuch und Sammelrunde, 11 s Reserve | 50 / 31,3 % | 1 |
+| `abrollnische` | **Die Abrollnische:** erst Seitenfeld und Diagonale öffnen, den Fangplatz beobachten und von der Seite sammeln | F, R | 18×12 | 2/3 | 16 s: zwei Stützen, Fallwartezeit und untere Sammelrunde | 40 / 25,0 % | 1 |
+| `rollsteg` | **Der rollende Steg:** zwei Halte-Ticks; bekannte Abrollsteine können den oberen Weg sperren | F, R, S | 20×12 | 3/4 | 18 s: Schub, Landestelle umgehen und untere Alternativroute | 69 / 38,3 % | 1 |
+| `kaeferbogen` | **Am Käferbogen:** linke Wandfolge lesen, Erdsaum nicht unnötig öffnen | F, G | 20×12 | 3/4 | 20 s: Beobachtung und Außenrunde um die Patrouille | 59 / 29,5 % | 2 |
+| `glutkaefer-tor` | **Das Glutkäfer-Tor:** Fels seitlich auslösen, Abstand zur 3×3-Zone halten | F, G, E | 15×9 | 3/4 | 15 s: Auslösung, Abklingen, linke Ernte und Durchbruch; 10,2 s Reserve | 48 / 32,0 % | 2 |
+| `kristallkette` | **Die Kristallkette:** rechte Wandfolge, Kettenergebnis ernten und links zurückkehren | F, K, E | 15×9 | 3/14 | 14 s: Zündfenster, freie Sammelspur und Rückweg | 35 / 25,0 % | 2 |
+| `gruene-kammer` | **Die grüne Kammer:** Zugang mit der Figur schließen statt Wachstum hinterherzulaufen | A→E | 16×9 | 3/7 | 25 s: sechs notwendige Wachstumsphasen, Ernte und Außengang | 79 / 31,6 % | 2 |
+| `drei-schaechte` | **Die drei Schächte:** beide Wandlungsrichtungen, gemeinsame Laufzeit und blockierter Auslass | F, W | 18×9 | 1/2 | 14 s: obere Auslöser, Abstieg und Wahl zwischen Natur-/Wandstein | 35 / 25,0 % | 2 |
+| `doppelschub` | **Die versetzten Pfropfen:** zwei Fallgruben, entgegengesetzte Schubrichtungen | F, S | 24×14 | 4/6 | 25 s: beide Etagen und Rückweg unter geräumten Stützen | 83 / 33,2 % | 2 |
+| `felsgarten` | **Der versteinerte Garten:** Übergröße vor Einschließung, Ernte am offenen Beckenfuß | F, S, A→F | 24×14 | 4/7 | 24 s: Schub vor dem Becken, sechs wählbare Fundstellen | 66 / 27,5 % | 3 |
+| `kurze-schicht` | **Die kurze Schicht:** Vorbereitung vor dem ersten Treffer, zwei Schachtauslöser | F, S, W | 24×14 | 2/3 | 23 s: Auslösefolge und Untergeschoss; Wand läuft nur 24 Ticks | 81 / 35,2 % | 3 |
+| `funkenfenster` | **Die Funkenfenster:** Schub, Innenfenster der Patrouille oder sicherer Erdsaum | F, S, G | 30×16 | 5/7 | 26 s: Anmarsch, kurzes Patrouillenfenster, fünf von sieben Fundstellen | 72 / 27,7 % | 3 |
+| `zweite-ernte` | **Die zweite Ernte:** Edelsteinverschluss erst nach Umwandlung öffnen, zwei Höhen abernten | F, S, A→E | 32×18 | 13/20 | 38 s: Außenrunde während des Wachstums, Innenraum und Rückwegverschluss | 112 / 29,5 % | 3 |
+| `wechselkurs` | **Der Wechselkurs:** drei Schachtplätze in derselben Laufzeit bedienen oder Naturstein wählen | F, S, W | 28×18 | 3/4 | 32 s: drei Auslöser und untere Ernte; gemeinsamer Timer 32 Ticks | 101 / 31,6 % | 4 |
+| `glutfurt` | **Die Glutfurt:** Erdsaum und Gegenlauf, Abstand in der breiten Lichtung halten | F, S, G | 30×20 | 6/8 | 38 s: wechselnde Sammelseiten, Patrouillenkreuzung und unterer Verschluss | 97 / 25,5 % | 4 |
+| `kippkammer` | **Die drei Kippböden:** rechts–links–rechts schieben; Stützen über den Seitenfunden erhalten | F, S | 26×20 | 6/9 | 34 s: drei Fallhöhen und beide Verbindungsschächte | 88 / 25,9 % | 4 |
+| `zeitader` | **Die Zeitader:** Wand zuerst speisen, später den versteinerten Garten von unten lesen | F, S, A→F, W | 40×24 | 5/8 | 50 s: weit getrennter Wand-/Gartenbereich, Wandfenster 22 Ticks | 165 / 33,0 % | 4 |
+| `zwillingsbruch` | **Der Zwillingsbruch:** zwei kontrollierte Kristallketten statt einer einzigen reichen Beute | F, K, E | 44×26 | 16/28 | 38 s: beide Zündfenster, je zwei Erntehöhen und Ortswechsel | 106 / 27,9 % | 5 |
+| `dreiklang` | **Der Dreiklang:** Wandernte, südöstlicher Amöbenverschluss und Patrouillenabkürzung | F, S, G, A→E, W | 48×28 | 22/28 | 75 s: drei Arbeitsgebiete, wählbare Rückroute; Wandfenster 26 Ticks | 235 / 31,3 % | 5 |
+| `gegenlicht` | **Das Gegenlicht:** Kristallbruch vor der Reise, Wandtimer erst im Osten aktivieren | F, S, G, K, E, W | 56×30 | 11/20 | 60 s: zwei Werkstätten und unterer Rückweg; Wandfenster 22 Ticks | 166 / 27,7 % | 5 |
+| `tiefenakkord` | **Der Tiefenakkord:** Ressourcen und sichere Rückwege über vier Flügel planen | F, S, G, K, E, A→E, W | 64×32 | 38/50 | 110 s: alle drei Erzeugungsmechaniken, lange Querverbindungen; Wandfenster 24 Ticks | 303 / 27,5 % | 5 |
+
+Gesamt: **2.090 Ticks / 209,0 Höhlensekunden** für die gespeicherten Lösungen.
+Erste/zweite Hälfte durchschnittlich **56,4 / 138,7 Ticks**, Faktor **2,46**.
+Das Finale ist mit 303 Ticks die längste Lösung; das längste Viertel beginnt bei 106.
+Zeitnutzung **25,0–38,3 %**, kleinste Restzeit **10,2 s**.
+**20** Startkarten mit Felsen, **6** mit Amöbe, **7** mit Wand, **13** über 20×12,
+darunter das Finale mit 64×32. Keine Zeitausnahme verwendet.
+
+## Fairness und Grenzen der Nachweise
+
+- Alle 21 Startzustände überleben **30 neutrale Simulationsticks** (drei Höhlensekunden).
+  Gefährliche Fallstützen und Durchgänge werden erst durch bewusste Eingaben geöffnet.
+- Größere Karten verteilen Ziele über mehrere Bildausschnitte. Fallauslöser und
+  lokale Schutzposition stehen nahe beieinander; kein nötiger Fernschalter trifft die Figur.
+  Erdsaum und offene Flächen erlauben Umwege statt einer einzigen pixelgenauen Flucht.
+- Die kleine Amöbeneinführung wird mit dem Körper versiegelt; spätere Ernten liegen
+  in stahlbegrenzten Kammern mit einem Edelstein als Verschluss. **Nicht vorzeitig öffnen.**
+  Die gefüllte Kammer und die notwendige Wachstumszahl hängen nicht von einer günstigen
+  LCG-Auswahl ab. Die beiden Übergrößenbecken haben breite Zugänge, zusätzliche Funde
+  und eine Quote, die nicht einen einzigen zufälligen Wachstumsplatz verlangt.
+- Fallobjekte bleiben gefährlich; Aktion und Abstand, das Abwarten der Explosion sowie
+  Patrouillentiming gehören zur Aufgabe. Rückspulen erleichtert Korrekturen, ersetzt
+  aber keine faire Erstbegegnung.
+- Neun PNG-Ansichten von sieben echten Höhlen wurden lokal per `file://` erzeugt und
+  angesehen: `erste-schritte`, `abrollnische`, `rollsteg`, `kristallkette`, `gruene-kammer`, `zeitader`
+  und `tiefenakkord`, die großen jeweils am Anfang und unterwegs. Figur, Stützen,
+  Explosionsabstand und eingeschlossene Masse waren klar unterscheidbar; die großen
+  Ausschnitte zeigten das Folgen der Kamera. Die lokalen Bilddateien wurden entfernt.
+
+**Offen bleibt der gesammelte menschliche Spieltest** zu Verständlichkeit, realem
+Schwierigkeitsanstieg, Patrouillen-/Wanddruck und Tempo. Automatische Siege, diese
+Bildprüfung und Schwellenwerte sind ausdrücklich keine Abnahme des Spielgefühls.
+
+## Fortschritt und Revisionen
+
+Fortschritt bleibt ID-basiert, nicht positions- oder revisionsbasiert. Bereits gelöste
+der fünf behaltenen IDs bleiben gelöst; neue IDs erhalten keine erfundenen Siege.
+Jede früher freigeschaltete, inzwischen entfernte ID gibt zusätzlich einen Freigabeplatz
+für die neue Reihenfolge. Bestehende Freigaben werden nie zurückgenommen. Ein Profil
+mit allen 20 alten Siegen kann alle neuen Höhlen anwählen; frische Profile starten
+weiterhin mit den ersten drei ungelösten Höhlen. Zusatzpacks bleiben vollständig offen.
+
+Alte Bestwerte bleiben im Profil, gelten aber nicht für geänderte Inhalte. Alte
+Revision-1-/Revision-2-Replays passen nicht zur jetzigen Revision 3, auch nicht allein
+wegen gleicher ID. Die S19-Historie belegt weiterhin ihre damalige Gleichwertigkeit
+untereinander; Tests prüfen diese ausdrücklich gegen das historische Pack.
+
+Eine gültige Partie einer nachweislich ersetzten/entfernten integrierten Höhle wird
+nicht in einen neuen Zustand umgedeutet. Der Speicher prüft sie vollständig gegen
+ihren vertrauenswürdigen historischen Inhalt mit derselben Struktur-/Invariantenprüfung
+wie beim regulären Laden, ohne das Replay erneut durchzuspielen. Er meldet sichtbar, dass
+sie nicht fortgesetzt werden kann. Fortschritt, Einstellungen und Bestwerte bleiben
+nutzbar; das alte Dokument wird beim Lesen nicht überschrieben. Erst ein reguläres
+Speichern schreibt das Profil ohne diese Partie. Unbekannte Revisionen, beschädigte
+Zustände und inkompatible Zusatzpacks behalten den bisherigen Schreibschutz.
+Siehe [Levelformat](level-format.md#identität-und-kompatibilität).
 
 ## Automatische Kampagnenprüfung (S20)
 
 ```sh
-npm run campaign
-npm run campaign -- --strict
+npm run check                 # Syntax, Historie, Bundle UND strikte Kampagnenprüfung
+npm run campaign              # deutscher Markdownbericht
+npm run campaign -- --strict  # Verstöße ergeben Exitcode 1
 node tools/campaign.cjs levels/einstieg.json --json
 node tools/campaign.cjs PFAD/ZUM/PACK.json --strict
 ```
 
-`tools/campaign.cjs` exportiert die DOM-unabhängige Funktion
-`analyzePack(pack, loadReplay, { timeExceptions })`. Sie verändert weder Pack noch Replays.
-Der Loader liefert je Level das Replay als JSON-Text oder Objekt. Die CLI lädt
-`replays/<packId>/<levelId>.json` relativ zum Repository; auch eigene Packs verwenden diese
-Zuordnung. Ohne Packargument wird `levels/einstieg.json` geprüft. Es erfolgt kein Netzwerkzugriff.
+`analyzePack(pack, loadReplay, { timeExceptions })` in `tools/campaign.cjs` ist eine
+reine DOM-unabhängige Analyse. Der Loader liefert Replaytext oder ein Objekt je Level.
+Die CLI lädt `replays/<packId>/<levelId>.json`, ohne Netzwerk. Fehlende, beschädigte,
+inkompatible, erfolglose oder überlange Replays sind Verstöße; unbekannte Metriken
+bleiben `null`. Ohne vollständige Lösungen wird kein Dauertrend behauptet.
+Ohne `--strict` hat ein lesbarer Bericht auch bei Verstößen Exitcode 0; Pack-/Aufruffehler
+scheitern immer. `npm run check` verwendet ausdrücklich die strikte Variante.
 
-Der deutsche Markdownbericht enthält je Höhle Maße, Startzellzahlen für Felsen, Edelsteine,
-Glutkäfer, Kristallfalter, Amöbe, Umwandlungswand und Erde, Lösungsticks, Zeitnutzung,
-Größenvergleich sowie Ereigniszahlen. `--json` liefert dieselben Messwerte einschließlich
-Mechanikfamilien, Restzeit und maschinenlesbaren Regelkennungen. Ein fehlendes, beschädigtes,
-inkompatibles, erfolgloses oder überlanges Replay ist ein Regelverstoß; unbekannte Messwerte
-bleiben `null`, nicht null Ticks. Ohne vollständige Lösungen werden keine Dauertrends behauptet.
+Die **unveränderten** Schwellen stehen in `tools/campaign-rules.cjs`:
 
-Ohne `--strict` sind Regelverstöße ein Bericht mit Exitcode 0, mit `--strict` Exitcode 1.
-Aufruf-, Packformat- und Lesefehler der Packdatei scheitern in beiden Modi.
-**`npm run check` bleibt während der Neugestaltung unverändert. Spätestens #15 muss in
-`package.json` an dessen bestehende Befehlskette `&& node tools/campaign.cjs --strict`
-anhängen und alle Regeln erfüllen.** Nur die Auswertung ohne strikten Schalter einzubinden
-erfüllt diese Verpflichtung nicht. Der Schalter und seine Exitcodes werden bereits getestet.
-
-### Standardansicht und Ereignismessung
-
-`STANDARD_VIEW` in `tools/campaign-rules.cjs` ist **20×12 Kacheln**. Grundlage ist das
-Skalierungsziel in `Renderer.draw`: `min(20, state.width)` und `min(12, state.height)`.
-Bei einer Referenzfläche von 640×384 Geräte-Pixeln sind das exakt 20×12 Kacheln à 32 Pixel.
-„Größer“ bedeutet Breite **oder** Höhe über diesem Wert, nicht bloß mehr Fläche.
-Die Standardansicht ist ein vergleichbarer Designmaßstab, keine feste Browserfenstergröße.
-Tatsächliche Ausschnitte hängen von Canvas, Pixeldichte und ganzzahliger Skalierung ab.
-Die in `docs/verification.md` genannte 25×14-Ansicht ist kein fester Renderer-Vertrag:
-1080×576 Pixel bei DPR 1 ergeben nach der aktuellen Skalierungsformel sogar 22,5×12
-Kacheln. Deshalb wird diese historische Größenangabe hier nicht ungeprüft als Norm übernommen.
-#21 muss eine geänderte Referenz ggf. mit dieser Konstante und Dokumentation abstimmen.
-
-`Simulation.step(state, input, onEvent)` und `Replay.play(pack, replay, { onEvent })`
-bieten einen optionalen, synchronen Beobachter für rein additive Ereignisdaten `{ type, count }`.
-Der Beobachter erhält keinen Zustand und darf keinen äußeren Simulationszustand verändern.
-Zustands-, Speicher-, Regel- und Replayformate bleiben gleich; Spiel und Rückspulen nutzen
-keinen Beobachter. Das vermeidet unzuverlässige Rückschlüsse aus Tick-Endzuständen:
-Amöbenwachstum und anschließende Umwandlung können im selben Tick auftreten.
-
-| Ereignis | Zählung |
+| Regel | Pflicht |
 |---|---|
-| `rockFall`, `gemFall` | Je bewegtem Objekt und Tick; einschließlich diagonalem Abrollen und tödlichem Fall, nicht bloß ruhendem `falling`-Flag |
-| `push` | Erfolgreicher Schub, nicht dessen erster Lade-/Haltetick |
-| `explosion` | Explodiertes Gegnerzentrum, nicht die Zahl der 3×3-Explosionszellen oder deren Alterung |
-| `enemyDestroyed` | Tatsächlich zerstörte Gegner, einschließlich Ketten, je ID einmal |
-| `amoebaGrowth` | Neu gewachsene Zellen, auch bei sofortiger anschließender Umwandlung |
-| `amoebaToGems`, `amoebaToRocks` | Zahl der umgewandelten Amöbenzellen, nicht bloß ein Gruppenereignis |
-| `magicWallConversion` | Erfolgreiche Objektausgabe; blockierte Ausgabe und abgelaufene Wand zählen nicht |
+| Umfang/Lösbarkeit | ≥20 Höhlen, jede mit erfolgreichem Replay über dieselbe Simulation |
+| Schwierigkeit | Zahlen 1–5 dürfen in Packreihenfolge nicht sinken |
+| Einführung | Felsen, Schieben, beide Gegnerarten, Explosion, Amöbe und Wand kommen vor; höchstens eine bisher unbekannte Mechanik pro Höhle |
+| Kombination | Ab der zweiten Hälfte ≥2 Familien je Höhle; beide Gegnerarten zählen gemeinsam als eine |
+| Verbreitung | Felsen in ≥80 % der Startkarten, Amöbe und Wand jeweils in ≥3 |
+| Kamera | ≥5 Karten größer als 20×12 (Breite **oder** Höhe); ≥1 mit Breite ≥64 **und** Höhe ≥32 |
+| Dauertrend | Zweite Hälfte im Mittel ≥1,5-mal erste Hälfte |
+| Finale | Lösung im längsten Viertel, Gleichstand erlaubt |
+| Zeit | 25–70 % Nutzung einschließlich, immer zusätzlich ≥10 s Restzeit |
 
-### Verbindliche Regeln und Begründung
+Die Standardansicht 20×12 folgt dem Renderer-Skalierungsziel, z. B. 640×384 Pixel
+bei 32-Pixel-Kacheln. Sie ist kein fester Fenstervertrag. Bei 1080×576 Pixeln sind es
+22,5×12 Kacheln à 48 Pixel; tatsächlicher Ausschnitt und Kamera hängen von DPR und Canvas ab.
+Der Browserfall für das echte 64×32-Finale spielt die vollständige Kampagnenlösung,
+prüft Bewegung in beiden Kameraachsen und Kartenrandgrenzen über `file://` und HTTP.
+Die weiterbestehenden S21-Fälle prüfen zusätzlich Glättung, Rückspulen und Wiederherstellung.
 
-Die zentrale Konfiguration steht in `tools/campaign-rules.cjs`; alle folgenden Regeln
-werden schon jetzt ausgewertet, nur ihr verpflichtender Einsatz in `check` wartet auf #15.
+### Ereignisse und Zeitausnahmen
 
-| Regel | Schwelle und Begründung |
-|---|---|
-| Umfang und Lösbarkeit | Mindestens 20 Level, jedes mit validiertem Sieg-Replay über dieselbe Simulation; bloße Dateien oder Edelsteinzählung reichen nicht |
-| Schwierigkeit | Die Zahl 1–5 darf in Packreihenfolge nicht sinken; Gleichstand erlaubt Lernplateaus |
-| Einführung | Jede der sieben Einführungen Felsen, Schieben, Glutkäfer, Kristallfalter, Explosion, Amöbe, Wand muss vorkommen. Pro Höhle höchstens eine bisher unbekannte Mechanik; bekannte unterstützende Mechaniken dürfen vorkommen. Damit werden z. B. erst Felsen und dann Schieben mit Felsen eingeführt, nicht zwei neue Konzepte gleichzeitig |
-| Zweite Hälfte | Ab Index `floor(Levelzahl / 2)` mindestens zwei Mechanikfamilien je Höhle. Felsen, Schieben, Gegner, Explosion, Amöbe und Wand zählen; beide Gegnerarten zusammen nur einmal. Erde und Edelsteine zählen nicht |
-| Felsen | In mindestens `ceil(0,8 × Levelzahl)` Startkarten: Schwerkraft bleibt der Kern des Spiels, statt nach der Einführung zu verschwinden |
-| Amöbe / Wand | Je mindestens drei Startkarten: Einführung plus wiederholte Anwendung statt einmaliger Demonstration |
-| Kameragrößen | Mindestens fünf Karten größer als 20×12, davon mindestens eine mit Breite ≥64 **und** Höhe ≥32: Orientierung und Rückwege sollen einen substanziellen Kampagnenanteil bilden |
-| Dauertrend | Zweite Hälfte im Mittel mindestens 1,5-mal so viele Lösungsticks wie erste Hälfte; 50 % Unterschied statt zufälliger Schwankung, ohne jedes Einzelpaar monoton erzwingen zu müssen |
-| Schlusslevel | Unter den längsten `ceil(Levelzahl × 0,25)` Lösungen, Gleichstände zugelassen; ein kurzer Abschluss darf den Dauertrend nicht unterlaufen |
-| Zeitbudget | Lösung nutzt einschließlich der Grenzen 25–70 % des Limits. Mehr als viermal so lange Budgets erfordern eine Ausnahmebegründung; mindestens 30 % und zusätzlich mindestens 10 Höhlensekunden Reserve bleiben immer Pflicht |
+Der optionale synchrone Beobachter `Simulation.step(state, input, onEvent)` bzw.
+`Replay.play(pack, replay, { onEvent })` erhält additive `{ type, count }`-Ereignisse,
+keinen Zustand. Er darf die Simulation nicht verändern; Zustand, RNG und Formate bleiben gleich.
+Fels-/Edelsteinfall zählt Bewegungen einschließlich Abrollen und tödlichem Treffer;
+Schieben erfolgreiche Schübe; Explosion und Gegnerzerstörung Zentren/IDs je einmal.
+Amöbenwachstum zählt neue Zellen, die beiden Umwandlungen betroffene Zellen.
+Wandumwandlung zählt nur erfolgreiche Ausgabe, nicht blockierte/abgelaufene Treffer.
+Dadurch wird auch Wachstum mit anschließender Umwandlung im selben Tick korrekt erfasst.
 
-Für Einführungen und Kombinationen wird Karteninhalt mit Replaynachweis verbunden:
-Felsen zählen bei Startvorkommen oder nachgewiesenem Felsfall/Amöben-Felsergebnis;
-Gegnerarten, Amöbe und Wand bei Startvorkommen; Schieben und Explosion nur bei einem
-tatsächlichen entsprechenden Ereignis im gültigen Lösungsreplay. Die Verbreitungsregeln
-für Felsen/Amöbe/Wand beziehen sich dagegen ausdrücklich auf Startkarten.
-Einführungen werden nach einer fehlerhaften gemeinsamen Einführung zur weiteren Diagnose
-als gesehen geführt; der ursprüngliche Verstoß bleibt bestehen.
+Felsen zählen für die Einführung bei Startvorkommen oder nachgewiesenem Felsfall/
+Amöben-Felsergebnis. Gegner, Amöbe und Wand zählen bei Startvorkommen; Schieben und
+Explosion erfordern tatsächliche Replayereignisse. Verbreitung zählt nur Startkarten.
+Das ist eine maschinelle Näherung, kein Beweis gegen dekorative oder umgehbare Mechaniken.
 
-Das ist eine maschinelle Näherung an Lernreihenfolge, kein Nachweis verständlicher Lehre:
-Dekorative Objekte, unnötiges Warten im Replay, blinde Fallen, Reflexdruck und nur scheinbar
-begründete Zeitbudgets brauchen weiterhin menschliche Prüfung. Replays messen eine Route,
-nicht optimale Lösungen oder Echtzeitgeschicklichkeit. Die Schwellen dürfen nicht durch
-Warteticks oder bedeutungslose Mechanikdekoration „erfüllt“ werden.
+`TIME_EXCEPTIONS` bleibt **leer**. Ein begründeter Sonderfall müsste Pack-ID, Level-ID,
+aktuelle Revision, `reason` und `minUsage` (≥0, <0,25) nennen. Doppelte/veraltete/unbegründete
+Einträge scheitern; weder 70-%-Obergrenze noch Zehn-Sekunden-Reserve dürfen sinken.
+Eine neue Ausnahme braucht eine konkrete Begründung im Issue, keine pauschale Reparatur.
 
-### Begründete Zeitausnahmen
+## Entwicklungswerkzeug für Routen
 
-Das native Levelformat und die S19-Inhaltsfingerabdrücke bleiben unverändert. Statt neuer
-Packfelder enthält `TIME_EXCEPTIONS` in `tools/campaign-rules.cjs` eine derzeit **leere**
-Ausnahmeliste. Eine kurze, gefahrlose Einführung mit zusätzlicher Lesezeit könnte z. B.
-einen Eintrag dieser Form rechtfertigen (Beispiel, keine Freigabe):
-
-```js
-{ packId: "mein-pack", levelId: "einfuehrung", revision: 1,
-  reason: "Zusätzliche Lesezeit für die erstmalige Steuerungserklärung.", minUsage: 0.1 }
+```sh
+node tools/route.cjs PACK.json LEVEL-ID WEGPUNKTE.json REPLAY.json
+npm run replay
 ```
 
-Pack-ID, Level-ID und aktuelle Levelrevision müssen passen; doppelte, veraltete oder
-unbegründete Einträge scheitern. `minUsage` muss endlich und ≥0 sowie <0,25 sein.
-Die Ausnahme senkt nur die Mindestnutzung; sie lockert niemals die 70-%-Obergrenze oder
-die 10-Sekunden-Reserve. Der Bericht nennt jede angewandte Begründung und Schwelle.
-Änderungen an Zeitlimits sind weiterhin spielrelevant und brauchen eine höhere Levelrevision;
-eine Ausnahme gilt dann bewusst nicht automatisch weiter. Textpflege allein verlangt
-weiterhin keine höhere Levelrevision. Neue Ausnahmen sind jeweils im Issue und Review
-inhaltlich zu begründen, nicht als pauschale Reparatur der aktuellen Kampagne einzutragen.
-
-## Vorhandene Lösungen vor der Neugestaltung
-
-| # | Höhle | Schwierigkeit | Quote | Zeit | Lösungsreplay |
-|---:|---|---:|---:|---:|---:|
-| 1 | Ein Funkeln im Dunkeln | 1 | 3 | 120 s | 38 Ticks, 116,2 s Rest |
-| 2 | Das Glutkäfer-Tor | 2 | 1 | 90 s | 21 Ticks, 87,9 s Rest |
-| 3 | Die Kristallkette | 2 | 3 | 90 s | 21 Ticks, 87,9 s Rest |
-| 4 | Die grüne Kammer | 2 | 3 | 90 s | 79 Ticks, 82,1 s Rest |
-| 5 | Die drei Schächte | 2 | 1 | 90 s | 62 Ticks, 83,8 s Rest |
-| 6 | Der Funkensteg | 2 | 2 | 90 s | 40 Ticks, 86,0 s Rest |
-| 7 | Das Knickwerk | 2 | 2 | 90 s | 48 Ticks, 85,2 s Rest |
-| 8 | Der Hohlweg | 2 | 2 | 90 s | 26 Ticks, 87,4 s Rest |
-| 9 | Zwei Kammern | 3 | 2 | 90 s | 33 Ticks, 86,7 s Rest |
-| 10 | Der Kreuzgang | 3 | 2 | 90 s | 29 Ticks, 87,1 s Rest |
-| 11 | Stufenpfad | 3 | 2 | 90 s | 36 Ticks, 86,4 s Rest |
-| 12 | Der Schleifenring | 3 | 2 | 90 s | 46 Ticks, 85,4 s Rest |
-| 13 | Stillwasser | 3 | 2 | 90 s | 44 Ticks, 85,6 s Rest |
-| 14 | Die Wendeltreppe | 4 | 2 | 90 s | 42 Ticks, 85,8 s Rest |
-| 15 | Vier Ecken | 4 | 2 | 90 s | 34 Ticks, 86,6 s Rest |
-| 16 | Die Abzweigkammer | 4 | 2 | 90 s | 33 Ticks, 86,7 s Rest |
-| 17 | Gegenlauf | 4 | 2 | 90 s | 54 Ticks, 84,6 s Rest |
-| 18 | Der Labyrinthkern | 4 | 2 | 90 s | 42 Ticks, 85,8 s Rest |
-| 19 | Die lange Runde | 5 | 2 | 90 s | 48 Ticks, 85,2 s Rest |
-| 20 | Plan der Tiefen | 5 | 1 | 90 s | 16 Ticks, 88,4 s Rest |
-
-Alle Seeds sind fest und in diesem Pack eindeutig. Replays sind an Level-ID, Levelrevision,
-Regelversion und Seed gebunden. S15 erhöhte die fünf vorhandenen Level allein wegen
-geschärfter Lernziel- und Zeiterläuterungen auf Revision 2; nach der seit S19 geltenden
-[Revisionsregel](decisions/0004-spielinhalt-und-revisionshistorie.md) war das nicht erforderlich.
-Revisionen werden dennoch nicht zurückgesetzt. Für Höhlen 1–3 belegt die Inhaltsvergleichshistorie
-die Gleichwertigkeit mit Revision 1 aus `b287998`; deren alte Bestwerte, Partien und Replays
-werden wieder anerkannt. Für Höhlen 4–5 ist keine frühere Revision in dieser Historie freigegeben.
-Die 15 neuen Level starten mit Revision 1.
-Der gemeinsame automatische Check spielt jedes Replay aus dem JSON-Pack und verlangt mindestens
-10 Sekunden sowie 30 Prozent des Levelzeitlimits Restzeit.
-
-Automatische Lösbarkeit ist kein Spielgefühltest. Ein menschlicher Durchgang bewertet nach der
-technischen Veröffentlichung noch Verständlichkeit, Schwierigkeit, Fairness und die großzügige
-Zeitreserve. Dieses Protokoll wird nach der lokalen Nutzerprüfung ergänzt.
+Die Wegpunktdatei enthält ein Array aus `[x, y]` (nullbasiert) und expliziten Eingaben,
+z. B. `{"direction":"right","ticks":2,"grab":false}` oder
+`{"direction":null,"ticks":1,"grab":false}`. BFS sucht durch aktuelle begehbare Felder,
+meidet angrenzende Gegner und betritt den Ausgang nur als Ziel mit erfüllter Quote.
+Vor jedem Wegschritt wird derselbe Simulationstick auf einer Kopie auf Sicherheit geprüft.
+Schübe, Zündfenster, Graben und nötiges Warten müssen bewusst vorgegeben werden.
+Keine automatische Rätsellösung, keine Zufallssuche und keine Veränderung der Simulation.
+Erst nach einem vollständigen Sieg schreibt die CLI das Replay; der reguläre Replayprüfer
+validiert anschließend dieselbe Datei unabhängig vom Routenwerkzeug.

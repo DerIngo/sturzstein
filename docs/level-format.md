@@ -98,11 +98,22 @@ Bewusstes Aktualisieren beim Mitliefern:
 Nur exakt belegte, spielinhaltlich gleiche ältere Revisionen werden zusätzlich anerkannt:
 Die Historie muss beide Revisionen enthalten, beide Inhaltsabbilder und das aktuelle Level
 müssen vollständig gleich sein. Verglichen wird nicht allein der kollisionsfähige Hash.
-Für die ersten drei Kampagnenhöhlen ist so Revision 1 aus Git-Stand `b287998` gleichwertig
-mit der allein wegen Texten erhöhten Revision 2. Beide Revisionen bleiben nutzbar.
+Für die damaligen ersten drei Kampagnenhöhlen ist so Revision 1 aus Git-Stand `b287998`
+gleichwertig mit der allein wegen Texten erhöhten Revision 2. Die S15-Nacharbeit erhöht
+die fünf behaltenen Einführungen wegen geänderter Zeitlimits/Karten/Quoten auf Revision 3;
+diese ist ausdrücklich nicht mit 1/2 gleichwertig. Packrevision 5 enthält außerdem 16 neue IDs.
+Die bisherigen Inhaltsbelege bleiben unverändert in der Historie. Tests der damaligen
+Äquivalenz verwenden das historische Pack, nicht die spielinhaltlich veränderte aktuelle Kampagne.
 Keine Revisionssenkung, keine Umbenennung alter gespeicherter Identitäten und kein
 selbst behauptbares Kompatibilitätsfeld in importierten Packs.
 Kein Laden einer inkompatiblen Partie durch stilles Zurücksetzen einzelner Felder.
+Ein gültiger historischer Zustand einer ersetzten integrierten Höhle wird nicht geladen,
+sondern nach der bestehenden Struktur-/Invariantenprüfung gegen seinen historischen
+Inhalt (ohne erneutes Durchspielen des Replays) mit sichtbarer Meldung
+ausgesondert. Das übrige Profil bleibt nutzbar; beim Lesen bleibt der alte Speichertext
+unverändert. Unbekannte oder beschädigte Partien behalten den Schreibschutz.
+Freigabeplätze entfernter erreichter IDs bleiben für neue Höhlen verfügbar; neue IDs
+gelten dadurch nicht als gelöst. Details: [Kampagnenfortschritt](campaign.md#fortschritt-und-revisionen).
 
 Speicherformat und Replayformat erhalten bei ihrer Implementierung eigene Versionsnummern.
 Ihr Kernvertrag ist bereits fest: kompletter Zustand bzw. Anfangsidentität/Seed und diskrete Tick-Aktionen.

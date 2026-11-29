@@ -6,7 +6,7 @@
   "engines": { "node": ">=24" },
   "scripts": {
     "test": "node --test tests/*.test.cjs",
-    "check": "node tools/check.cjs && node tools/bundle.cjs --check",
+    "check": "node tools/check.cjs && node tools/bundle.cjs --check && node tools/campaign.cjs --strict",
     "bundle": "node tools/bundle.cjs",
     "replay": "node tools/replay.cjs",
     "campaign": "node tools/campaign.cjs",

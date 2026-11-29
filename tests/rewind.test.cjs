@@ -83,7 +83,7 @@ test("Tod und Zeitablauf werden rückgängig; nach dem Loslassen ist eine andere
   assert.equal(run.state.status, "playing");
   assert.deepEqual(Replay.play(pack, run.recorder.replay, { requireWin: false }).state, run.state);
   const timeout = session();
-  for (let tick = 0; tick < 1200; tick++) timeout.step();
+  for (let tick = 0; tick < pack.levels[0].timeLimit * 10; tick++) timeout.step();
   assert.equal(timeout.state.remainingTicks, 0);
   assert.match(timeout.state.reason, /Zeit/);
   timeout.back();

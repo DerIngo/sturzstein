@@ -7,7 +7,7 @@ const original = require("../levels/einstieg.json");
 
 function state(map, changes = {}) {
   const pack = structuredClone(original);
-  Object.assign(pack.levels[0], { width: map[0].length, height: map.length, map, quota: 1 }, changes);
+  Object.assign(pack.levels[0], { width: map[0].length, height: map.length, map, quota: 1, timeLimit: 120 }, changes);
   return Sim.createState(pack, pack.levels[0].id);
 }
 const go = (s, direction = null, grab = false) => Sim.step(s, { direction, grab });
