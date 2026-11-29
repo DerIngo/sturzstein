@@ -1,120 +1,145 @@
 # Kampagne „Die erste Tiefe“
 
-Stand: Nacharbeit zu #15 vom 29. November 2026, Packrevision **5**.
-21 eigene, handgesetzte Höhlen; keine übernommenen oder nachgezeichneten Fremdlevel.
-Die fünf bisherigen Mechanikeinführungen bleiben über ihre IDs erhalten, bekommen wegen
-geänderter Spielinhalte Revision **3**. Drei neue Grundlagenhöhlen rücken davor:
-Felsfall → Abrollen → Schieben → Glutkäfer ohne Explosion → kontrollierte Explosion →
-Kristallfalter/Kette → Amöbe → Umwandlungswand. Die alten 15 Labyrinth-/Schlusslevel
-samt aktuellen Lösungsdateien sind durch 16 neue IDs ersetzt, nicht umetikettiert.
-Die zusätzliche Abrollnische trennt auch Felsfall, Abrollen und Schieben in eigene Höhlen.
-Ihre historischen Inhaltsbelege bleiben unverändert erhalten.
+Stand: Nachkalibrierung zu #15 vom 29. November 2026, Packrevision **6**.
+21 eigene Höhlen mit getrennten Einführungen für Felsfall, Abrollen und Schieben.
+Keine übernommenen oder nachgezeichneten Fremdlevel. Die 13 Höhlen ab 24×14 sind
+mit Erntebänken, Felsnestern, gestaffelten Stützen und mehreren Verbindungen gefüllt.
+Werkstätten, Amöbenbecken und Patrouillenkammern bleiben erkennbare lokale Aufgaben,
+statt durch lange leere Erdflächen verbunden zu sein.
 
-## Aufbau und Spielziele
+## Nachkalibrierung: Zeit für Menschen
 
-Höhlen 1–8 lehren jeweils ein neues Konzept in überschaubaren Situationen.
-Höhlen 9–11 üben Gegenrichtungen, Übergröße und die Vorbereitung eines Wandtimers.
-Höhlen 12–16 verbinden Sammelentscheidungen mit Patrouillen, Erntehöhen und Felsverschlüssen.
-Höhlen 17–21 sind Expeditionen mit mehreren Arbeitsplätzen, Rückwegen und Ressourcenplanung.
-Die Schwierigkeitszahlen sind eine Designhypothese, keine menschlich bestätigte Bewertung.
-Nicht jede folgende Höhle muss länger oder hektischer sein.
+Die frühere Regel „25–70 % Replaynutzung, zehn Sekunden Reserve“ war falsch
+kalibriert. Eine eingeübte Route kennt Fundstellen, Tickgrenzen und sichere Abstände.
+Ein Mensch muss Hinweise lesen, die Kamera orientieren, planen und Fehler korrigieren.
+Insbesondere 14–18 Höhlensekunden in den Einführungen waren dafür nicht angemessen.
 
-Alle Zeitangaben sind **Höhlensekunden à zehn Ticks**, nicht reale Sekunden bei jedem Tempo.
-Schnell/Normal/Ruhig benötigen 100/130/160 ms je Tick; die Regeln und Lösungen bleiben gleich.
-Die Replays sind nachvollziehbare Sammelrouten, keine Optimalitätsbeweise. Gewartet wird
-auf Wachstum, Steinschlag, Explosion oder ein sichtbares Patrouillenfenster, nicht zum
-künstlichen Verlängern der Zeitnutzung. Unterwegs bleiben bewusst zusätzliche Edelsteine
-und alternative Erntewege verfügbar.
+Seit dieser Nacharbeit gelten **ohne Ausnahmen**:
 
-### Höhlen und Messwerte
+- Zeitlimit mindestens **45 Höhlensekunden**;
+- Replaynutzung mindestens **10 %**, damit das Limit nicht bedeutungslos wird;
+- bei Schwierigkeit **1–2 höchstens 35 %**, sonst **höchstens 50 %**;
+- zusätzlich mindestens **20 Höhlensekunden Restreserve**.
+
+Die Einführungen erhalten 45–55 Sekunden. Die späteren Budgets berücksichtigen die
+gemessene Route dreifach plus etwa 30 Sekunden Orientierung, auf fünf Sekunden
+aufgerundet. Die Tabelle nennt zusätzlich den jeweiligen Arbeits-/Lernschwerpunkt.
+Das ist eine nachvollziehbare erste Kalibrierung, **kein menschlich bestätigter**
+Schwierigkeitsmaßstab. Auch die gespeicherten Lösungen sind keine Optimalitätsbeweise.
+
+Alle Zeitangaben sind Höhlensekunden à **zehn Ticks**: bei Schnell 1 reale Sekunde,
+bei Normal 1,3 und bei Ruhig 1,6. Die Regeln und Eingabereplays bleiben dabei gleich.
+Das erste Limit beträgt jetzt 45 statt 16, das finale 260 statt 110 Sekunden.
+
+## Höhlen und Messwerte
 
 Mechaniken: **F** Felsfall/Stützen, **R** Abrollen, **S** Schieben, **G** Glutkäfer,
-**K** Kristallfalter, **E** Explosion/Kette, **A→E/F** Amöbe zu Edelsteinen/Felsen,
-**W** Umwandlungswand. Graben/Sammeln sind überall vorhanden.
-„Verfügbar“ zählt die auf der nachgewiesenen Route gesammelten **plus am Sieg noch
-liegenden** Edelsteine, einschließlich erzeugter, aber ohne bereits in Felsen
-umgewandelte Steine. Es ist eine belegte Vorratszahl, kein theoretisches Maximum
-weiterer möglicher Sprengungen. Die Quote liegt in jeder Höhle darunter.
+**K** Kristallfalter, **E** Explosion/Kette, **A** Amöbe, **W** Umwandlungswand.
+Graben und Sammeln sind überall vorhanden.
+„Vorrat“ = beim Sieg gesammelte plus noch liegende Edelsteine: einschließlich
+tatsächlich erzeugter, ohne bereits zerstörte oder in Felsen umgewandelte.
+Es ist ein konservativer Nachweis dieser Route, kein theoretisches Maximum
+weiterer Sprengungen oder eine Erreichbarkeitsgarantie für jeden einzelnen Bonusstein.
 
-| Stabile ID (Packreihenfolge) | Höhle und Lernziel | Mechaniken | Größe | Quote/verfügbar | Zeitbudget und Begründung | Lösungsticks / Nutzung | Schwierigkeit |
-|---|---|---|---|---|---|---|---|
-| `erste-schritte` | **Ein Funkeln im Dunkeln:** Stütze entfernen, seitlich weggehen, anschließend sammeln | F | 20×12 | 3/4 | 16 s: kurzer Fallversuch und Sammelrunde, 11 s Reserve | 50 / 31,3 % | 1 |
-| `abrollnische` | **Die Abrollnische:** erst Seitenfeld und Diagonale öffnen, den Fangplatz beobachten und von der Seite sammeln | F, R | 18×12 | 2/3 | 16 s: zwei Stützen, Fallwartezeit und untere Sammelrunde | 40 / 25,0 % | 1 |
-| `rollsteg` | **Der rollende Steg:** zwei Halte-Ticks; bekannte Abrollsteine können den oberen Weg sperren | F, R, S | 20×12 | 3/4 | 18 s: Schub, Landestelle umgehen und untere Alternativroute | 69 / 38,3 % | 1 |
-| `kaeferbogen` | **Am Käferbogen:** linke Wandfolge lesen, Erdsaum nicht unnötig öffnen | F, G | 20×12 | 3/4 | 20 s: Beobachtung und Außenrunde um die Patrouille | 59 / 29,5 % | 2 |
-| `glutkaefer-tor` | **Das Glutkäfer-Tor:** Fels seitlich auslösen, Abstand zur 3×3-Zone halten | F, G, E | 15×9 | 3/4 | 15 s: Auslösung, Abklingen, linke Ernte und Durchbruch; 10,2 s Reserve | 48 / 32,0 % | 2 |
-| `kristallkette` | **Die Kristallkette:** rechte Wandfolge, Kettenergebnis ernten und links zurückkehren | F, K, E | 15×9 | 3/14 | 14 s: Zündfenster, freie Sammelspur und Rückweg | 35 / 25,0 % | 2 |
-| `gruene-kammer` | **Die grüne Kammer:** Zugang mit der Figur schließen statt Wachstum hinterherzulaufen | A→E | 16×9 | 3/7 | 25 s: sechs notwendige Wachstumsphasen, Ernte und Außengang | 79 / 31,6 % | 2 |
-| `drei-schaechte` | **Die drei Schächte:** beide Wandlungsrichtungen, gemeinsame Laufzeit und blockierter Auslass | F, W | 18×9 | 1/2 | 14 s: obere Auslöser, Abstieg und Wahl zwischen Natur-/Wandstein | 35 / 25,0 % | 2 |
-| `doppelschub` | **Die versetzten Pfropfen:** zwei Fallgruben, entgegengesetzte Schubrichtungen | F, S | 24×14 | 4/6 | 25 s: beide Etagen und Rückweg unter geräumten Stützen | 83 / 33,2 % | 2 |
-| `felsgarten` | **Der versteinerte Garten:** Übergröße vor Einschließung, Ernte am offenen Beckenfuß | F, S, A→F | 24×14 | 4/7 | 24 s: Schub vor dem Becken, sechs wählbare Fundstellen | 66 / 27,5 % | 3 |
-| `kurze-schicht` | **Die kurze Schicht:** Vorbereitung vor dem ersten Treffer, zwei Schachtauslöser | F, S, W | 24×14 | 2/3 | 23 s: Auslösefolge und Untergeschoss; Wand läuft nur 24 Ticks | 81 / 35,2 % | 3 |
-| `funkenfenster` | **Die Funkenfenster:** Schub, Innenfenster der Patrouille oder sicherer Erdsaum | F, S, G | 30×16 | 5/7 | 26 s: Anmarsch, kurzes Patrouillenfenster, fünf von sieben Fundstellen | 72 / 27,7 % | 3 |
-| `zweite-ernte` | **Die zweite Ernte:** Edelsteinverschluss erst nach Umwandlung öffnen, zwei Höhen abernten | F, S, A→E | 32×18 | 13/20 | 38 s: Außenrunde während des Wachstums, Innenraum und Rückwegverschluss | 112 / 29,5 % | 3 |
-| `wechselkurs` | **Der Wechselkurs:** drei Schachtplätze in derselben Laufzeit bedienen oder Naturstein wählen | F, S, W | 28×18 | 3/4 | 32 s: drei Auslöser und untere Ernte; gemeinsamer Timer 32 Ticks | 101 / 31,6 % | 4 |
-| `glutfurt` | **Die Glutfurt:** Erdsaum und Gegenlauf, Abstand in der breiten Lichtung halten | F, S, G | 30×20 | 6/8 | 38 s: wechselnde Sammelseiten, Patrouillenkreuzung und unterer Verschluss | 97 / 25,5 % | 4 |
-| `kippkammer` | **Die drei Kippböden:** rechts–links–rechts schieben; Stützen über den Seitenfunden erhalten | F, S | 26×20 | 6/9 | 34 s: drei Fallhöhen und beide Verbindungsschächte | 88 / 25,9 % | 4 |
-| `zeitader` | **Die Zeitader:** Wand zuerst speisen, später den versteinerten Garten von unten lesen | F, S, A→F, W | 40×24 | 5/8 | 50 s: weit getrennter Wand-/Gartenbereich, Wandfenster 22 Ticks | 165 / 33,0 % | 4 |
-| `zwillingsbruch` | **Der Zwillingsbruch:** zwei kontrollierte Kristallketten statt einer einzigen reichen Beute | F, K, E | 44×26 | 16/28 | 38 s: beide Zündfenster, je zwei Erntehöhen und Ortswechsel | 106 / 27,9 % | 5 |
-| `dreiklang` | **Der Dreiklang:** Wandernte, südöstlicher Amöbenverschluss und Patrouillenabkürzung | F, S, G, A→E, W | 48×28 | 22/28 | 75 s: drei Arbeitsgebiete, wählbare Rückroute; Wandfenster 26 Ticks | 235 / 31,3 % | 5 |
-| `gegenlicht` | **Das Gegenlicht:** Kristallbruch vor der Reise, Wandtimer erst im Osten aktivieren | F, S, G, K, E, W | 56×30 | 11/20 | 60 s: zwei Werkstätten und unterer Rückweg; Wandfenster 22 Ticks | 166 / 27,7 % | 5 |
-| `tiefenakkord` | **Der Tiefenakkord:** Ressourcen und sichere Rückwege über vier Flügel planen | F, S, G, K, E, A→E, W | 64×32 | 38/50 | 110 s: alle drei Erzeugungsmechaniken, lange Querverbindungen; Wandfenster 24 Ticks | 303 / 27,5 % | 5 |
+| Stabile ID | Lernziel / Mechaniken | Größe | Quote/Vorrat | Objektdichte | Zeitbudget mit Begründung | Lösung | Nutzung | Quadranten | Stufe |
+|---|---|---|---|---|---|---|---|---|---|
+| `erste-schritte` | Stütze seitlich lösen und anschließend sammeln; F | 20×12 | 3/6 | 5,0 % | 45 s: Hinweise lesen, Fallversuch und Sammelrunde | 50 T / 5,0 s | 11,1 % | 4/4 | 1 |
+| `abrollnische` | Seitenfeld und Diagonale öffnen, Fangplatz beobachten; F,R | 18×12 | 3/6 | 5,0 % | 50 s: beide Stützen und den unteren Rückweg ausprobieren | 56 T / 5,6 s | 11,2 % | 3/4 | 1 |
+| `rollsteg` | Zwei Halte-Ticks und sichere Landestelle; F,R,S | 20×12 | 3/6 | 5,0 % | 55 s: Schubdauer, Grube und unteren Umweg erproben | 69 T / 6,9 s | 12,5 % | 4/4 | 1 |
+| `kaeferbogen` | Wandfolge lesen und Erdsaum erhalten; F,G | 20×12 | 3/6 | 5,0 % | 50 s: Patrouille beobachten und Außenwege vergleichen | 59 T / 5,9 s | 11,8 % | 4/4 | 2 |
+| `glutkaefer-tor` | Seitlich auslösen, Abstand zur 3×3-Zone halten; F,G,E | 15×9 | 3/6 | 9,9 % | 45 s: Auslösung, Abklingen, linke Ernte und Durchbruch | 48 T / 4,8 s | 10,7 % | 4/4 | 2 |
+| `kristallkette` | Kettenergebnis ernten und links Zusatzfunde wählen; F,K,E | 15×9 | 9/15 | 5,5 % | 50 s: Zündfenster, Erntewahl und linke Rückrunde | 51 T / 5,1 s | 10,2 % | 4/4 | 2 |
+| `gruene-kammer` | Zugang mit der Figur schließen; A→Edelsteine | 16×9 | 3/7 | 1,0 % | 55 s: sechs Wachstumsphasen, Ernte und Außengang | 79 T / 7,9 s | 14,4 % | 4/4 | 2 |
+| `drei-schaechte` | Beide Wandlungen, Timer und blockierter Auslass; F,W | 18×9 | 2/5 | 8,9 % | 50 s: Phasen ablesen und östliche Zusatzfunde erkunden | 63 T / 6,3 s | 12,6 % | 4/4 | 2 |
+| `doppelschub` | Gegenrichtungen und sichere Etagenwechsel; F,S | 24×14 | 20/23 | 22,3 % | 80 s: zwei Schübe, Nestnischen und untere Erntegänge | 155 T / 15,5 s | 19,4 % | 4/4 | 2 |
+| `felsgarten` | Übergröße vor Einschließung, Seitennester; F,S,A→Felsen | 24×14 | 21/25 | 13,3 % | 80 s: Becken beobachten, Seitenstützen und Erntewege | 163 T / 16,3 s | 20,4 % | 4/4 | 3 |
+| `kurze-schicht` | Wand vorplanen, danach ohne Timerdruck ernten; F,S,W | 24×14 | 18/22 | 13,6 % | 75 s: 24-Tick-Wandfenster vorbereiten, untere Bänke ernten | 139 T / 13,9 s | 18,5 % | 4/4 | 3 |
+| `funkenfenster` | Patrouillenfenster oder Erdsaum wählen; F,S,G | 30×16 | 38/47 | 21,7 % | 100 s: seitliche Felsnester und sichere Umwege | 219 T / 21,9 s | 21,9 % | 4/4 | 3 |
+| `zweite-ernte` | Verschluss erst nach Umwandlung öffnen; F,S,A→Edelsteine | 32×18 | 60/76 | 17,7 % | 145 s: zwei Erntehöhen, Amöbenverschluss und Randbänke | 371 T / 37,1 s | 25,6 % | 4/4 | 3 |
+| `wechselkurs` | Auslöser in derselben Laufzeit bedienen; F,S,W | 28×18 | 43/53 | 23,8 % | 110 s: 32-Tick-Fenster, dann mehrlagige Stützen ernten | 264 T / 26,4 s | 24,0 % | 4/4 | 4 |
+| `glutfurt` | Gegenlauf und breite Ausweichzugänge; F,S,G | 30×20 | 44/54 | 15,3 % | 125 s: Lichtung und unabhängig zugängliches Untergeschoss | 312 T / 31,2 s | 25,0 % | 4/4 | 4 |
+| `kippkammer` | Rechts–links–rechts und Stützen erhalten; F,S | 26×20 | 38/48 | 27,8 % | 130 s: drei Kippböden, Doppelreihen und Erdrippen | 330 T / 33,0 s | 25,4 % | 4/4 | 4 |
+| `zeitader` | Wand und spätere Gartenernte trennen; F,S,A→Felsen,W | 40×24 | 72/91 | 22,2 % | 165 s: 22-Tick-Wandfenster, Garten und fünf Erntehöhen | 445 T / 44,5 s | 27,0 % | 4/4 | 4 |
+| `zwillingsbruch` | Zwei kontrollierte Ketten und verteilte Ernte; F,K,E | 44×26 | 128/166 | 26,5 % | 190 s: beide Kammern sichern, Nester in vier Richtungen | 532 T / 53,2 s | 28,0 % | 4/4 | 5 |
+| `dreiklang` | Wand, Amöbe und Patrouillenabkürzung verbinden; F,S,G,A,W | 48×28 | 110/132 | 18,3 % | 220 s: 26-Tick-Wand, Amöbe und zusätzliche Ernteetagen | 618 T / 61,8 s | 28,1 % | 4/4 | 5 |
+| `gegenlicht` | Kristallbruch vor der Reise, Wand erst im Osten; F,S,G,K,E,W | 56×30 | 160/208 | 23,3 % | 240 s: 22-Tick-Wand, mehrlagige Stützen und Südroute | 699 T / 69,9 s | 29,1 % | 4/4 | 5 |
+| `tiefenakkord` | Ressourcen und Rückwege durch vier Flügel planen; F,S,G,K,E,A,W | 64×32 | 169/214 | 18,6 % | 260 s: drei Erzeugungsmechanismen und mehrere Bänke je Quadrant | 755 T / 75,5 s | 29,0 % | 4/4 | 5 |
 
-Gesamt: **2.090 Ticks / 209,0 Höhlensekunden** für die gespeicherten Lösungen.
-Erste/zweite Hälfte durchschnittlich **56,4 / 138,7 Ticks**, Faktor **2,46**.
-Das Finale ist mit 303 Ticks die längste Lösung; das längste Viertel beginnt bei 106.
-Zeitnutzung **25,0–38,3 %**, kleinste Restzeit **10,2 s**.
-**20** Startkarten mit Felsen, **6** mit Amöbe, **7** mit Wand, **13** über 20×12,
-darunter das Finale mit 64×32. Keine Zeitausnahme verwendet.
+Gesamt: **5.477 Ticks / 547,7 Höhlensekunden**. Erste/zweite Hälfte durchschnittlich
+**79,3 / 425,8 Ticks**, Faktor **5,37**. Das Finale ist die längste Lösung, das
+längste Viertel beginnt bei 371 Ticks. Nutzung **10,2–29,1 %**, kleinste Restzeit **40,0 s**.
+20 Startkarten mit Felsen, sechs mit Amöbe und sieben mit Wand; 13 größere Karten,
+alle mit vier tatsächlich besuchten Quadranten. Keine künstliche Wartezeit zur
+Erfüllung der 60-Sekunden-Regel.
 
-## Fairness und Grenzen der Nachweise
+## Dichte, Erkundung und Fairness
 
-- Alle 21 Startzustände überleben **30 neutrale Simulationsticks** (drei Höhlensekunden).
-  Gefährliche Fallstützen und Durchgänge werden erst durch bewusste Eingaben geöffnet.
-- Größere Karten verteilen Ziele über mehrere Bildausschnitte. Fallauslöser und
-  lokale Schutzposition stehen nahe beieinander; kein nötiger Fernschalter trifft die Figur.
-  Erdsaum und offene Flächen erlauben Umwege statt einer einzigen pixelgenauen Flucht.
-- Die kleine Amöbeneinführung wird mit dem Körper versiegelt; spätere Ernten liegen
-  in stahlbegrenzten Kammern mit einem Edelstein als Verschluss. **Nicht vorzeitig öffnen.**
-  Die gefüllte Kammer und die notwendige Wachstumszahl hängen nicht von einer günstigen
-  LCG-Auswahl ab. Die beiden Übergrößenbecken haben breite Zugänge, zusätzliche Funde
-  und eine Quote, die nicht einen einzigen zufälligen Wachstumsplatz verlangt.
-- Fallobjekte bleiben gefährlich; Aktion und Abstand, das Abwarten der Explosion sowie
-  Patrouillentiming gehören zur Aufgabe. Rückspulen erleichtert Korrekturen, ersetzt
-  aber keine faire Erstbegegnung.
-- Neun PNG-Ansichten von sieben echten Höhlen wurden lokal per `file://` erzeugt und
-  angesehen: `erste-schritte`, `abrollnische`, `rollsteg`, `kristallkette`, `gruene-kammer`, `zeitader`
-  und `tiefenakkord`, die großen jeweils am Anfang und unterwegs. Figur, Stützen,
-  Explosionsabstand und eingeschlossene Masse waren klar unterscheidbar; die großen
-  Ausschnitte zeigten das Folgen der Kamera. Die lokalen Bilddateien wurden entfernt.
+Die Objektdichte zählt **Felsen + Edelsteine + Gegner + Amöbenzellen +
+Umwandlungswandfelder**, geteilt durch `(Breite−2) × (Höhe−2)`. Innenmauern bleiben
+im Nenner; Stahl oder Mauer allein kann den Wert nicht verbessern.
+**12 %** bedeutet mindestens ein interaktives Objekt je etwa acht Innenzellen:
+genug für zusammenhängende Aufgaben, aber mit Raum für Wege, Patrouillen und
+Werkstätten. Die großen Karten erreichen tatsächlich **13,3–27,8 %**.
+Das Finale enthält jetzt **168 Felsen und 171 Anfangsedelsteine** statt 11/7;
+der Dreiklang **106/109** statt 8/5.
 
-**Offen bleibt der gesammelte menschliche Spieltest** zu Verständlichkeit, realem
-Schwierigkeitsanstieg, Patrouillen-/Wanddruck und Tempo. Automatische Siege, diese
-Bildprüfung und Schwellenwerte sind ausdrücklich keine Abnahme des Spielgefühls.
+Die Ergänzungen folgen bewusst gesetzten Erntehöhen und Nestgruppen, nicht
+Zufallsstreuung. Fünfergruppen wechseln mit zwei Feldern breiten Erdrippen;
+später kommen höhere Felstürme und versetzte flache Mauerabsätze hinzu.
+Unter den Erntebänken bleiben grabfähige Auswege. Explosionswerkstätten werden
+nicht mit Zusatzobjekten zugestellt. Späte Patrouillenkammern haben freie
+Manövrierräume; Glutfurt und Kippkammer besitzen weitere Untergeschosszugänge,
+die nicht erst hinter dem noch geschlossenen Ausgang liegen.
+
+Die Edelsteinwahl verlangt `Vorrat ≥ 2 × Quote` **oder** `Vorrat ≥ Quote + 3`.
+Bei kleinen Quoten schützt die Verdopplung, bei großen Quoten sind mindestens drei
+belegte Alternativen Pflicht; die tatsächliche Reserve ist oft deutlich größer.
+Das erlaubt auch Höhlen, deren Edelsteine erst durch Amöbe oder Explosion entstehen.
+Gezählt wird konservativ nur der erfolgreiche Lauf, keine hypothetische Vollernte.
+
+Mindestens **drei von vier** Quadranten müssen bei größeren Karten von der Figur
+besucht werden; Teilung an halber Breite/Höhe, Start und jede Tickgrenze zählen.
+Das verhindert reine Start-Ausgang-Abkürzungen und wertet nicht nur Endpunkte aus.
+Alle 13 großen Lösungen besuchen vier Quadranten. Diese Regel beweist weder
+optimale Routen noch, dass jede andere Lösung ebenfalls vier Quadranten braucht.
+Die zusätzliche **60-Sekunden-Mindestdauer des Finales** verhindert einen nur
+groß gezeichneten Kurzabschluss; die vorhandene Längstes-Viertel-Regel bleibt.
+
+- Alle Startzustände überleben 30 neutrale Ticks.
+- Amöbenernten sind mit der Figur oder einem Edelstein verschlossene Stahlkammern.
+  Ihre vollständige Füllung benötigt keine glückliche Wachstumsrichtung.
+  Die beiden Übergrößenbecken bieten breite Zugänge und weitere Fundstellen.
+- Sechs lokale Browserbilder wurden erzeugt und angesehen: Abrollnische, Felsgarten,
+  Zwillingsbruch, Gegenlicht sowie Tiefenakkord am Start und unterwegs.
+  Fels-/Edelsteinpaare, Erdrippen, Mauerabsätze, Figur und Gegner waren unterscheidbar;
+  die Terrassen sind bewusst dicht. Die temporären Bilder werden nicht mitgeliefert.
+
+**Offen bleibt die menschliche Abnahme** von Orientierung, Schwierigkeit, Wand-/
+Patrouillendruck, Fairness, Tempo und Spielgefühl. Automatische Siege und Bilder
+ersetzen diesen gesammelten Durchgang nicht.
 
 ## Fortschritt und Revisionen
 
-Fortschritt bleibt ID-basiert, nicht positions- oder revisionsbasiert. Bereits gelöste
-der fünf behaltenen IDs bleiben gelöst; neue IDs erhalten keine erfundenen Siege.
-Jede früher freigeschaltete, inzwischen entfernte ID gibt zusätzlich einen Freigabeplatz
-für die neue Reihenfolge. Bestehende Freigaben werden nie zurückgenommen. Ein Profil
-mit allen 20 alten Siegen kann alle neuen Höhlen anwählen; frische Profile starten
-weiterhin mit den ersten drei ungelösten Höhlen. Zusatzpacks bleiben vollständig offen.
+Fortschritt bleibt ID-basiert, nicht positions- oder revisionsbasiert. Die fünf
+behaltenen Einführungen haben jetzt Revision **4**, die 16 neuen IDs Revision **2**.
+Die Historie enthält **65** Inhaltsbelege; kein früherer Eintrag wurde geändert.
+Alte Bestwerte bleiben gespeichert, gelten aber nicht für geänderte Inhalte.
+Nur historisch belegte inhaltlich gleiche Revisionen sind äquivalent, etwa die
+damaligen Revisionen 1/2 der ersten drei Höhlen, nicht die Revisionen 3/4.
 
-Alte Bestwerte bleiben im Profil, gelten aber nicht für geänderte Inhalte. Alte
-Revision-1-/Revision-2-Replays passen nicht zur jetzigen Revision 3, auch nicht allein
-wegen gleicher ID. Die S19-Historie belegt weiterhin ihre damalige Gleichwertigkeit
-untereinander; Tests prüfen diese ausdrücklich gegen das historische Pack.
+Jede freigeschaltete, inzwischen entfernte ID gibt weiterhin einen zusätzlichen
+Freigabeplatz. Bestehende Siege/Freigaben werden nicht zurückgenommen; neue IDs
+erhalten keine erfundenen Siege. Frische Profile beginnen mit den ersten drei
+ungelösten Höhlen, Zusatzpacks bleiben vollständig offen.
 
-Eine gültige Partie einer nachweislich ersetzten/entfernten integrierten Höhle wird
-nicht in einen neuen Zustand umgedeutet. Der Speicher prüft sie vollständig gegen
-ihren vertrauenswürdigen historischen Inhalt mit derselben Struktur-/Invariantenprüfung
-wie beim regulären Laden, ohne das Replay erneut durchzuspielen. Er meldet sichtbar, dass
-sie nicht fortgesetzt werden kann. Fortschritt, Einstellungen und Bestwerte bleiben
-nutzbar; das alte Dokument wird beim Lesen nicht überschrieben. Erst ein reguläres
-Speichern schreibt das Profil ohne diese Partie. Unbekannte Revisionen, beschädigte
-Zustände und inkompatible Zusatzpacks behalten den bisherigen Schreibschutz.
-Siehe [Levelformat](level-format.md#identität-und-kompatibilität).
+Eine gültige Partie einer belegbar ersetzten integrierten Höhle wird nicht in
+neuen Inhalt umgedeutet. Die bestehende Struktur-/Invariantenprüfung prüft gegen
+den historischen Inhalt, ohne die Aktionshistorie erneut zu simulieren.
+Die Partie wird mit sichtbarer Erklärung nicht fortgesetzt; das übrige Profil
+bleibt nutzbar und Lesen überschreibt nichts. Beschädigte/unbekannte Partien und
+Zusatzpacks bleiben schreibgeschützt. Das gilt auch für Partien aus Packrevision 5.
+Details: [Levelformat](level-format.md#identität-und-kompatibilität) und
+[Entscheidung 0005](decisions/0005-kampagnenersatz-und-fortschritt.md).
 
 ## Automatische Kampagnenprüfung (S20)
 
@@ -123,58 +148,58 @@ npm run check                 # Syntax, Historie, Bundle UND strikte Kampagnenpr
 npm run campaign              # deutscher Markdownbericht
 npm run campaign -- --strict  # Verstöße ergeben Exitcode 1
 node tools/campaign.cjs levels/einstieg.json --json
-node tools/campaign.cjs PFAD/ZUM/PACK.json --strict
 ```
 
-`analyzePack(pack, loadReplay, { timeExceptions })` in `tools/campaign.cjs` ist eine
-reine DOM-unabhängige Analyse. Der Loader liefert Replaytext oder ein Objekt je Level.
-Die CLI lädt `replays/<packId>/<levelId>.json`, ohne Netzwerk. Fehlende, beschädigte,
-inkompatible, erfolglose oder überlange Replays sind Verstöße; unbekannte Metriken
-bleiben `null`. Ohne vollständige Lösungen wird kein Dauertrend behauptet.
-Ohne `--strict` hat ein lesbarer Bericht auch bei Verstößen Exitcode 0; Pack-/Aufruffehler
-scheitern immer. `npm run check` verwendet ausdrücklich die strikte Variante.
+`analyzePack(pack, loadReplay)` ist eine reine DOM-unabhängige Analyse.
+Der Loader liefert je Level Replaytext oder ein Objekt. Die CLI lädt
+`replays/<packId>/<levelId>.json` ohne Netzwerk. `Replay.play` prüft den Sieg,
+`onEvent` zählt Mechanikereignisse, der bestehende `onTick`-Beobachter erfasst den
+Weg. Die Simulation wird dafür nicht verändert und nicht doppelt abgespielt.
+Fehlende, beschädigte, inkompatible, erfolglose oder überlange Replays sind Verstöße;
+ihre Routen-/Zeit-/Vorratswerte bleiben `null`, nicht künstlich null Sekunden.
 
-Die **unveränderten** Schwellen stehen in `tools/campaign-rules.cjs`:
+Die Schwellen stehen zentral in `tools/campaign-rules.cjs`:
 
 | Regel | Pflicht |
 |---|---|
-| Umfang/Lösbarkeit | ≥20 Höhlen, jede mit erfolgreichem Replay über dieselbe Simulation |
-| Schwierigkeit | Zahlen 1–5 dürfen in Packreihenfolge nicht sinken |
-| Einführung | Felsen, Schieben, beide Gegnerarten, Explosion, Amöbe und Wand kommen vor; höchstens eine bisher unbekannte Mechanik pro Höhle |
-| Kombination | Ab der zweiten Hälfte ≥2 Familien je Höhle; beide Gegnerarten zählen gemeinsam als eine |
-| Verbreitung | Felsen in ≥80 % der Startkarten, Amöbe und Wand jeweils in ≥3 |
-| Kamera | ≥5 Karten größer als 20×12 (Breite **oder** Höhe); ≥1 mit Breite ≥64 **und** Höhe ≥32 |
+| Umfang | ≥20 Höhlen, jede mit erfolgreichem Replay |
+| Schwierigkeit | 1–5, in Packreihenfolge nicht sinkend |
+| Einführung | Felsen, Schieben, beide Gegnerarten, Explosion, Amöbe und Wand einzeln vor Kombinationen |
+| Kombination | Ab der zweiten Hälfte ≥2 Familien; beide Gegnerarten bilden zusammen eine Familie |
+| Verbreitung | Felsen in ≥80 %, Amöbe und Wand jeweils in ≥3 Startkarten |
+| Kamera | ≥5 Karten größer als 20×12; ≥1 mit Breite ≥64 und Höhe ≥32 |
+| Dichte | In jeder größeren Karte ≥12 % der Innenzellen mit den oben definierten Objekten |
+| Edelsteinwahl | Vorrat ≥ doppelte Quote oder ≥ Quote+3 |
+| Erkundung | Größere Karte: ≥3/4 Quadranten tatsächlich besucht |
 | Dauertrend | Zweite Hälfte im Mittel ≥1,5-mal erste Hälfte |
-| Finale | Lösung im längsten Viertel, Gleichstand erlaubt |
-| Zeit | 25–70 % Nutzung einschließlich, immer zusätzlich ≥10 s Restzeit |
+| Finale | Lösung ≥60 Höhlensekunden und im längsten Viertel |
+| Zeitlimit | ≥45 Höhlensekunden |
+| Zeitnutzung | ≥10 %, bei Schwierigkeit 1–2 ≤35 %, sonst ≤50 % |
+| Restreserve | Zusätzlich ≥20 Höhlensekunden |
 
-Die Standardansicht 20×12 folgt dem Renderer-Skalierungsziel, z. B. 640×384 Pixel
-bei 32-Pixel-Kacheln. Sie ist kein fester Fenstervertrag. Bei 1080×576 Pixeln sind es
-22,5×12 Kacheln à 48 Pixel; tatsächlicher Ausschnitt und Kamera hängen von DPR und Canvas ab.
-Der Browserfall für das echte 64×32-Finale spielt die vollständige Kampagnenlösung,
-prüft Bewegung in beiden Kameraachsen und Kartenrandgrenzen über `file://` und HTTP.
-Die weiterbestehenden S21-Fälle prüfen zusätzlich Glättung, Rückspulen und Wiederherstellung.
+Die frühere Zeitausnahmeregel ist aufgehoben. Nichtleere historische
+`timeExceptions`-Optionen werden als Verstoß gemeldet und können die Grenzen nicht umgehen.
+Ohne `--strict` hat der lesbare Bericht auch bei Verstößen Exitcode 0; Pack-/Aufruffehler
+scheitern immer. `npm run check` verwendet ausdrücklich die strikte Variante.
 
-### Ereignisse und Zeitausnahmen
+Die Standardansicht 20×12 folgt dem Renderer-Skalierungsziel. Sie ist kein fester
+Fenstervertrag: etwa 22,5×12 Kacheln bei 1080×576 und 48-Pixel-Kacheln.
+Größer bedeutet Breite >20 **oder** Höhe >12. Der Browserfall spielt das echte
+64×32-Finale vollständig und prüft beide Kameraachsen sowie Kartenrandgrenzen
+über `file://` und HTTP. Die bestehenden S21-Fälle decken zusätzlich Glättung,
+Rückspulen, Laden, Neustart und kleine Höhlen ab.
 
-Der optionale synchrone Beobachter `Simulation.step(state, input, onEvent)` bzw.
-`Replay.play(pack, replay, { onEvent })` erhält additive `{ type, count }`-Ereignisse,
-keinen Zustand. Er darf die Simulation nicht verändern; Zustand, RNG und Formate bleiben gleich.
-Fels-/Edelsteinfall zählt Bewegungen einschließlich Abrollen und tödlichem Treffer;
-Schieben erfolgreiche Schübe; Explosion und Gegnerzerstörung Zentren/IDs je einmal.
-Amöbenwachstum zählt neue Zellen, die beiden Umwandlungen betroffene Zellen.
-Wandumwandlung zählt nur erfolgreiche Ausgabe, nicht blockierte/abgelaufene Treffer.
-Dadurch wird auch Wachstum mit anschließender Umwandlung im selben Tick korrekt erfasst.
+### Ereignisse und Grenzen
 
-Felsen zählen für die Einführung bei Startvorkommen oder nachgewiesenem Felsfall/
-Amöben-Felsergebnis. Gegner, Amöbe und Wand zählen bei Startvorkommen; Schieben und
-Explosion erfordern tatsächliche Replayereignisse. Verbreitung zählt nur Startkarten.
-Das ist eine maschinelle Näherung, kein Beweis gegen dekorative oder umgehbare Mechaniken.
+`Simulation.step(state, input, onEvent)` und `Replay.play(pack, replay, { onEvent })`
+liefern additive `{ type, count }`-Ereignisse. Fels-/Edelsteinfall zählt Bewegungen
+einschließlich Abrollen, Schieben erfolgreiche Schübe, Explosion/Gegnerzerstörung
+Zentren/IDs je einmal. Wachstum zählt neue Amöbenzellen, Umwandlungen betroffene Zellen;
+Wandumwandlung nur erfolgreiche Ausgabe. Beobachter dürfen Zustand und RNG nicht ändern.
 
-`TIME_EXCEPTIONS` bleibt **leer**. Ein begründeter Sonderfall müsste Pack-ID, Level-ID,
-aktuelle Revision, `reason` und `minUsage` (≥0, <0,25) nennen. Doppelte/veraltete/unbegründete
-Einträge scheitern; weder 70-%-Obergrenze noch Zehn-Sekunden-Reserve dürfen sinken.
-Eine neue Ausnahme braucht eine konkrete Begründung im Issue, keine pauschale Reparatur.
+Startvorkommen belegen Felsen, Gegner, Amöbe und Wand; Schieben und Explosion
+verlangen tatsächlich beobachtete Ereignisse. Verbreitung zählt nur Startkarten.
+Diese Metriken ersetzen kein menschliches Urteil über dekorative oder umgehbare Mechaniken.
 
 ## Entwicklungswerkzeug für Routen
 
@@ -183,12 +208,12 @@ node tools/route.cjs PACK.json LEVEL-ID WEGPUNKTE.json REPLAY.json
 npm run replay
 ```
 
-Die Wegpunktdatei enthält ein Array aus `[x, y]` (nullbasiert) und expliziten Eingaben,
-z. B. `{"direction":"right","ticks":2,"grab":false}` oder
-`{"direction":null,"ticks":1,"grab":false}`. BFS sucht durch aktuelle begehbare Felder,
-meidet angrenzende Gegner und betritt den Ausgang nur als Ziel mit erfüllter Quote.
-Vor jedem Wegschritt wird derselbe Simulationstick auf einer Kopie auf Sicherheit geprüft.
-Schübe, Zündfenster, Graben und nötiges Warten müssen bewusst vorgegeben werden.
-Keine automatische Rätsellösung, keine Zufallssuche und keine Veränderung der Simulation.
-Erst nach einem vollständigen Sieg schreibt die CLI das Replay; der reguläre Replayprüfer
-validiert anschließend dieselbe Datei unabhängig vom Routenwerkzeug.
+Wegpunkte sind `[x,y]` (nullbasiert) oder explizite Eingaben wie
+`{"direction":"right","ticks":2,"grab":false}`.
+BFS sucht durch aktuelle begehbare Felder und meidet Gegnernachbarschaft.
+Sofort tödliche erste Schritte werden ausgeschlossen, sodass ein sicherer
+Umweg vor dem kürzesten gefährlichen Schritt gewählt wird.
+Der Ausgang wird nur als Ziel mit erfüllter Quote betreten.
+Schübe, Graben, Zündfenster und Warten auf Fall-/Patrouillenfenster bleiben bewusst
+vorgegeben. Keine automatische Rätsellösung, keine Zufallssuche, keine Simulationsänderung.
+Die CLI schreibt erst nach geprüftem Sieg; der reguläre Replayprüfer verifiziert separat.

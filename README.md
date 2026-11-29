@@ -35,8 +35,12 @@ Die überarbeiteten 21 Höhlen führen über getrennte Einführungen für Felsfa
 und Schieben zu Gegnern,
 Explosionsketten, Amöbenernte und kurzen Wandfenstern. 13 Höhlen nutzen größere Karten,
 das Finale misst 64×32 Felder. Später verlangen getrennte Werkstätten, Patrouillen und
-Rückwege gemeinsame Planung. Jede Höhle hat freie Edelsteinreserve, ein Lernziel,
-ein begründetes Zeitbudget und ein geprüftes Lösungsreplay (25–38,3 % Zeitnutzung).
+Rückwege gemeinsame Planung. Die großen Höhlen haben 13,3–27,8 % Objektdichte:
+Felsnester über Edelsteinen, Erdrippen, Mauerabsätze und verteilte Erntewege statt leerer
+Verbindungsflächen. Ihre Lösungen besuchen alle vier Kartenquadranten.
+Jede Höhle hat freie Edelsteinreserve, ein Lernziel und ein für Menschen bemessenes
+Zeitbudget von mindestens 45 Höhlensekunden. Die geprüften Replays nutzen 10,2–29,1 %
+davon; das Finale dauert 75,5 Höhlensekunden bei 260 Sekunden Limit.
 Der gesammelte menschliche Spieltest zu Fairness, Schwierigkeit und Tempo bleibt offen.
 
 ## Start
@@ -323,7 +327,7 @@ node tools/replay.cjs levels/einstieg.json /pfad/zum/heruntergeladenen.replay.js
 
 Der Prüfer meldet Sieg, benötigte Ticks und Restzeit; fehlerhafte, inkompatible oder erfolglose
 Replays führen zu einem Fehlerstatus. Die erste Höhle ist mit dem mitgelieferten Replay in
-50 Ticks mit 11,0 Höhlensekunden Restzeit lösbar. Format und Grenzen: [Replayformat](docs/replay-format.md).
+50 Ticks mit 40,0 Höhlensekunden Restzeit lösbar. Format und Grenzen: [Replayformat](docs/replay-format.md).
 Der Exportdialog ist in Chromium/Firefox automatisiert geprüft und wurde am 27. November 2026
 vom Nutzer unter Windows 11 / Edge abgenommen. Der heruntergeladene Nutzerlauf wurde erfolgreich
 bis zum Sieg abgespielt: 91 Ticks, 110,9 Sekunden Restzeit und 140 Punkte im damaligen
@@ -344,7 +348,7 @@ Jede Packänderung verlangt weiterhin eine höhere Packrevision. `npm run check`
 Spielinhaltänderungen ohne Revisionserhöhung; das Historienwerkzeug überschreibt keine
 bestehenden Einträge. Revisionen niemals senken oder historische Inhaltsbelege löschen.
 Die früheren Revisionen 1 und 2 der ersten drei Einführungen sind historisch gleichwertig,
-die jetzige Revision 3 wegen geänderter Inhalte ausdrücklich nicht. Alte Fortschritte
+die nachgestalteten Revisionen 3 und 4 wegen geänderter Inhalte ausdrücklich nicht. Alte Fortschritte
 bleiben erhalten; entfernte, bereits erreichte Höhlen geben Plätze für die neuen IDs frei.
 Eine gültige, historisch belegte alte Kampagnenpartie wird mit sichtbarer Erklärung nicht
 fortgesetzt, ohne übrige Profildaten zu sperren. Details stehen im

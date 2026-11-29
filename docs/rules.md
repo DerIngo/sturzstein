@@ -30,10 +30,13 @@ Der Standard Schnell und die Stufenwahl stehen zur gemeinsamen Endabnahme, siehe
 Die Hauptkampagne lässt gelöste Level sowie die ersten drei ungelösten Level in Pack-Reihenfolge zu.
 Bereits erreichte Freigaben bleiben erhalten; jede freigeschaltete, inzwischen entfernte ID
 ergänzt einen Platz für die neue Reihenfolge, ohne einen neuen Sieg zu erzeugen.
-Zusatzpacks lassen alle Level zu. Ein Kampagnenreplay nutzt 25–70 % des Zeitlimits;
-mindestens 30 % und zusätzlich mindestens 10 Sekunden müssen übrig bleiben (größere Reserve gilt).
-Begründete, revisionsgebundene Unterschreitungen der 25 % regelt ausschließlich
-[die Kampagnenprüfung](campaign.md#ereignisse-und-zeitausnahmen); aktuell gibt es keine.
+Zusatzpacks lassen alle Level zu. Seit der Nachkalibrierung vom 29. November nutzt ein
+Kampagnenreplay mindestens 10 % des Zeitlimits, bei Schwierigkeit 1–2 höchstens 35 %,
+sonst höchstens 50 %. Das Limit beträgt mindestens 45 Höhlensekunden, die Restreserve
+zusätzlich mindestens 20 Höhlensekunden. Diese Grenzen gelten ohne Ausnahmen.
+Referenzrouten sind kein menschlicher Geschwindigkeitsmaßstab; Lesen, Planen und
+Korrekturen brauchen Zeit. Die [Kampagnenprüfung](campaign.md#automatische-kampagnenprüfung-s20)
+prüft zusätzlich Objektdichte, Edelsteinwahl, Quadrantenbesuche und Finaldauer.
 Das ersetzt nicht den menschlichen Fairness-/Schwierigkeitstest.
 
 ## Tick-Reihenfolge

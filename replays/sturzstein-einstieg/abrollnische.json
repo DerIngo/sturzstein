@@ -2,7 +2,7 @@
   "formatVersion": 2,
   "packId": "sturzstein-einstieg",
   "levelId": "abrollnische",
-  "levelRevision": 1,
+  "levelRevision": 2,
   "ruleVersion": 1,
   "seed": 719,
   "usedRewind": false,
@@ -63,7 +63,27 @@
       "grab": false
     },
     {
-      "ticks": 13,
+      "ticks": 12,
+      "direction": "left",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 7,
+      "direction": "up",
+      "grab": false
+    },
+    {
+      "ticks": 7,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 2,
       "direction": "left",
       "grab": false
     }

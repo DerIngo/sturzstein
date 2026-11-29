@@ -21,11 +21,20 @@ function resize(level, width, height) {
   Object.assign(level, { width, height });
 }
 
-function route(replay, ticks, pushing = true) {
+function route(replay, ticks, pushing = true, level = null) {
+  const detour = level && level.width > 20 ? [
+    { ticks: 2, direction: "left", grab: false },
+    { ticks: level.height - 3, direction: "down", grab: false },
+    { ticks: level.width - 4, direction: "right", grab: false },
+    { ticks: level.width - 4, direction: "left", grab: false },
+    { ticks: level.height - 3, direction: "up", grab: false },
+    { ticks: 1, direction: "left", grab: false },
+  ] : [{ ticks: pushing ? 3 : 2, direction: "left", grab: false }];
+  const moves = detour.reduce((sum, command) => sum + command.ticks, pushing ? 2 : 0);
   replay.inputs = [
-    { ticks: ticks - (pushing ? 5 : 2), direction: null, grab: false },
+    { ticks: ticks - moves, direction: null, grab: false },
     ...(pushing ? [{ ticks: 2, direction: "right", grab: false }] : []),
-    { ticks: pushing ? 3 : 2, direction: "left", grab: false },
+    ...detour,
   ];
 }
 
@@ -36,7 +45,7 @@ function fixture() {
   for (let i = 0; i < 20; i++) {
     const level = {
       ...structuredClone(sourcePack.levels[0]), id: `hoehle-${i + 1}`, revision: 1,
-      width: 16, height: 10, timeLimit: 30, quota: 0, seed: i, difficulty: Math.floor(i / 4) + 1,
+      width: 16, height: 10, timeLimit: i === 19 ? 150 : 90, quota: 0, seed: i, difficulty: Math.floor(i / 4) + 1,
       parameters: { amoebaGrowthTicks: 1, amoebaMaxCells: 200, magicWallTicks: 20 },
       map: Array.from({ length: 10 }, () => "#".repeat(16)),
     };
@@ -50,13 +59,20 @@ function fixture() {
       ...(i >= 5 ? [[13, 7, "A"], [12, 7, " "]] : []),
       ...(i >= 6 ? [[13, 2, "*"], [13, 3, " "], [13, 4, "M"], [13, 5, " "]] : []),
     ]) setTile(level, x, y, symbol);
-    if (i >= 15) resize(level, i === 19 ? 64 : 26, i === 19 ? 32 : 15);
+    if (i >= 15) {
+      resize(level, i === 19 ? 64 : 26, i === 19 ? 32 : 15);
+      for (let y = 2; y < level.height - 1; y++) setTile(level, 2, y, " ");
+      for (let x = 2; x < level.width - 1; x++) setTile(level, x, level.height - 2, " ");
+      for (let y = 2; y < level.height - 3; y++) {
+        for (let x = 17; x < level.width - 2; x++) setTile(level, x, y, "*");
+      }
+    }
     pack.levels.push(level);
     const replay = {
       formatVersion: 2, packId: pack.id, levelId: level.id, levelRevision: 1,
       ruleVersion: 1, seed: i, usedRewind: false, inputs: [],
     };
-    route(replay, i < 10 ? 90 : 180, i >= 1);
+    route(replay, i < 10 ? 90 : i === 19 ? 600 : 180, i >= 1, level);
     replays[level.id] = replay;
   }
   return { pack, replays };
@@ -80,7 +96,7 @@ test("Synthetische Kampagne erfüllt alle Regeln; Analyse bleibt rein und berich
   assert.equal(report.summary.largeLevels, 5);
   assert.equal(report.summary.large64Levels, 1);
   assert.equal(report.summary.firstHalfMean, 90);
-  assert.equal(report.summary.secondHalfMean, 180);
+  assert.equal(report.summary.secondHalfMean, 222);
   assert.equal(report.rows[0].events.rockFall, 1);
   assert.equal(report.rows[1].events.push, 1);
   assert.equal(report.rows[4].events.explosion, 1);
@@ -125,7 +141,16 @@ for (const [rule, change] of [
     pack.levels.slice(10).forEach((level) => route(replays[level.id], 90));
   }],
   ["final-duration", ({ pack, replays }) => route(replays[pack.levels[19].id], 90)],
-  ["time-usage", ({ pack, replays }) => route(replays[pack.levels[8].id], 74)],
+  ["time-usage", ({ pack, replays }) => route(replays[pack.levels[8].id], 89)],
+  ["time-limit", ({ pack }) => { pack.levels[8].timeLimit = 44; }],
+  ["object-density", ({ pack }) => { pack.levels[15].map = pack.levels[15].map.map((row) => row.replaceAll("*", "#")); }],
+  ["gem-choice", ({ pack }) => {
+    const level = pack.levels[8];
+    for (const symbol of "A*U") replace(level, symbol);
+    level.quota = 1;
+    setTile(level, 2, 1, "*");
+  }],
+  ["route-quadrants", ({ pack, replays }) => route(replays[pack.levels[15].id], 180)],
   ["time-reserve", ({ pack, replays }) => {
     pack.levels[8].timeLimit = 10;
     route(replays[pack.levels[8].id], 70);
@@ -142,15 +167,54 @@ for (const [rule, change] of [
 }
 
 test("Zeitnutzung: Grenzen sind einschließlich, Obergrenze und Mindestreserve bleiben unabhängig", () => {
-  for (const [ticks, timeLimit, expected] of [[75, 30, false], [280, 40, false], [281, 40, true]]) {
+  for (const [ticks, difficulty, expected] of [
+    [90, 1, false], [89, 1, true], [315, 1, false], [315, 2, false],
+    [316, 2, true], [450, 3, false], [451, 5, true],
+  ]) {
     const data = fixture();
     const level = data.pack.levels[8];
-    level.timeLimit = timeLimit;
+    level.difficulty = difficulty;
     route(data.replays[level.id], ticks);
     const rowViolations = analyze(data).violations.filter((item) => item.levelId === level.id);
     assert.equal(rowViolations.some((item) => item.rule === "time-usage"), expected);
     assert.ok(!rowViolations.some((item) => item.rule === "time-reserve"));
   }
+  for (const [ticks, expected] of [[100, false], [101, true]]) {
+    const data = fixture();
+    const level = data.pack.levels[8];
+    level.timeLimit = 30;
+    route(data.replays[level.id], ticks);
+    const violations = analyze(data).violations.filter(item => item.levelId === level.id);
+    assert.equal(violations.some(item => item.rule === "time-reserve"), expected);
+    assert.ok(!violations.some(item => item.rule === "time-usage"));
+  }
+});
+
+test("Dichte zählt Innenzellen einschließlich Mauern im Nenner; genau zwölf Prozent genügen", () => {
+  const level = { ...sourcePack.levels[0], width: 22, height: 12, quota: 0,
+    map: Array.from({ length: 12 }, () => "#".repeat(22)) };
+  setTile(level, 1, 1, "@");
+  setTile(level, 2, 1, "X");
+  for (let n = 0; n < 24; n++) setTile(level, n % 20 + 1, 3 + Math.floor(n / 20), "*");
+  const pack = { ...sourcePack, levels: [level] };
+  const recorder = new Replay.Recorder(pack, level.id);
+  recorder.record({ direction: "right", grab: false });
+  const report = () => Campaign.analyzePack(pack, () => recorder.replay);
+  assert.equal(report().rows[0].objectDensity, 0.12);
+  assert.ok(!rules(report()).includes("object-density"));
+  setTile(level, 20, 3, "+");
+  assert.equal(report().rows[0].interiorCells, 200);
+  assert.equal(report().rows[0].objectCount, 23);
+  assert.ok(rules(report()).includes("object-density"));
+});
+
+test("Finale unter sechzig Höhlensekunden wird auch als mit Abstand längste Lösung abgewiesen", () => {
+  const data = fixture();
+  const level = data.pack.levels.at(-1);
+  route(data.replays[level.id], 599, true, level);
+  assert.deepEqual(rules(analyze(data)), ["final-duration"]);
+  delete data.replays[data.pack.levels[0].id];
+  assert.ok(rules(analyze(data)).includes("final-duration"));
 });
 
 test("Referenzansicht: Gleichstand ist nicht groß; Überschreiten einer Dimension genügt", () => {
@@ -192,23 +256,16 @@ test("Ein fehlender Mechaniknachweis wird nicht aus einem falschen oder erfolglo
   }
 });
 
-test("Revisionsgebundene Zeitausnahme braucht eine Begründung und kann die Sicherheitsreserve nicht lockern", () => {
+test("Die Nachkalibrierung erlaubt auch für historische Zeitausnahmen keine Unterschreitung", () => {
   const data = fixture();
   route(data.replays["hoehle-1"], 20, false);
   const exception = {
     packId: data.pack.id, levelId: "hoehle-1", revision: 1,
-    reason: "Kurze, gefahrlose Einführung mit zusätzlicher Lesezeit.", minUsage: 0.05,
+    reason: "Frühere Ausnahmeregel.", minUsage: 0.01,
   };
   const report = analyze(data, { timeExceptions: [exception] });
-  assert.deepEqual(report.violations, []);
-  assert.match(Campaign.formatReport(report), /Zeitausnahme hoehle-1.*Lesezeit/);
-  for (const change of [{ revision: 2 }, { reason: " " }, { minUsage: -1 }, { minUsage: 0.5 }, { levelId: "fehlt" }]) {
-    assert.ok(rules(analyze(data, { timeExceptions: [{ ...exception, ...change }] })).includes("time-exception"));
-  }
-  assert.ok(rules(analyze(data, { timeExceptions: [exception, exception] })).includes("time-exception"));
-  data.pack.levels[0].timeLimit = 10;
-  route(data.replays["hoehle-1"], 70, false);
-  assert.ok(rules(analyze(data, { timeExceptions: [exception] })).includes("time-reserve"));
+  assert.ok(rules(report).includes("time-exception"));
+  assert.ok(rules(report).includes("time-usage"));
 });
 
 function observe(map, inputs, changes = {}) {
@@ -306,4 +363,14 @@ test("Routenwerkzeug verbindet sichere Wegpunkte erst nach explizitem Zwei-Tick-
   ]);
   assert.equal(Replay.play(pack, replay).state.status, "won");
   assert.deepEqual(Replay.play(pack, replay).state, route.state);
+});
+
+test("Routenwerkzeug umgeht einen sofort tödlichen ersten BFS-Schritt unter einen fallenden Fels", () => {
+  const { runner } = require("../tools/route.cjs");
+  const pack = { ...sourcePack, levels: [{ ...sourcePack.levels[0], width: 9, height: 7, quota: 0,
+    map: ["#########", "#.......#", "#...O...#", "#.......#", "#..@.X..#", "#.......#", "#########"] }] };
+  const route = runner(pack, pack.levels[0].id);
+  route.input();
+  route.go(5, 4);
+  assert.equal(Replay.play(pack, route.recorder.replay).state.status, "won");
 });

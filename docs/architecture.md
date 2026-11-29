@@ -69,7 +69,7 @@ zusätzlich dieselbe API per CommonJS für Node-Tests. Kein Bundler, keine trans
 | `js/main.js` | Browserstart und zentraler Anwendungszustand; koordiniert Menüaktionen, Bildschirmwechsel, Render-/Tickschleife und Speicherung |
 | `levels/*.json`, `js/level-bundle.js` | Maßgebliche Textdaten und generiertes, mitgeliefertes Bundle |
 | `tools/`, `tests/` | Bundle-/Asset-Erzeugung und automatisierte Prüfungen |
-| `tools/campaign.cjs`, `tools/campaign-rules.cjs` | Reine Kampagnenanalyse, zentrale Qualitätsschwellen und revisionsgebundene Zeitausnahmen; CLI-Bericht oder strikte Pflichtprüfung |
+| `tools/campaign.cjs`, `tools/campaign-rules.cjs` | Reine Kampagnenanalyse, menschlich kalibrierte Zeitgrenzen, Dichte, Erkundung und Edelsteinwahl; CLI-Bericht oder strikte Pflichtprüfung ohne Zeitausnahmen |
 | `tools/route.cjs` | Entwicklungswerkzeug: explizite Wegpunkte/Eingaben über sichere BFS-Schritte und dieselbe Simulation zu einem validierten Sieg-Replay |
 
 Seit S17 ist die Browseranbindung in diese vier klassischen Skripte aufgeteilt.
@@ -95,7 +95,7 @@ erkennt unversionierte Spielinhaltänderungen und sinkende Revisionen mitgeliefe
 Die Historie hält Fingerabdruck und vollständiges kanonisches Inhaltsabbild je Identität.
 Revisionsäquivalenz verlangt den exakten Gleichheitsbeleg beider Einträge und des aktuellen Levels,
 nicht nur Hashgleichheit. So werden die historischen Revisionen 1 und 2 der ersten drei
-Einführungen untereinander anerkannt, nicht jedoch deren nachgestaltete Revision 3.
+Einführungen untereinander anerkannt, nicht jedoch deren nachgestaltete Revisionen 3/4.
 Zustand und Recorder behalten die tatsächlich gespielte Revision, alle übrigen Speicherprüfungen bleiben.
 Siehe [Entscheidung 0004](decisions/0004-spielinhalt-und-revisionshistorie.md).
 
@@ -341,7 +341,11 @@ Seit der S15-Neugestaltung geben früher freigeschaltete, entfernte IDs zusätzl
 Freigabeplätze für Ersatzhöhlen, ohne deren Sieg vorzutäuschen. Die fünf behaltenen
 Einführungen erhalten Revision 3, 16 neue IDs ersetzen die bisherigen Labyrinth-/Schlusslevel
 und trennen Felsfall, Abrollen und Schieben in eigene Einführungen.
-`check` enthält nun die strikte Kampagnenprüfung; Schwellen bleiben unverändert.
+`check` enthält die strikte Kampagnenprüfung. Die folgende Nachkalibrierung in Packrevision 6
+erhöht alle Levelrevisionen erneut und prüft zusätzlich Mindestzeitlimit, abgestufte
+Zeitobergrenzen, Innenzellendichte, Edelsteinreserve, Quadrantenbesuche und 60 Sekunden Finaldauer.
+Routen-/Vorratsmetriken verwenden den bestehenden `Replay.play`-Beobachter `onTick`;
+Simulation, Browserlaufzeit und Datenformate bleiben unverändert.
 Das Pack bleibt reine Datenquelle, ohne neue Engine-/Renderer-/Menü-Sonderfälle.
 
 Eine inkompatible integrierte Partie wird nur dann ohne Profilschreibsperre ausgesondert,

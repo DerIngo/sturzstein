@@ -5,7 +5,7 @@ const path = require("node:path");
 const Levels = require("../js/levels.js");
 const Replay = require("../js/replay.js");
 const Tempo = require("../js/tempo.js");
-const { STANDARD_VIEW, RULES, TIME_EXCEPTIONS } = require("./campaign-rules.cjs");
+const { STANDARD_VIEW, RULES } = require("./campaign-rules.cjs");
 
 const elements = Object.freeze({
   rocks: ["Felsen", "O"], gems: ["Edelsteine", "*"], beetles: ["Glutkäfer", "urdl"],
@@ -35,32 +35,52 @@ function mechanics(row) {
   ].filter(Boolean);
 }
 
-function analyzePack(value, loadReplay, { timeExceptions = TIME_EXCEPTIONS } = {}) {
+function analyzePack(value, loadReplay, { timeExceptions = [] } = {}) {
   const pack = Levels.validatePack(value);
   const violations = [];
   function fail(rule, message, levelId = null) { violations.push({ rule, levelId, message }); }
+  if (timeExceptions.length) fail("time-exception", "Die nachkalibrierten Zeitgrenzen gelten ohne Ausnahmen.");
   const rows = pack.levels.map((level) => {
     const map = level.map.join("");
     const tiles = Object.fromEntries(Object.entries(elements).map(([key, [, symbols]]) =>
       [key, [...map].filter((symbol) => symbols.includes(symbol)).length]));
     const row = {
       id: level.id, name: level.name, revision: level.revision, difficulty: level.difficulty,
-      width: level.width, height: level.height, timeLimit: level.timeLimit, tiles,
+      width: level.width, height: level.height, timeLimit: level.timeLimit, quota: level.quota, tiles,
       largerThanView: level.width > STANDARD_VIEW.width || level.height > STANDARD_VIEW.height,
       ticks: null, timeUsage: null, remainingSeconds: null, replayError: null,
-      events: null, timeException: null,
+      events: null,
+      interiorCells: (level.width - 2) * (level.height - 2),
+      objectCount: Object.entries(tiles).filter(([key]) => key !== "earth").reduce((sum, [, count]) => sum + count, 0),
+      availableGems: null, visitedQuadrants: null, visitedCells: null,
     };
+    row.objectDensity = row.objectCount / row.interiorCells;
     try {
       const source = loadReplay(level, pack);
       if (!source) throw new Error("Lösungsreplay fehlt.");
       const replay = typeof source === "string" ? Replay.parseReplay(source) : Replay.validateReplay(source);
       if (replay.levelId !== level.id) throw new Error(`Falsche Level-ID: ${replay.levelId}, erwartet ${level.id}.`);
       const events = emptyEvents();
-      const result = Replay.play(pack, replay, { onEvent(event) { events[event.type] += event.count; } });
+      const start = level.map.join("").indexOf("@");
+      const visited = new Set([start]);
+      const quadrants = new Set();
+      const visit = (index) => {
+        visited.add(index);
+        quadrants.add(Number(index % level.width >= level.width / 2)
+          + 2 * Number(Math.floor(index / level.width) >= level.height / 2));
+      };
+      visit(start);
+      const result = Replay.play(pack, replay, {
+        onEvent(event) { events[event.type] += event.count; },
+        onTick(state) { visit(state.playerIndex); },
+      });
       row.events = events;
       row.ticks = result.ticks;
       row.timeUsage = result.ticks / (level.timeLimit * Tempo.CAVE_TICKS_PER_SECOND);
       row.remainingSeconds = result.remainingSeconds;
+      row.availableGems = result.state.collected + result.state.board.filter((cell) => cell.type === "gem").length;
+      row.visitedCells = visited.size;
+      row.visitedQuadrants = [...quadrants].sort();
     } catch (error) {
       row.replayError = error.message;
       fail("replay", `${level.id}: ${error.message}`, level.id);
@@ -72,18 +92,6 @@ function analyzePack(value, loadReplay, { timeExceptions = TIME_EXCEPTIONS } = {
     return row;
   });
 
-  const exceptions = new Map();
-  for (const entry of timeExceptions.filter((entry) => entry.packId === pack.id)) {
-    const row = rows.find((row) => row.id === entry.levelId);
-    if (!row || row.revision !== entry.revision || exceptions.has(entry.levelId)
-      || typeof entry.reason !== "string" || !entry.reason.trim()
-      || !Number.isFinite(entry.minUsage) || entry.minUsage < 0 || entry.minUsage >= RULES.minTimeUsage) {
-      fail("time-exception", `Ungültige, doppelte oder veraltete Zeitausnahme für ${entry.levelId}.`, entry.levelId);
-    } else {
-      exceptions.set(entry.levelId, entry);
-      row.timeException = { reason: entry.reason, minUsage: entry.minUsage };
-    }
-  }
   if (rows.length < RULES.minLevels) fail("level-count", `Nur ${rows.length} Level; mindestens ${RULES.minLevels} erforderlich.`);
   const introduced = new Set();
   const half = Math.floor(rows.length / 2);
@@ -96,16 +104,29 @@ function analyzePack(value, loadReplay, { timeExceptions = TIME_EXCEPTIONS } = {
       fail("introduction", `${row.id}: gleichzeitig neu statt einzeln eingeführt: ${fresh.map((key) => mechanicLabels[key]).join(", ")}.`, row.id);
     }
     fresh.forEach((key) => introduced.add(key));
+    if (row.timeLimit < RULES.minTimeLimit) {
+      fail("time-limit", `${row.id}: Zeitlimit ${row.timeLimit} s; mindestens ${RULES.minTimeLimit} s.`, row.id);
+    }
+    if (row.largerThanView && row.objectDensity < RULES.minObjectDensity) {
+      fail("object-density", `${row.id}: ${(row.objectDensity * 100).toFixed(1)} % Objektdichte; mindestens ${RULES.minObjectDensity * 100} % der Innenzellen.`, row.id);
+    }
     if (index >= half && row.mechanicCount < RULES.minSecondHalfMechanics) {
       fail("combination", `${row.id}: nur ${row.mechanicCount} Mechanikfamilien in der zweiten Hälfte; mindestens ${RULES.minSecondHalfMechanics}.`, row.id);
     }
     if (row.ticks !== null) {
-      const minimum = exceptions.get(row.id)?.minUsage ?? RULES.minTimeUsage;
-      if (row.timeUsage < minimum || row.timeUsage > RULES.maxTimeUsage) {
-        fail("time-usage", `${row.id}: ${(row.timeUsage * 100).toFixed(1)} % Zeitnutzung; erwartet ${minimum * 100}–${RULES.maxTimeUsage * 100} %.`, row.id);
+      const maximum = row.difficulty <= 2 ? RULES.maxEasyTimeUsage : RULES.maxTimeUsage;
+      if (row.timeUsage < RULES.minTimeUsage || row.timeUsage > maximum) {
+        fail("time-usage", `${row.id}: ${(row.timeUsage * 100).toFixed(1)} % Zeitnutzung; erwartet ${RULES.minTimeUsage * 100}–${maximum * 100} %.`, row.id);
       }
       if (row.remainingSeconds < RULES.minRemainingSeconds) {
         fail("time-reserve", `${row.id}: nur ${row.remainingSeconds.toFixed(1)} s Reserve; mindestens ${RULES.minRemainingSeconds} s.`, row.id);
+      }
+      const quota = row.quota;
+      if (row.availableGems < Math.min(2 * quota, quota + 3)) {
+        fail("gem-choice", `${row.id}: Vorrat ${row.availableGems}, Quote ${quota}; mindestens doppelte Quote oder Quote + 3.`, row.id);
+      }
+      if (row.largerThanView && row.visitedQuadrants.length < RULES.minVisitedQuadrants) {
+        fail("route-quadrants", `${row.id}: Route besucht ${row.visitedQuadrants.length}/4 Quadranten; mindestens ${RULES.minVisitedQuadrants}.`, row.id);
       }
     }
   }
@@ -130,6 +151,10 @@ function analyzePack(value, loadReplay, { timeExceptions = TIME_EXCEPTIONS } = {
   ]) {
     if (actual < minimum) fail(rule, `${label}: ${actual}; mindestens ${minimum} erforderlich.`);
   }
+  const final = rows.at(-1);
+  if (final.ticks !== null && final.ticks < RULES.minFinalSeconds * Tempo.CAVE_TICKS_PER_SECOND) {
+    fail("final-duration", `Schlusslevel: ${(final.ticks / Tempo.CAVE_TICKS_PER_SECOND).toFixed(1)} s; mindestens ${RULES.minFinalSeconds} s.`, final.id);
+  }
   if (half > 0 && rows.every((row) => row.ticks !== null)) {
     summary.firstHalfMean = mean(rows.slice(0, half));
     summary.secondHalfMean = mean(rows.slice(half));
@@ -153,22 +178,20 @@ function formatReport(report) {
     "Inhalt: F/E/G/K/A/W/Er = Felsen/Edelsteine/Glutkäfer/Kristallfalter/Amöbe/Umwandlungswand/Erde (Startzellen).",
     "Ereignisse zählen Objektbewegungen, Schubaktionen, Explosionszentren bzw. betroffene Zellen, nicht verstrichene Ticks.",
     "",
-    "| # | Höhle | Maße | F/E/G/K/A/W/Er | Lösungsticks | Zeitnutzung | Größer | Ereignisse im Lösungsreplay |",
-    "|---:|---|---|---|---:|---:|---|---|",
+    "| # | Höhle / ID | Maße | F/E/G/K/A/W/Er | Dichte | Quote/Vorrat | Limit | Lösung / Nutzung | Quadranten | Ereignisse im Lösungsreplay |",
+    "|---:|---|---|---|---:|---:|---:|---|---:|---|",
   ];
   const text = (value) => String(value).replace(/[|\r\n]/g, " ");
   report.rows.forEach((row, index) => {
     const events = row.events === null ? "nicht auswertbar"
       : Object.entries(row.events).filter(([, count]) => count)
         .map(([key, count]) => `${eventLabels[key]}: ${count}`).join(", ") || "keine";
-    lines.push(`| ${index + 1} | ${text(row.name)} | ${row.width}×${row.height} | ${Object.keys(elements).map((key) => row.tiles[key]).join("/")} | ${row.ticks ?? "FEHLER"} | ${row.timeUsage === null ? "–" : (row.timeUsage * 100).toFixed(1) + " %"} | ${row.largerThanView ? "ja" : "nein"} | ${events} |`);
+    const duration = row.ticks === null ? "FEHLER" : `${row.ticks} T / ${(row.ticks / Tempo.CAVE_TICKS_PER_SECOND).toFixed(1)} s`;
+    lines.push(`| ${index + 1} | ${text(row.name)} / ${row.id} | ${row.width}×${row.height} | ${Object.keys(elements).map((key) => row.tiles[key]).join("/")} | ${(row.objectDensity * 100).toFixed(1)} % | ${row.quota}/${row.availableGems ?? "–"} | ${row.timeLimit} s | ${duration} / ${row.timeUsage === null ? "–" : (row.timeUsage * 100).toFixed(1) + " %"} | ${row.visitedQuadrants?.length ?? "–"}/4 | ${events} |`);
   });
   const s = report.summary;
   lines.push("", `Gesamt: ${s.levels} Level; Felsen ${s.rockLevels}, Amöbe ${s.amoebaLevels}, Wand ${s.magicWallLevels}; große Höhlen ${s.largeLevels}, ab 64×32: ${s.large64Levels}.`);
   if (s.firstHalfMean !== null) lines.push(`Lösungsdauer Ø erste/zweite Hälfte: ${s.firstHalfMean.toFixed(1)}/${s.secondHalfMean.toFixed(1)} Ticks; Schwelle längstes Viertel: ${s.finalThreshold} Ticks.`);
-  for (const row of report.rows.filter((row) => row.timeException)) {
-    lines.push(`Zeitausnahme ${row.id} (Revision ${row.revision}, ab ${row.timeException.minUsage * 100} %): ${text(row.timeException.reason)}`);
-  }
   lines.push("", `### Regelverstöße (${report.violations.length})`, "");
   lines.push(...(report.violations.length
     ? report.violations.map((item) => `- [${item.rule}] ${text(item.message)}`) : ["Keine."]));

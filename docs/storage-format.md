@@ -45,7 +45,7 @@ Inkompatible Revisionen und momentan nicht vorhandene Level bleiben im Profil er
 nicht als aktuelle kompatible Bestwerte angezeigt. Die Packrevision allein entwertet nichts.
 Seit S19 erkennt die geprüfte [Revisionshistorie](level-format.md#identität-und-kompatibilität)
 exakt gleiche Spielinhalte älterer Revisionen an. Das gilt für die damaligen Revisionen 1
-und 2 der ersten drei Einführungen, nicht für ihre spielinhaltlich geänderte Revision 3.
+und 2 der ersten drei Einführungen, nicht für ihre spielinhaltlich geänderten Revisionen 3/4.
 Beide historischen Bestwerteinträge bleiben unverändert vorhanden; die Anzeige
 wählt innerhalb gleicher Seed-/Regel-/Rückspul-/Tempoklasse die höchste Punktzahl,
 bei Gleichstand die wenigsten Ticks. Neue Ergebnisse aktualisieren nur ihre tatsächlich

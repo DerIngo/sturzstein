@@ -26,6 +26,10 @@ Inhaltsbelege bleiben unverändert. Historische Bestwerte bleiben gespeichert, g
 aber nicht für geänderte Inhalte. Die historische Gleichwertigkeit von Revision 1/2
 wird weiterhin gegen das damalige Pack getestet.
 
+Die folgende Zeit-/Dichtenachkalibrierung verwendet Packrevision 6, Levelrevision 4
+für die fünf behaltenen und 2 für die 16 neuen IDs. Die gleiche Aussonderung gilt
+auch für gültige Partien aus dem unmittelbar vorherigen 21-Höhlen-Stand.
+
 Eine alte Partie einer integrierten Höhle darf das übrige Profil nicht dauerhaft
 sperren, wenn ihre Aussonderung nachweisbar sicher ist: Die frühere Identität muss
 in der vertrauenswürdigen Historie existieren, der gesamte gespeicherte Zustand muss

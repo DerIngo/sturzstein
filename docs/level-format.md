@@ -102,6 +102,9 @@ Für die damaligen ersten drei Kampagnenhöhlen ist so Revision 1 aus Git-Stand 
 gleichwertig mit der allein wegen Texten erhöhten Revision 2. Die S15-Nacharbeit erhöht
 die fünf behaltenen Einführungen wegen geänderter Zeitlimits/Karten/Quoten auf Revision 3;
 diese ist ausdrücklich nicht mit 1/2 gleichwertig. Packrevision 5 enthält außerdem 16 neue IDs.
+Die Nachkalibrierung der Zeitlimits und Verdichtung erhöht die Packrevision auf **6**,
+die fünf behaltenen Einführungen auf **4** und die 16 neuen Höhlen auf **2**.
+Alle 21 Lösungen sind neu aufgezeichnet; die Historie enthält nun **65** Inhaltsbelege.
 Die bisherigen Inhaltsbelege bleiben unverändert in der Historie. Tests der damaligen
 Äquivalenz verwenden das historische Pack, nicht die spielinhaltlich veränderte aktuelle Kampagne.
 Keine Revisionssenkung, keine Umbenennung alter gespeicherter Identitäten und kein

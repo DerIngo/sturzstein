@@ -70,6 +70,30 @@ test("Alte Kampagnenfortschritte entsperren Ersatzhöhlen, ohne neue Siege oder 
   }
 });
 
+test("Partien des vorherigen 21-Höhlen-Stands sperren nach der Nachkalibrierung keine erreichten Höhlen", () => {
+  const history = require("../js/level-history.js");
+  const previous = { ...pack, revision: pack.revision - 1, levels: pack.levels.map(level => {
+    const old = history.find(entry => entry.packId === pack.id && entry.levelId === level.id
+      && entry.revision === level.revision - 1);
+    return { ...level, ...JSON.parse(old.content), revision: old.revision };
+  }) };
+  for (const level of [previous.levels[0], previous.levels.at(-1)]) {
+    const state = Sim.createState(previous, level.id);
+    const recorder = new Replay.Recorder(previous, level.id);
+    Sim.step(state, recorder.record({ direction: null, grab: false }));
+    const data = store(memory()).save.data;
+    data.progress = previous.levels.map(entry => ({ packId: pack.id, levelId: entry.id, solved: true, unlocked: true }));
+    data.session = { state, replay: recorder.replay, tempo: "fast" };
+    const disk = memory(JSON.stringify(data)), before = disk.text;
+    const loaded = store(disk).save;
+    assert.equal(loaded.blocked, false);
+    assert.equal(loaded.restored, null);
+    assert.match(loaded.message, /frühere Kampagnenpartie/);
+    assert.equal(loaded.data.progress.filter(entry => entry.solved && entry.unlocked).length, pack.levels.length);
+    assert.equal(disk.text, before);
+  }
+});
+
 test("Teilfortschritt und Neuordnung erhalten erreichte IDs; defekte historische Partien bleiben geschützt", (t) => {
   t.mock.method(console, "warn", () => {});
   const data = store(memory()).save.data;

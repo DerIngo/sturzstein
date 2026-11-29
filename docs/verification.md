@@ -23,8 +23,9 @@ npm run test:browser
 
 Die DOM-unabhängigen Tests decken Simulation, Eingaben, Gegner, Amöbe, Umwandlungswand,
 Rückspulen, Speicherung, Import, Audiosteuerung und Kampagnenmetadaten ab. `npm run replay`
-spielt sämtliche 21 mitgelieferten Level bis zum Sieg; jedes lässt mindestens 30 Prozent und
-10 Höhlensekunden des Zeitlimits übrig. Die Playwright-Suite startet Chromium und Firefox jeweils
+spielt sämtliche 21 mitgelieferten Level bis zum Sieg; bei Schwierigkeit 1–2 bleiben mindestens
+65 Prozent, sonst mindestens 50 Prozent und immer zusätzlich 20 Höhlensekunden übrig.
+Die Playwright-Suite startet Chromium und Firefox jeweils
 über `file://` und HTTP. Sie prüft Tastatur, simulierte Gamepads beider Profile, Fokusverlust,
 Canvas-Skalierung, Import, Fortsetzen, Replays und Audioeinstellungen. Der zusammenhängende
 Zusatzlauf umfasst frischen Start, Rückspulen, Fortsetzen nach Neuladen und Packimport.
@@ -87,25 +88,28 @@ prüfbares Revision-1-Replay und laden erneut. Die Fingerabdrücke stimmen mit N
 Eine menschliche Sicht-/Spielprüfung, Edge- oder echte Controllerprüfungen wurden
 für S19 nicht ausgeführt; die gemeinsame Nutzerabnahme bleibt offen.
 
-### Kampagnenneugestaltung seit S15-Nacharbeit
+### Kampagnenneugestaltung und Zeit-/Dichtenachkalibrierung seit S15
 
 Am 29. November 2026 geprüft, Node.js **24.13.1**, Chromium **159.0.8154.6** und
 Firefox **159.0**, gleiche Linux-/WSL2-Umgebung wie oben:
 
 | Prüfung | Tatsächliches Ergebnis |
 |---|---|
-| `npm test` | **171/171** bestanden; einschließlich 30 neutraler Startticks aller 21 Höhlen, Ersatzfreigaben, historischer Partien und Routenwerkzeug |
-| `npm run check` | bestanden: Syntax, **44** historische Inhaltsbelege, Bundleabgleich und erstmals verpflichtende strikte Kampagnenprüfung |
-| `npm run replay` | **21/21 Siege**, zusammen **2.090 Ticks / 209,0 Höhlensekunden**, ohne Rückspulen |
-| `npm run campaign` / `-- --strict` | **0 Verstöße**, keine Ausnahmen oder abgeschwächten Schwellen |
-| `npm run test:browser` | **116/116** bestanden, Chromium/Firefox jeweils `file://` und HTTP, **3,4 Minuten** |
+| `npm test` | **179/179** bestanden; einschließlich Zeit-/Dichtegrenzen, 30 neutraler Startticks aller 21 Höhlen, Ersatzfreigaben, historischer Partien und sicherer Routenwahl |
+| `npm run check` | bestanden: Syntax, **65** historische Inhaltsbelege, Bundleabgleich und verpflichtende strikte Kampagnenprüfung |
+| `npm run replay` | **21/21 Siege**, zusammen **5.477 Ticks / 547,7 Höhlensekunden**, ohne Rückspulen |
+| `npm run campaign` / `-- --strict` | **0 Verstöße** gegen die ausdrücklich nachkalibrierten und erweiterten Regeln, keine Ausnahmen |
+| `npm run test:browser` | **116/116** bestanden, Chromium/Firefox jeweils `file://` und HTTP, **4,1 Minuten** |
 | `npm run perf` | erfolgreich gemessen; Messwerte unten |
 
 Die Kampagne enthält 20 Startkarten mit Felsen, sechs mit Amöbe, sieben mit Umwandlungswand
-und 13 größer als 20×12. Das 64×32-Finale hat die längste Lösung (303 Ticks);
-die zweite Hälfte benötigt im Mittel 138,7 statt 56,4 Ticks, Faktor 2,46.
-Zeitnutzung 25,0–38,3 %, kleinste Restzeit 10,2 s. Die erste Höhle gewinnt jetzt nach
-50 Ticks mit 11,0 s Rest und 41 Punkten. Alle Einzelwerte, Quoten und Begründungen stehen
+und 13 größer als 20×12. Alle großen Lösungen besuchen vier Quadranten; die
+Startobjektdichte beträgt dort 13,3–27,8 % der Innenzellen. Das 64×32-Finale enthält
+168 Felsen und 171 Anfangsedelsteine und hat die längste Lösung: **755 Ticks / 75,5 s**.
+Die zweite Hälfte benötigt im Mittel 425,8 statt 79,3 Ticks, Faktor 5,37.
+Zeitlimits 45–260 Höhlensekunden, Nutzung 10,2–29,1 %, kleinste Restzeit 40,0 s.
+Die erste Höhle gewinnt nach 50 Ticks mit 40,0 s Rest und 70 Punkten.
+Alle Einzelwerte, Quoten, Definitionen und Kalibrierungsgründe stehen
 in [campaign.md](campaign.md#höhlen-und-messwerte).
 
 Die zusätzlichen vier Browserfälle spielen das **echte Kampagnenfinale** über die
@@ -120,22 +124,27 @@ Der Migrationsfall umfasst ein Profil mit allen 20 alten Siegen sowie gültige a
 Partien der ersetzten/behaltenen Höhlen. Alle neuen IDs bleiben anwählbar, erhalten
 aber keine erfundenen Siege; inkompatible Bestwerte werden nicht angezeigt.
 Defekte historische Zustände und unbekannte Revisionen bleiben schreibgeschützt.
+Zusätzlich wurden gültige Partien der ersten und letzten Höhle aus dem unmittelbar
+vorherigen 21-Höhlen-Stand geprüft: keine Profilsperre, alle erreichten IDs erhalten,
+sichtbarer Hinweis und keine Änderung des ursprünglichen Speichertextes beim Lesen.
 
-**Bildprüfung:** Neun lokale Canvas-PNGs von sieben Höhlen wurden unter Chromium über
-`file://` erzeugt und angesehen: erste Schritte, Abrollnische, Rollsteg, Kristallkette, grüne Kammer,
-Zeitader und Tiefenakkord; die letzten beiden jeweils am Start und unterwegs.
-Figur, Erdstützen, Felsgruben, 3×3-Explosionsabstand und Amöbenverschlüsse waren lesbar;
-die großen Unterwegsbilder zeigen andere Kameraausschnitte. Die lokalen Bilder und
+**Bildprüfung dieser Nachkalibrierung:** Sechs lokale Canvas-PNGs von fünf Höhlen wurden
+unter Chromium über `file://` erzeugt und angesehen: Abrollnische (Tick 12), Felsgarten (80),
+Zwillingsbruch (130), Gegenlicht (330) und Tiefenakkord (0/430).
+Damit vier große Höhlen einschließlich Finale. Fels-/Edelsteinpaare, Erdrippen,
+Mauerabsätze, Figur und Gegner waren unterscheidbar; die dicht gesetzten Terrassen
+und freien Patrouillenräume sind sichtbar. Das Startbild wurde nach dem ersten
+Zeichenbild statt vor dem Rendern aufgenommen. Die lokalen Bilder und
 Hilfsdateien wurden vor dem Commit gelöscht.
 
 **Leistungsnachprüfung**, unverändertes reproduzierbares S21-Verfahren, Headless/DPR 1:
 
 | Browser / Karte | Render-p95 je Block (ms) | größtes Rückspul-p95 (ms) | größtes Lade-p95 (ms) |
 |---|---|---:|---:|
-| Chromium / 128×128 | 0,3 / 0,3 / 0,4 / 0,3 / 0,4 | 6 | 29,7 |
-| Chromium / 48×32 | 0,7 / 0,4 / 0,4 / 0,7 / 0,4 | 0,5 | 3,1 |
-| Firefox / 128×128 | 2 / 2 / 1 / 2 / 2 | 13 | 36 |
-| Firefox / 48×32 | 2 / 2 / 2 / 2 / 2 | 1 | 4 |
+| Chromium / 128×128 | 0,7 / 0,7 / 0,5 / 0,5 / 0,6 | 6,6 | 32,9 |
+| Chromium / 48×32 | 0,6 / 0,4 / 0,6 / 0,6 / 0,6 | 0,9 | 3,1 |
+| Firefox / 128×128 | 2 / 2 / 2 / 2 / 2 | 13 | 46 |
+| Firefox / 48×32 | 2 / 2 / 2 / 2 / 2 | 2 | 4 |
 
 Das ist eine CPU-/Canvas-Aufrufmessung synthetischer Prüfkarten, keine garantierte
 60-FPS-Präsentation der Kampagne auf beliebiger Hardware. Keine neue Prüfung in Edge,

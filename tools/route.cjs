@@ -27,6 +27,11 @@ function runner(pack, levelId) {
           if (parent.has(to) || !["empty", "earth", "gem", "exit"].includes(state.board[to]?.type)) continue;
           if (state.board[to].type === "exit" && (to !== target || state.collected < state.quota)) continue;
           if (directions.some(([, ex, ey]) => Sim.isEnemy(state.board[to + ex + ey * state.width] ?? {}))) continue;
+          if (from === state.playerIndex) {
+            const preview = structuredClone(state);
+            Sim.step(preview, { direction, grab: false });
+            if (preview.status === "lost") continue;
+          }
           parent.set(to, { from, direction });
           queue.push(to);
         }

@@ -14,13 +14,14 @@ const RULES = Object.freeze({
   largeHeight: 32,
   minDurationGrowth: 1.5,
   finalLongestFraction: 0.25,
-  minTimeUsage: 0.25,
-  maxTimeUsage: 0.7,
-  minRemainingSeconds: 10,
+  minTimeUsage: 0.1,
+  maxEasyTimeUsage: 0.35,
+  maxTimeUsage: 0.5,
+  minRemainingSeconds: 20,
+  minTimeLimit: 45,
+  minObjectDensity: 0.12,
+  minVisitedQuadrants: 3,
+  minFinalSeconds: 60,
 });
 
-// Nur begründete Unterschreitungen der Mindestnutzung; die Sicherheitsreserve bleibt Pflicht.
-// Eintrag: { packId, levelId, revision, reason, minUsage } (siehe docs/campaign.md).
-const TIME_EXCEPTIONS = Object.freeze([]);
-
-module.exports = { STANDARD_VIEW, RULES, TIME_EXCEPTIONS };
+module.exports = { STANDARD_VIEW, RULES };

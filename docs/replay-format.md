@@ -67,7 +67,7 @@ Historischer und aktueller Eintrag sowie das geladene Level müssen exakt densel
 kanonischen Spielinhalt besitzen. Hashgleichheit allein genügt nicht.
 Damit funktionieren echte Revision-1-Replays aus `b287998` für die ersten drei
 damaligen Kampagnenhöhlen neben deren Revision 2. Die nachgestaltete Kampagne verwendet
-Revision 3 mit anderen Zeitlimits/Karten/Quoten; dafür sind diese alten Replays
+nach der Nachkalibrierung Revision 4 mit anderen Zeitlimits/Karten/Quoten; dafür sind diese alten Replays
 ausdrücklich inkompatibel. Historische Tests verwenden das historische Pack.
 Unbekannte Revisionen oder veränderte Spielinhalte bleiben inkompatibel.
 Zusatzpacks dürfen keine Revisionsäquivalenz selbst behaupten.
@@ -127,12 +127,12 @@ Mit genau zwei Argumenten werden ein natives Levelpack und eine Replaydatei gepr
 Alle Wege verwenden dieselbe DOM-unabhängige Simulation wie das Spiel.
 
 Bei Erfolg wird je Replay Ergebnis, Tickzahl, Restzeit, Punktzahl und Rückspulkennzeichnung ausgegeben; Exitstatus ist 0.
-Das aktuelle Beispiel gewinnt nach **50 Ticks** mit **11,0 Sekunden Restzeit und 41 Punkten**.
+Das aktuelle Beispiel gewinnt nach **50 Ticks** mit **40,0 Sekunden Restzeit und 70 Punkten**.
 Alle 21 mitgelieferten Lösungen verwenden Format 2. `glutkaefer-tor.json` gewinnt nach
-48 Ticks (10,2 s Rest), `kristallkette.json` nach 35 Ticks (10,5 s Rest) mit erst erzeugten
-Edelsteinen. `gruene-kammer.json` gewinnt nach 79 Ticks (17,1 s Rest) durch Einschließung.
+48 Ticks (40,2 s Rest), `kristallkette.json` nach 51 Ticks (44,9 s Rest) mit erst erzeugten
+Edelsteinen. `gruene-kammer.json` gewinnt nach 79 Ticks (47,1 s Rest) durch Einschließung.
 `drei-schaechte.json` zeigt beide Wandlungen und den blockierten Auslass; es gewinnt nach
-35 Ticks (10,5 s Rest). Die späteren Wandhöhlen verlangen mehrere Auslöser während einer
+63 Ticks (43,7 s Rest). Die späteren Wandhöhlen verlangen mehrere Auslöser während einer
 gemeinsamen kurzen Laufzeit. Wachstum, Wandphasen, Gegner und Explosionen entstehen aus
 derselben Simulation, ohne zusätzliche Replayfelder. Alle Zahlen:
 [Kampagnenbericht](campaign.md#höhlen-und-messwerte).

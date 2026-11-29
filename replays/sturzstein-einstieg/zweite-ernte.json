@@ -2,7 +2,7 @@
   "formatVersion": 2,
   "packId": "sturzstein-einstieg",
   "levelId": "zweite-ernte",
-  "levelRevision": 1,
+  "levelRevision": 2,
   "ruleVersion": 1,
   "seed": 2333,
   "usedRewind": false,
@@ -123,7 +123,292 @@
       "grab": false
     },
     {
+      "ticks": 2,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 2,
+      "direction": "up",
+      "grab": false
+    },
+    {
+      "ticks": 27,
+      "direction": "left",
+      "grab": false
+    },
+    {
+      "ticks": 2,
+      "direction": "up",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": true
+    },
+    {
+      "ticks": 1,
+      "direction": "down",
+      "grab": false
+    },
+    {
       "ticks": 3,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "up",
+      "grab": false
+    },
+    {
+      "ticks": 24,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 4,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "left",
+      "grab": false
+    },
+    {
+      "ticks": 2,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 27,
+      "direction": "left",
+      "grab": false
+    },
+    {
+      "ticks": 27,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 2,
+      "direction": "up",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 2,
+      "direction": "up",
+      "grab": false
+    },
+    {
+      "ticks": 25,
+      "direction": "left",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "up",
+      "grab": false
+    },
+    {
+      "ticks": 3,
+      "direction": "left",
+      "grab": false
+    },
+    {
+      "ticks": 7,
+      "direction": "up",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": true
+    },
+    {
+      "ticks": 1,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 3,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "up",
+      "grab": false
+    },
+    {
+      "ticks": 3,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": true
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": true
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": true
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": true
+    },
+    {
+      "ticks": 3,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": true
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": true
+    },
+    {
+      "ticks": 3,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 3,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "left",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "left",
+      "grab": true
+    },
+    {
+      "ticks": 3,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 12,
+      "direction": "left",
+      "grab": false
+    },
+    {
+      "ticks": 3,
+      "direction": "up",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": true
+    },
+    {
+      "ticks": 3,
+      "direction": "left",
+      "grab": false
+    },
+    {
+      "ticks": 3,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 3,
+      "direction": "up",
+      "grab": false
+    },
+    {
+      "ticks": 13,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": true
+    },
+    {
+      "ticks": 3,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": true
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 1,
+      "direction": "right",
+      "grab": true
+    },
+    {
+      "ticks": 6,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 3,
+      "direction": "down",
+      "grab": false
+    },
+    {
+      "ticks": 2,
+      "direction": "right",
+      "grab": false
+    },
+    {
+      "ticks": 8,
       "direction": "down",
       "grab": false
     }

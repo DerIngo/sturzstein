@@ -9,13 +9,14 @@ const Sim = require("../js/simulation.js");
 const Replay = require("../js/replay.js");
 const pack = require("../levels/einstieg.json");
 const solution = require("../replays/sturzstein-einstieg/erste-schritte.json");
+const { RULES } = require("../tools/campaign-rules.cjs");
 const root = path.join(__dirname, "..");
 
 test("Beispielreplay erreicht den Sieg mit berichteten Ticks und Restzeit", () => {
   const { state, ticks, remainingSeconds } = Replay.play(pack, solution);
   assert.equal(state.status, "won");
   assert.equal(ticks, 50);
-  assert.equal(remainingSeconds, 11);
+  assert.equal(remainingSeconds, pack.levels[0].timeLimit - ticks / 10);
   assert.equal(state.collected, 3);
 });
 
@@ -34,9 +35,13 @@ test("Kampagne hat mindestens 20 gestaffelte Level mit festen Seeds, Lernzielen 
     const replay = Replay.parseReplay(fs.readFileSync(filename, "utf8"), filename);
     const result = Replay.play(pack, replay);
     assert.equal(result.state.status, "won", level.id);
-    assert.ok(result.remainingSeconds >= Math.max(10, level.timeLimit * 0.3), `${level.id}: zu wenig Zeitreserve`);
+    const usage = result.ticks / (10 * level.timeLimit);
+    assert.ok(level.timeLimit >= RULES.minTimeLimit, `${level.id}: zu kurzes Zeitlimit`);
+    assert.ok(usage >= RULES.minTimeUsage && usage <= (level.difficulty <= 2 ? RULES.maxEasyTimeUsage : RULES.maxTimeUsage),
+      `${level.id}: Zeitnutzung außerhalb der menschlich kalibrierten Grenzen`);
+    assert.ok(result.remainingSeconds >= RULES.minRemainingSeconds, `${level.id}: zu wenig Zeitreserve`);
     const available = result.state.collected + result.state.board.filter((cell) => cell.type === "gem").length;
-    assert.ok(level.quota < available, `${level.id}: keine freie Edelsteinreserve`);
+    assert.ok(available >= Math.min(2 * level.quota, level.quota + 3), `${level.id}: zu wenig Edelsteinwahl`);
   }
 });
 
@@ -147,7 +152,8 @@ test("CLI prüft alle Beispiele oder ein Dateipaar; Fehler ergeben Exitstatus 1"
   const run = (args) => spawnSync(process.execPath, ["tools/replay.cjs", ...args], { cwd: root, encoding: "utf8", timeout: 10000 });
   const all = run([]);
   assert.equal(all.status, 0, all.stderr);
-  assert.match(all.stdout, /SIEG.*50 Ticks.*11\.0 Sekunden Restzeit/);
+  const result = Replay.play(pack, solution);
+  assert.ok(all.stdout.includes(`SIEG ${pack.id}/${solution.levelId}: ${result.ticks} Ticks, ${result.remainingSeconds.toFixed(1)} Sekunden Restzeit`));
   fs.writeFileSync(filename, JSON.stringify(solution));
   assert.equal(run(["levels/einstieg.json", filename]).status, 0);
   for (const value of [
