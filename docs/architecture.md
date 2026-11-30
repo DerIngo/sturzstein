@@ -306,8 +306,16 @@ Die vom Nutzer unter Windows 11 / Edge bestätigten digitalen Achsen 0/1 liefern
 mit -1 und rechts/unten mit +1. B0 ist Graben/Bestätigen, B1 Rückspulen/Zurück,
 B2 Neustart und B3 Pause. Profile ändern nur die Eingabeübersetzung, nicht die Simulation.
 Bedienhinweise folgen dem aktiven Profil auch beim Wechsel zwischen zwei Gamepads.
-Stick-Einschaltung ab 0,35, Rückkehr zur Neutralstellung unter 0,25; stärkere Achse gewinnt.
-Bei Gleichstand bleibt eine noch passende Richtung erhalten, sonst gewinnt die vertikale Richtung.
+Stick-Einschaltung ab 0,35, Rückkehr zur Neutralstellung unter 0,25; eine um mindestens 0,15
+stärkere Achse gewinnt. Bei Gleichstand bzw. im Grenzbereich (digitale Diagonale, S23) gewinnt die
+**neu hinzugekommene** Achse: unten → unten+rechts ergibt rechts, links → links+oben ergibt oben.
+Eine gehaltene Diagonale bleibt dabei stabil (kein Pendeln, im Menü kein doppelter Sprung); aus
+Neutral wird die vertikale Richtung gewählt. Hintergrund: Nach einem Schritt nach unten bleibt
+unter einem Fels genau ein Takt zum Ausweichen; ein digitaler Joystick passiert beim Wechsel
+unten → rechts die Diagonale. Die Entscheidung liegt nur in `decode()` und ändert Simulation,
+`ruleVersion` und Replays nicht. Ein Richtungswechsel zwischen zwei Takten wird gepuffert
+(letzter Wechsel gewinnt, auch bei kurzem Antippen) und im nächsten Takt abgetastet; die Tastatur
+verhält sich ebenso (zuletzt gedrückte Taste gewinnt).
 Steuerkreuz hat Vorrang vor Analogstick; entgegengesetzte Steuerkreuzrichtungen heben sich auf.
 Menübewegung erfolgt sofort, nach 350 ms erneut und danach alle 150 ms. Die Spielbewegung
 bleibt an genau einen Schritt je Simulationstick gebunden; Betriebssystem-Tastenwiederholung

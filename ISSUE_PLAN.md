@@ -1,9 +1,9 @@
 # Sturzstein: Issue-Plan
 
 Grundlage: `PROMPT.md`. Dieser Plan zerlegt den vollständigen Auftrag in 16 umsetzbare Issues und ergänzt
-die Nacharbeit S17 bis S21 aus dem Review vom 29. November 2026.
-Die Kennungen S01 bis S21 sind Plan-IDs. Die zugehörigen GitHub-Issues sind
-[#1 bis #21](https://github.com/DerIngo/sturzstein/issues), in derselben Reihenfolge.
+die Nacharbeit S17 bis S21 aus dem Review vom 29. November 2026 sowie S22 und S23 aus dem Nutzertest vom 30. November 2026.
+Die Kennungen S01 bis S23 sind Plan-IDs. Die zugehörigen GitHub-Issues sind
+[#1 bis #23](https://github.com/DerIngo/sturzstein/issues), in derselben Reihenfolge.
 Labels, die fünf Meilensteine und native Blockierungsabhängigkeiten sind eingerichtet.
 Der aktuelle Bearbeitungsstand wird ausschließlich in den Issues gepflegt.
 Der Plan reduziert den geforderten Umfang nicht; frühe Zwischenstände enthalten bewusst erst Teilfunktionen.
@@ -54,6 +54,8 @@ Der Plan reduziert den geforderten Umfang nicht; frühe Zwischenstände enthalte
 | S19 | Kompatibilität an spielrelevanten Levelinhalt binden | S17 | M4 |
 | S20 | Kampagnenqualität automatisiert messen und absichern | S17 | M4 |
 | S21 | Große Höhlen: Kamera und Renderleistung absichern | S17 | M4 |
+| S22 | Einklick-Aktionen nach Spielende | S05 | M4 |
+| S23 | Joystick-Diagonale beim Ausweichen unter Felsen | S05 | M4 |
 
 Nacharbeit: S14 hängt zusätzlich von S18 ab, S15 von S18–S21.
 
@@ -401,6 +403,8 @@ Die genauen Abnahmekriterien stehen in den Issues #17 bis #21 sowie in den Nacha
 | S19 | Kompatibilität | Revision nur bei spielrelevanten Änderungen, Migration der Höhlen 1–3 |
 | S20 | Kampagnenmetriken | Bericht und verpflichtende Kampagnenregeln |
 | S21 | Große Höhlen | sichtbarer Ausschnitt, Leistungsmessung, Kameraprüfung |
+| S22 | Einklick-Aktionen | Aktionen nach Spielende mit einem Klick (Issue #22) |
+| S23 | Joystick-Diagonale | neue Achse gewinnt in der Diagonale, Ausweichen unter Felsen (Issue #23) |
 
 ## M5: Abschluss und Freigabe
 

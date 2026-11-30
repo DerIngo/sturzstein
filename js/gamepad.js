@@ -2,6 +2,7 @@
   "use strict";
   const neutral = () => ({ direction: null, grab: false, rewind: false, restart: false, pause: false });
   const active = (state) => state.direction || state.grab || state.rewind || state.restart || state.pause;
+  const diagonalMargin = 0.15;
   const standardProfile = { id: "standard", grab: 0, rewind: 1, restart: 3, pause: 9 };
   const competitionProfile = { id: "competition-pro", grab: 0, rewind: 1, restart: 2, pause: 3 };
 
@@ -22,15 +23,27 @@
     const x = dpad ? Number(pressed(15)) - Number(pressed(14)) : pad.axes[0] || 0;
     const y = dpad ? Number(pressed(13)) - Number(pressed(12)) : pad.axes[1] || 0;
     const threshold = previous.direction ? 0.25 : 0.35;
+    const axes = { h: Math.abs(x) >= threshold, v: Math.abs(y) >= threshold };
+    const before = previous.axes || {
+      h: previous.direction === "left" || previous.direction === "right",
+      v: previous.direction === "up" || previous.direction === "down",
+    };
+    const horizontal = x < 0 ? "left" : "right";
+    const vertical = y < 0 ? "up" : "down";
     let direction = null;
-    if (Math.max(Math.abs(x), Math.abs(y)) >= threshold) {
-      if (Math.abs(x) > Math.abs(y)) direction = x < 0 ? "left" : "right";
-      else if (Math.abs(y) > Math.abs(x)) direction = y < 0 ? "up" : "down";
-      else direction = [x < 0 ? "left" : "right", y < 0 ? "up" : "down"].includes(previous.direction)
-        ? previous.direction : y < 0 ? "up" : "down";
+    if (axes.h || axes.v) {
+      if (Math.abs(Math.abs(x) - Math.abs(y)) >= diagonalMargin) direction = Math.abs(x) > Math.abs(y) ? horizontal : vertical;
+      else if (axes.h && axes.v) {
+        // Diagonale: die neu hinzugekommene Achse gewinnt, eine gehaltene Diagonale bleibt stabil.
+        if (before.h && !before.v) direction = vertical;
+        else if (before.v && !before.h) direction = horizontal;
+        else direction = [horizontal, vertical].includes(previous.direction) ? previous.direction : vertical;
+      } else direction = axes.h ? horizontal : vertical;
     }
-    return { direction, grab: pressed(profile.grab), rewind: pressed(profile.rewind),
+    const state = { direction, grab: pressed(profile.grab), rewind: pressed(profile.rewind),
       restart: pressed(profile.restart), pause: pressed(profile.pause) };
+    Object.defineProperty(state, "axes", { value: axes });
+    return state;
   }
 
   class GamepadInput {

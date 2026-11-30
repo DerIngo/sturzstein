@@ -4,6 +4,8 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { decode, GamepadInput } = require("../js/gamepad.js");
 const { InputManager } = require("../js/input.js");
+const Sim = require("../js/simulation.js");
+const original = require("../levels/einstieg.json");
 function pad(index = 0) {
   return {
     index, connected: true, mapping: "standard", axes: [0, 0],
@@ -78,7 +80,7 @@ test("Stick-Deadzone mit Hysterese; eindeutige Diagonale; Steuerkreuz vor Stick"
   assert.equal(decode(p, previous).direction, null);
   p.axes = [0.7, -0.7];
   assert.equal(decode(p).direction, "up");
-  assert.equal(decode(p, previous).direction, "right");
+  assert.equal(decode(p, previous).direction, "up");
   button(p, 13);
   assert.equal(decode(p, previous).direction, "down");
 });
@@ -333,4 +335,113 @@ test("Fokusunterbrechung verlangt Loslassen, auch bei zuvor neutralem Controller
   button(p, 0);
   input.update(80);
   assert.deepEqual(commands, [["confirm"], ["confirm"]]);
+});
+
+function sequence(states, previous) {
+  const result = [];
+  for (const axes of states) {
+    const p = competitionPad();
+    p.axes = axes;
+    previous = decode(p, previous);
+    result.push(previous.direction);
+  }
+  return result;
+}
+
+test("Diagonale: die neu hinzugekommene Achse gewinnt und eine gehaltene Diagonale bleibt stabil", () => {
+  assert.deepEqual(sequence([[0, 1], [1, 1], [1, 1], [1, 0], [0, 0]]), ["down", "right", "right", "right", null]);
+  assert.deepEqual(sequence([[-1, 0], [-1, -1], [-1, -1], [0, -1]]), ["left", "up", "up", "up"]);
+  assert.deepEqual(sequence([[1, 0], [1, 1], [0, 1]]), ["right", "down", "down"]);
+  assert.deepEqual(sequence([[0, 1], [1, 1], [0, 1], [1, 1]]), ["down", "right", "down", "right"]);
+  assert.deepEqual(sequence([[1, 1], [1, 1]]), ["down", "down"]);
+  assert.deepEqual(sequence([[-1, 1], [-1, 1]]), ["down", "down"]);
+});
+
+test("Analoge Diagonale: deutlich dominante Achse gewinnt, im Grenzbereich die neue Achse", () => {
+  assert.deepEqual(sequence([[0, 0.9], [0.9, 0.5]]), ["down", "right"]);
+  assert.deepEqual(sequence([[0.9, 0.5], [0.5, 0.9]]), ["right", "down"]);
+  assert.deepEqual(sequence([[0, 0.9], [0.8, 0.75], [0.8, 0.75]]), ["down", "right", "right"]);
+  assert.deepEqual(sequence([[0.9, 0.2], [0.9, 0.6]]), ["right", "right"]);
+});
+
+test("Joystick unten, Diagonale, rechts: Wechsel zwischen Takten geht nicht verloren", () => {
+  const p = competitionPad();
+  const input = new GamepadInput(() => [p], () => {}, () => {});
+  const frame = (axes) => { p.axes = axes; input.poll("play"); };
+  frame([0, 1]);
+  assert.equal(input.sample().direction, "down");
+  frame([1, 1]);
+  frame([1, 0]);
+  assert.equal(input.sample().direction, "right");
+  frame([0, 1]);
+  frame([1, 1]);
+  frame([1, 0]);
+  frame([0, 0]);
+  assert.equal(input.sample().direction, "right");
+  assert.equal(input.sample().direction, null);
+});
+
+function rockScenario() {
+  const pack = structuredClone(original);
+  Object.assign(pack.levels[0], { width: 5, height: 6, quota: 99, timeLimit: 120,
+    map: ["#####", "#.O.#", "#.@.#", "#...#", "#..X#", "#####"] });
+  const s = Sim.createState(pack, pack.levels[0].id);
+  const p = competitionPad();
+  const input = new GamepadInput(() => [p], () => {}, () => {});
+  return {
+    s,
+    frame: (axes) => { p.axes = axes; input.poll("play"); },
+    tick: () => Sim.step(s, { direction: input.sample().direction, grab: false }),
+  };
+}
+
+test("Ausweichen unter einem Fels: unten, Diagonale, rechts über die Eingabeschicht wird überlebt", () => {
+  const { s, frame, tick } = rockScenario();
+  frame([0, 1]);
+  tick();
+  assert.equal(s.playerIndex, 17);
+  frame([1, 1]);
+  frame([1, 0]);
+  tick();
+  assert.equal(s.playerIndex, 18);
+  for (let i = 0; i < 3; i++) tick();
+  assert.equal(s.status, "playing");
+});
+
+test("Ausweichen unter einem Fels: ohne Seitwärtsschritt im Folgetakt bleibt der Fels tödlich", () => {
+  const { s, frame, tick } = rockScenario();
+  frame([0, 1]);
+  tick();
+  tick();
+  tick();
+  assert.equal(s.status, "lost");
+});
+
+test("Menünavigation: Diagonale springt nicht doppelt, Wechsel unten → rechts navigiert genau einmal je Richtung", () => {
+  const { input, p, commands } = manager([competitionPad()]);
+  input.setContext("menu");
+  const move = (now, axes) => { p.axes = axes; input.update(now); };
+  move(0, [0, 1]);
+  move(16, [1, 1]);
+  move(32, [1, 1]);
+  move(48, [1, 0]);
+  move(64, [0, 0]);
+  move(80, [1, 1]);
+  move(96, [1, 1]);
+  assert.deepEqual(commands, [["navigate", "down"], ["navigate", "right"], ["navigate", "down"]]);
+});
+
+test("Tastatur: zuletzt gedrückte Richtung gewinnt, auch bei kurzem Antippen zwischen Takten", () => {
+  const { input, key, handlers } = manager();
+  input.setContext("play");
+  key("ArrowDown");
+  assert.equal(input.sample().direction, "down");
+  key("ArrowRight");
+  assert.equal(input.sample().direction, "right");
+  handlers.keyup({ code: "ArrowRight" });
+  assert.equal(input.sample().direction, "down");
+  key("ArrowRight");
+  handlers.keyup({ code: "ArrowRight" });
+  assert.equal(input.sample().direction, "right");
+  assert.equal(input.sample().direction, "down");
 });
