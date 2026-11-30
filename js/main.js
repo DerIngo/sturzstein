@@ -60,6 +60,7 @@
   }
 
   function show(next, message = "") {
+    if (next === "lost") next = "gameover";
     if (next === "confirm") confirmationFocus = document.activeElement;
     screen = next;
     deathDeadline = next === "death" ? performance.now() + app.Tempo.get(saveStore.data.settings.tempo).deathMs : null;
@@ -70,6 +71,7 @@
     });
     if (state) updateHud();
     updateProfile();
+    app.Screens.arrangeEnding(next);
     if (["paused", "lost", "gameover", "confirm", "rewinding", "help", "settings", "packs", "start"].includes(next)) audio?.silence();
     if (["playing", "paused", "death", "lost", "won", "gameover", "confirm"].includes(next)) saveCurrent();
   }
@@ -88,7 +90,7 @@
   function newGame() {
     pendingPack = saveStore.packs[0];
     pendingLevel = pendingPack.levels[0];
-    if ((started || saveStore.restored) && state.status !== "won") {
+    if ((started || saveStore.restored) && state.status === "playing") {
       beforeConfirm = screen;
       confirmation = "newgame";
       show("confirm");
@@ -108,8 +110,8 @@
       && !confirmationFocus.closest("[hidden]") && !confirmationFocus.disabled) confirmationFocus.focus();
   }
   function confirm() {
-    if (screen === "gameover") {
-      show("start");
+    if (screen === "death") {
+      show("gameover");
       return;
     }
     if (screen === "start") {
@@ -165,7 +167,7 @@
       if (pendingPack) pack = pendingPack;
       level = pendingLevel;
     }
-    if (screen === "start" || screen === "won" || screen === "lost" || screen === "confirm") restart();
+    if (["start", "won", "gameover", "confirm"].includes(screen)) restart();
     else if (screen === "paused") show("playing");
   }
   function command(action, direction) {
@@ -258,6 +260,13 @@
     else show(screen === "packs" ? collectionReturn : beforeConfirm);
   });
   nextLevel.addEventListener("click", () => {
+    if (screen === "won") {
+      const upcoming = nextPlayableLevel();
+      if (!upcoming) throw new Error("Keine weitere freigeschaltete Höhle verfügbar.");
+      level = upcoming;
+      restart();
+      return;
+    }
     pendingPack = pack;
     pendingLevel = nextPlayableLevel();
     if (!pendingLevel) throw new Error("Keine weitere freigeschaltete Höhle verfügbar.");

@@ -63,13 +63,15 @@ GitHub Pages veröffentlicht den Repository-Stamm von `main` automatisch nach Pu
 
 Das Titelmenü bietet **Neues Spiel**, **Fortsetzen**, **Levelauswahl …**, **Hilfe …**
 und **Einstellungen …**. Ohne gespeicherte oder angehaltene Partie ist Fortsetzen gesperrt.
-Ein geladenes Spiel wartet zuerst im Fortsetzen-Dialog. Über **Hauptmenü** erreichst du dort
+Ein geladenes Spiel wartet zuerst im Fortsetzen-Dialog. Über **Startmenü** erreichst du dort
 ebenfalls alle Menüpunkte. Neues Spiel beginnt in der ersten Kampagnenhöhle und bestätigt
 das Ersetzen einer laufenden Partie. Fortschritt und Bestwerte bleiben erhalten.
 
-Pause und Sieg führen zur Levelauswahl und ins Hauptmenü. Nach einer Niederlage bleibt die
-Höhle für eine kurze Todesanimation sichtbar; anschließend erscheint **Game Over**.
-**Weiter zum Menü** öffnet das Hauptmenü. R startet dieselbe Höhle sofort neu;
+Pause führt zur Levelauswahl und ins Startmenü. Nach einer Niederlage bleibt die
+Höhle für eine kurze Todesanimation sichtbar (Enter überspringt sie); anschließend erscheint
+**Game Over** mit **Nochmal versuchen** (vorausgewählt), **Startmenü** und **Replay herunterladen**,
+jeweils mit einem Klick. Der Siegdialog bietet **Nächste Höhle** (vorausgewählt), **Nochmal**,
+**Startmenü** und **Replay herunterladen**. R startet dieselbe Höhle sofort neu;
 Rückspulen funktioniert während der Todesanimation und im Game-Over-Bildschirm.
 Die Hilfe erklärt Steuerung, Mechaniken, Rückspulen und die aktuelle Höhle.
 Die Levelauswahl kennzeichnet gelöste und gesperrte Kampagnenhöhlen. Lange Listen sind scrollbar,

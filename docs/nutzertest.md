@@ -36,6 +36,15 @@ durch Spieltasten. Unter `file://` zusätzlich ohne Netzverbindung prüfen.
 - [ ] Anderen Tab/anderes Fenster öffnen und zurückkehren. **Erwartung:** Pause ohne
   Zeitverlust oder nachgeholte Physik; erst bewusstes Fortsetzen startet wieder.
 
+## Spielende (#22)
+
+- [ ] Absichtlich verlieren (Maus, Tastatur, Gamepad/Competition Pro): **Game Over**
+  zeigt nur **Nochmal versuchen** (vorausgewählt), **Startmenü**, **Replay herunterladen**.
+  **Erwartung:** jede Aktion mit einem Klick/Knopfdruck, ohne Rückfrage; Enter in der
+  Todesanimation zeigt den Dialog sofort; Z/U oder Rückspultaste spult weiterhin zurück.
+- [ ] Höhle lösen. **Erwartung:** Siegdialog mit **Nächste Höhle** (vorausgewählt, falls
+  vorhanden), **Nochmal**, **Startmenü**, **Replay herunterladen**; alle wirken sofort.
+
 ## Echter Competition Pro 040b:6533 (#16)
 
 In allen verfügbaren Browser-/Startkombinationen probieren; jede Einschränkung notieren.

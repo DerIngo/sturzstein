@@ -205,13 +205,12 @@ for (const protocol of ["file", "http"]) {
     await page.clock.runFor(900);
     await expect(page.locator("#dialog-title")).toHaveText("Game Over");
     await expect(page.locator("#dialog-text")).toContainText("fallender Fels");
-    await expect(page.locator("#primary")).toHaveText("Weiter zum Menü");
-    await expect(page.locator("#main-menu")).toBeHidden();
-    await page.locator("#primary").click();
+    await expect(page.locator("#primary")).toHaveText("Nochmal versuchen");
+    await expect(page.locator("#primary")).toBeFocused();
+    await page.locator("#main-menu").click();
     await expect(page.locator("#dialog-title")).toHaveText("Sturzstein");
     await page.locator("#primary").click();
-    await expect(page.locator("#dialog-title")).toHaveText("Neu beginnen?");
-    await page.locator("#primary").click();
+    await expect(page.locator("#overlay")).toBeHidden();
 
     await ticks("ArrowRight", 1);
     await page.keyboard.press("Escape");
@@ -334,6 +333,7 @@ for (const protocol of ["file", "http"]) {
         direction: block.direction, grab: block.grab,
       })));
       const level = pack.levels.find((entry) => entry.id === levelId);
+      if (levelId === "kristallkette") await page.locator("#main-menu").click();
       await page.locator("#manage-packs").click();
       await page.locator("#pack-list button").filter({ hasText: level.name }).click();
       await expect(page.locator("#dialog-text")).toContainText(level.description);
@@ -423,8 +423,11 @@ for (const protocol of ["file", "http"]) {
       const level = pack.levels.find((entry) => entry.id === id);
       const solution = require(`../../replays/sturzstein-einstieg/${id}.json`);
       await page.locator("#next-level").click();
-      await expect(page.locator("#dialog-text")).toContainText(level.description);
-      await page.locator("#primary").click();
+      if (id === "gruene-kammer") {
+        await expect(page.locator("#dialog-text")).toContainText(level.description);
+        await page.locator("#primary").click();
+      }
+      await expect(page.locator("#level-name")).toContainText(level.name);
       const [approach, wait, ...finish] = solution.inputs;
       await playBlock(approach);
       // Einen Tick vor der Verwandlung bzw. direkt beim blockierten Auslass anhalten.
@@ -628,11 +631,16 @@ for (const protocol of ["file", "http"]) {
     }
     await expect(page.locator("#dialog-title")).toHaveText("Ausgang erreicht!");
     await press([]);
-    await press([13]);
+    await expect(page.locator("#next-level")).toBeFocused();
+    for (let step = 0; step < 3; step++) {
+      await press([13]);
+      await press([]);
+    }
     await expect(page.locator("#replay-export")).toBeFocused();
-    await press([]);
     const recorded = await downloadReplay(page, () => press([0]));
     expect(Replay.play(pack, recorded).state).toEqual(await page.evaluate(() => window.testState));
+    await press([]);
+    await press([12]);
     await press([]);
     await press([12]);
     await expect(page.locator("#primary")).toBeFocused();
@@ -1153,7 +1161,7 @@ test("Spieleranimation wechselt zwischen Gehen, Graben und neutralem Zustand nac
     blastHolds: true, blastAdvances: true, gem: true, openExit: true });
 });
 
-for (const protocol of ["file", "http"]) test(`Game Over nach sichtbarer Gegnerexplosion über ${protocol}: Explosion, ein Klick zum Menü`, async ({ page }) => {
+for (const protocol of ["file", "http"]) test(`Game Over nach sichtbarer Gegnerexplosion über ${protocol}: Explosion, Startmenü mit einem Klick`, async ({ page }) => {
   await page.clock.install({ time: new Date("2030-01-01T00:00:00Z") });
   await page.clock.pauseAt(new Date("2030-01-01T00:00:01Z"));
   await page.goto(protocol === "file" ? pathToFileURL(path.join(root, "index.html")).href : origin);
@@ -1182,8 +1190,8 @@ for (const protocol of ["file", "http"]) test(`Game Over nach sichtbarer Gegnere
   await page.clock.runFor(400);
   await expect(page.locator("#dialog-title")).toHaveText("Game Over");
   await expect(page.locator("#dialog-text")).toContainText("Gegnerexplosion");
-  await expect(page.locator("#primary")).toHaveText("Weiter zum Menü");
-  await page.locator("#primary").click();
+  await expect(page.locator("#primary")).toHaveText("Nochmal versuchen");
+  await page.locator("#main-menu").click();
   await expect(page.locator("#dialog-title")).toHaveText("Sturzstein");
 });
 
@@ -1253,7 +1261,7 @@ test("Import bei voller Speicherquote bleibt sichtbar temporär spielbar", async
 });
 
 for (const protocol of ["file", "http"]) {
-  test(`Menüs über ${protocol}: Hilfe, Einstellungen, Hauptmenü und Neues Spiel bewahren angehaltene Partien`, async ({ page }) => {
+  test(`Menüs über ${protocol}: Hilfe, Einstellungen, Startmenü und Neues Spiel bewahren angehaltene Partien`, async ({ page }) => {
     await page.clock.install({ time: new Date("2030-01-01T00:00:00Z") });
     await page.clock.pauseAt(new Date("2030-01-01T00:00:01Z"));
     await page.goto(protocol === "file" ? pathToFileURL(path.join(root, "index.html")).href : origin);
@@ -1654,6 +1662,7 @@ for (const protocol of ["file", "http"]) test(`Tempowechsel über ${protocol}: P
   saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), storageKey);
   expect(saved.bests).toHaveLength(1);
   expect(saved.bests[0]).toMatchObject({ tempo: "calm", usedRewind: false });
+  await page.locator("#main-menu").click();
   await page.locator("#settings").click();
   for (let i = 0; i < 2; i++) await page.locator("#cycle-tempo").click();
   await expect(page.locator("#best-status")).toContainText("Bestwerte · Ruhig");
@@ -1693,3 +1702,153 @@ for (const protocol of ["file", "http"]) test(`Gesamtablauf über ${protocol}: N
   await expect(page.locator("#dialog-title")).toHaveText("Levelauswahl");
   await expect(page.locator("#pack-list")).toContainText("Meine Höhlen");
 });
+
+async function endRun(page, protocol, status) {
+  await page.clock.install({ time: new Date("2030-01-01T00:00:00Z") });
+  await page.clock.pauseAt(new Date("2030-01-01T00:00:01Z"));
+  await page.goto(protocol === "file" ? pathToFileURL(path.join(root, "index.html")).href : origin);
+  await observeSimulation(page);
+  await page.locator("#primary").click();
+  await advanceTicks(page, 1, 0);
+  await page.evaluate((status) => {
+    const simulation = window.Sturzstein.Simulation;
+    const step = simulation.step;
+    simulation.step = (state, input) => {
+      step(state, input);
+      if (state.tick === 2) {
+        state.status = status;
+        state.reason = "Ein fallender Fels hat dich getroffen.";
+      }
+      window.testState = structuredClone(state);
+      return state;
+    };
+  }, status);
+  await advanceTicks(page, 1);
+  if (status === "lost") {
+    await expect(page.locator("#overlay")).toBeHidden();
+    await page.clock.runFor(900);
+  }
+}
+
+async function visibleActions(page) {
+  return page.locator("#overlay button:visible").evaluateAll((buttons) => buttons.map((button) => button.id));
+}
+
+for (const protocol of ["file", "http"]) {
+  test(`Spielende über ${protocol}: Game Over bietet drei Einklick-Aktionen per Maus`, async ({ page }) => {
+    await endRun(page, protocol, "lost");
+    await expect(page.locator("#dialog-title")).toHaveText("Game Over");
+    expect(await visibleActions(page)).toEqual(["primary", "main-menu", "replay-export"]);
+    await expect(page.locator("#primary")).toHaveText("Nochmal versuchen");
+    await expect(page.locator("#primary")).toBeFocused();
+    await expect(page.locator("#main-menu")).toHaveText("Startmenü");
+    const replay = await downloadReplay(page);
+    expect(replay.levelId).toBe(pack.levels[0].id);
+    await expect(page.locator("#dialog-title")).toHaveText("Game Over");
+    await page.locator("#primary").click();
+    await expect(page.locator("#overlay")).toBeHidden();
+    expect(await page.evaluate(() => window.testState.tick)).toBe(0);
+    await page.keyboard.press("KeyP");
+    await page.locator("#restart").click();
+    await page.locator("#primary").click();
+    await advanceTicks(page, 2);
+    await page.clock.runFor(900);
+    await page.locator("#main-menu").click();
+    await expect(page.locator("#dialog-title")).toHaveText("Sturzstein");
+  });
+
+  test(`Spielende über ${protocol}: Game Over per Tastatur und Zeit abgelaufen`, async ({ page }) => {
+    await endRun(page, protocol, "lost");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#overlay")).toBeHidden();
+    expect(await page.evaluate(() => window.testState.tick)).toBe(0);
+    await advanceTicks(page, 2);
+    // Enter während der Todesanimation zeigt sofort den Dialog.
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#dialog-title")).toHaveText("Game Over");
+    await page.keyboard.press("ArrowDown");
+    await page.clock.runFor(32);
+    await expect(page.locator("#main-menu")).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await page.clock.runFor(32);
+    await expect(page.locator("#replay-export")).toBeFocused();
+    await downloadReplay(page, () => page.keyboard.press("Enter"));
+    await page.keyboard.press("ArrowDown");
+    await page.clock.runFor(32);
+    await expect(page.locator("#primary")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#dialog-title")).toHaveText("Sturzstein");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#overlay")).toBeHidden();
+  });
+
+  test(`Spielende über ${protocol}: Rückspulen nach dem Tod bleibt möglich`, async ({ page }) => {
+    await endRun(page, protocol, "lost");
+    await expect(page.locator("#dialog-title")).toHaveText("Game Over");
+    await page.keyboard.down("KeyZ");
+    await rewindTicks(page, 1);
+    await expect(page.locator("#overlay")).toBeHidden();
+    await page.keyboard.up("KeyZ");
+    await page.clock.runFor(16);
+    expect(await page.evaluate(() => window.testState.status)).toBe("playing");
+  });
+
+  test(`Spielende über ${protocol}: Siegdialog mit Nächste Höhle, Nochmal, Startmenü und Replay`, async ({ page }) => {
+    await endRun(page, protocol, "won");
+    await expect(page.locator("#dialog-title")).toHaveText("Ausgang erreicht!");
+    expect(await visibleActions(page)).toEqual(["next-level", "primary", "main-menu", "replay-export"]);
+    await expect(page.locator("#next-level")).toBeFocused();
+    await expect(page.locator("#primary")).toHaveText("Nochmal");
+    await downloadReplay(page);
+    await page.locator("#primary").click();
+    await expect(page.locator("#overlay")).toBeHidden();
+    expect(await page.evaluate(() => window.testState.levelId)).toBe(pack.levels[0].id);
+    await advanceTicks(page, 2);
+    await expect(page.locator("#next-level")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#overlay")).toBeHidden();
+    expect(await page.evaluate(() => window.testState.levelId)).toBe(pack.levels[1].id);
+    await expect(page.locator("#level-name")).toContainText(pack.levels[1].name);
+    await advanceTicks(page, 2);
+    await page.locator("#main-menu").click();
+    await expect(page.locator("#dialog-title")).toHaveText("Sturzstein");
+  });
+
+  for (const profile of ["standard", "competition-pro"]) test(`Spielende über ${protocol}: Game Over per Gamepad ${profile}`, async ({ page }) => {
+    await page.addInitScript((profile) => {
+      window.fakePad = { index: 0, connected: true, mapping: profile === "standard" ? "standard" : "",
+        id: "USB 2A4K GamePad (Vendor: 040b Product: 6533)", axes: [0, 0],
+        buttons: Array.from({ length: profile === "standard" ? 17 : 4 }, () => ({ pressed: false, value: 0 })) };
+      Object.defineProperty(navigator, "getGamepads", { configurable: true, value: () => [window.fakePad] });
+    }, profile);
+    await endRun(page, protocol, "lost");
+    const competition = profile === "competition-pro";
+    async function hold(button, axis = [0, 0]) {
+      await page.evaluate(({ button, axis }) => {
+        window.fakePad.axes = axis;
+        window.fakePad.buttons = window.fakePad.buttons.map((_, index) => ({
+          pressed: index === button, value: Number(index === button) }));
+      }, { button, axis });
+      await page.clock.runFor(48);
+    }
+    const release = () => hold(-1);
+    async function down() {
+      if (competition) await hold(-1, [0, 1]);
+      else await hold(13);
+      await release();
+    }
+    await release();
+    await expect(page.locator("#dialog-title")).toHaveText("Game Over");
+    await down();
+    await expect(page.locator("#main-menu")).toBeFocused();
+    await down();
+    await expect(page.locator("#replay-export")).toBeFocused();
+    await downloadReplay(page, async () => { await hold(0); });
+    await release();
+    await down();
+    await expect(page.locator("#primary")).toBeFocused();
+    await hold(0);
+    await expect(page.locator("#overlay")).toBeHidden();
+    expect(await page.evaluate(() => window.testState.tick)).toBe(0);
+  });
+}

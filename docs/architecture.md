@@ -476,8 +476,15 @@ Oben/unten scrollt ihren Inhalt,
 sodass längere Texte auch per Gamepad erreichbar sind.
 Der HUD-Status nennt bei Sieg oder Niederlage das Ergebnis beziehungsweise die Todesursache.
 Bei Niederlage hält die Simulation sofort an. Der Bildschirmzustand `death` lässt die Höhle
-8,5 Tickdauern sichtbar (bei Schnell 850 ms), bevor `gameover` die Ursache und die Rückkehr ins Hauptmenü anbietet.
-Neustart und Rückspulen bleiben in beiden Zuständen verfügbar; Replayexport ist bei Game Over möglich.
+8,5 Tickdauern sichtbar (bei Schnell 850 ms), bevor `gameover` die Ursache anbietet; Bestätigen (Enter, Gamepad-Bestätigung) überspringt die Wartezeit.
+`gameover` zeigt genau drei Aktionen, jeweils mit einem Klick und ohne Bestätigungsdialog:
+**Nochmal versuchen** (vorausgewählt, `restart()`), **Startmenü** und **Replay herunterladen**.
+Der frühere Zustand `lost` wird auf `gameover` abgebildet. Der Siegdialog (`won`) zeigt
+**Nächste Höhle: …** (vorausgewählt, startet direkt, falls freigeschaltet), **Nochmal**,
+**Startmenü** und **Replay herunterladen**; `Screens.arrangeEnding` stellt dafür Reihenfolge und Fokus her.
+Hilfe, Einstellungen und Levelauswahl gehören nur noch zu Start-, Fortsetzen- und Pausenmenü.
+„Neues Spiel“ fragt nur nach, wenn die Partie noch läuft.
+Neustart (R, Gamepad-Neustart) und Rückspulen bleiben in `death` und `gameover` verfügbar.
 Eine geladene verlorene Partie öffnet Game Over direkt, ohne die Todesanimation zu wiederholen.
 
 ## Darstellung, Animation und Kamera (S13)

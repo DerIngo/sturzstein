@@ -11,15 +11,15 @@
   function updateProfile({ saveStore, pack, level, screen, next }) {
     if (!saveStore) return;
     get("level-name").textContent = `${pack.title} · ${String(pack.levels.findIndex((entry) => entry.id === level.id) + 1).padStart(2, "0")} · ${level.name}`;
-    get("next-level").hidden = !next || !["start", "resume", "paused", "lost", "won"].includes(screen);
-    get("next-level").textContent = next ? `Nächste Höhle: ${next.name} …` : "Keine weitere Höhle freigeschaltet";
+    get("next-level").hidden = !next || !["start", "resume", "paused", "won"].includes(screen);
+    get("next-level").textContent = next ? `Nächste Höhle: ${next.name}${screen === "won" ? "" : " …"}` : "Keine weitere Höhle freigeschaltet";
     get("input-hints").hidden = !saveStore.data.settings.showHints;
     get("toggle-hints").textContent = `Bedienhinweise: ${saveStore.data.settings.showHints ? "an" : "aus"}`;
     get("volume").value = String(saveStore.data.settings.volume);
     get("toggle-audio").textContent = `Ton: ${saveStore.data.settings.muted ? "aus" : "an"}`;
     const tempo = app.Tempo.get(saveStore.data.settings.tempo);
     get("cycle-tempo").textContent = `Spieltempo: ${tempo.label} (${tempo.tickMs} ms) · wechseln`;
-    get("storage-reset").hidden = !saveStore.blocked || !["start", "resume", "paused", "lost", "won"].includes(screen);
+    get("storage-reset").hidden = !saveStore.blocked || !["start", "resume", "paused"].includes(screen);
     const progress = saveStore.data.progress.filter((entry) => entry.packId === pack.id && pack.levels.some((level) => level.id === entry.levelId));
     get("progress-status").textContent = `Fortschritt: ${progress.filter((entry) => entry.solved).length} / ${pack.levels.length} gelöst · ${progress.filter((entry) => entry.unlocked).length} freigeschaltet.`;
     const best = (rewind) => {
@@ -93,13 +93,13 @@
     primary.hidden = ["packs", "help", "settings"].includes(next);
     get("continue").hidden = next !== "start";
     get("continue").disabled = !(started || saveStore?.restored) || state?.status === "won";
-    const menu = ["start", "resume", "paused", "lost", "won"].includes(next);
+    const menu = ["start", "resume", "paused"].includes(next);
     get("help").hidden = !menu;
     get("settings").hidden = !menu;
-    get("main-menu").hidden = !["resume", "paused", "lost", "won"].includes(next);
+    get("main-menu").hidden = !["resume", "paused", "gameover", "won"].includes(next);
     get("help-content").hidden = next !== "help";
     get("level-help").textContent = level ? level.name + " · " + level.description : "";
-    get("manage-packs").hidden = !["start", "resume", "paused", "lost", "won"].includes(next);
+    get("manage-packs").hidden = !menu;
     get("import-pack").hidden = next !== "packs";
     get("pack-list").hidden = next !== "packs";
     secondary.hidden = !["confirm", "resume", "packs", "help", "settings"].includes(next);
@@ -133,13 +133,10 @@
         : confirmation === "newgame"
         ? ["Neu beginnen?", "Die aktuelle Partie wird durch einen neuen Versuch in der ersten Kampagnenhöhle ersetzt. Fortschritt und Bestwerte bleiben erhalten.", "Neues Spiel"]
         : ["Neu beginnen?", "Die aktuelle Partie wird verworfen. Dieselbe Höhle startet mit voller Zeit neu.", "Neu starten"],
-      won: ["Ausgang erreicht!", `Du hast die Höhle geschafft. ${state?.score || 0} Punkte – gut gemacht!`, "Noch einmal"],
-      lost: ["Verschüttet?", `${state?.reason || "Diese Runde ist vorbei."} ${history?.availableTicks
+      won: ["Ausgang erreicht!", `Du hast die Höhle geschafft. ${state?.score || 0} Punkte – gut gemacht!`, "Nochmal"],
+      gameover: ["Game Over", `${state?.reason || "Diese Runde ist vorbei."} ${history?.availableTicks
         ? "Z/U oder die Controller-Rückspultaste halten, um zurückzugehen."
-        : "Kein Rückspulverlauf verfügbar; starte die Höhle neu."}`, "Erneut versuchen"],
-      gameover: ["Game Over", `${state?.reason || "Diese Runde ist vorbei."} Weiter führt ins Hauptmenü. R startet diese Höhle neu. ${history?.availableTicks
-        ? "Z/U oder die Controller-Rückspultaste halten, um zurückzugehen."
-        : "Kein Rückspulverlauf verfügbar."}`, "Weiter zum Menü"],
+        : "Kein Rückspulverlauf verfügbar."}`, "Nochmal versuchen"],
       error: ["Start nicht möglich", message, "Nicht verfügbar"],
     };
     if (dialogs[next]) {
@@ -160,5 +157,17 @@
     }
   }
 
-  app.Screens = Object.freeze({ menuButtons, updateProfile, updateHud, renderPacks, show });
+  // Im Siegdialog steht „Nächste Höhle“ vor „Nochmal“ und erhält den Anfangsfokus.
+  function arrangeEnding(screen) {
+    const next = get("next-level");
+    const buttons = get("primary").parentElement;
+    if (screen === "won" && !next.hidden) {
+      buttons.insertBefore(next, get("primary"));
+      next.focus();
+    } else if (next.nextElementSibling !== get("manage-packs")) {
+      buttons.insertBefore(next, get("manage-packs"));
+    }
+  }
+
+  app.Screens = Object.freeze({ menuButtons, arrangeEnding, updateProfile, updateHud, renderPacks, show });
 })(globalThis);
